@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHAPE Inventory</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+        
+        .tagline {
+            font-size: 1rem;
+            opacity: 0.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .shape-meaning {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .shape-letter {
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+        }
+        
+        .shape-letter span {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .inventories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .inventory-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .inventory-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .inventory-card.gifts {
+            border-top: 4px solid #3498db;
+        }
+        
+        .inventory-card.temperament {
+            border-top: 4px solid #8e44ad;
+        }
+        
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .inventory-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .inventory-card p {
+            opacity: 0.7;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+        
+        .card-meta {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            font-size: 0.85rem;
+            opacity: 0.6;
+        }
+        
+        .start-btn {
+            display: inline-block;
+            padding: 15px 40px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .inventory-card.gifts .start-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .inventory-card.temperament .start-btn {
+            background: linear-gradient(135deg, #8e44ad, #6a1b9a);
+            color: white;
+        }
+        
+        .info-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .info-section h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+        
+        .info-section p {
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+        
+        .info-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .info-section li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            opacity: 0.8;
+        }
+        
+        .info-section li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            opacity: 0.5;
+            font-size: 0.9rem;
+        }
+        
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .shape-meaning {
+                gap: 10px;
+            }
+            
+            .shape-letter {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .inventory-card {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SHAPE Inventory</h1>
+            <p class="subtitle">Discover How God Uniquely Designed You</p>
+            <p class="tagline">
+                "For we are God's workmanship, created in Christ Jesus to do good works, 
+                which God prepared in advance for us to do." — Ephesians 2:10
+            </p>
+            
+            <div class="shape-meaning">
+                <div class="shape-letter"><span>S</span>piritual Gifts</div>
+                <div class="shape-letter"><span>H</span>eart</div>
+                <div class="shape-letter"><span>A</span>bilities</div>
+                <div class="shape-letter"><span>P</span>ersonality</div>
+                <div class="shape-letter"><span>E</span>xperience</div>
+            </div>
+        </header>
+        
+        <div class="inventories">
+            <div class="inventory-card gifts">
+                <div class="card-icon">🎁</div>
+                <h2>Spiritual Gifts Inventory</h2>
+                <p>Discover your God-given spiritual gifts and how you can use them to serve others and build up the church.</p>
+                <div class="card-meta">
+                    <span>📝 133 questions</span>
+                    <span>⏱️ ~20 min</span>
+                </div>
+                <a href="spiritual-gifts-inventory.html" class="start-btn">Start Inventory →</a>
+            </div>
+            
+            <div class="inventory-card temperament">
+                <div class="card-icon">🙏</div>
+                <h2>Spiritual Temperament</h2>
+                <p>Learn how you best connect with God through your unique spiritual pathway, based on Sacred Pathways by Gary Thomas.</p>
+                <div class="card-meta">
+                    <span>📝 54 questions</span>
+                    <span>⏱️ ~10 min</span>
+                </div>
+                <a href="spiritual-temperament-inventory.html" class="start-btn">Start Inventory →</a>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h3>📋 How It Works</h3>
+            <ul>
+                <li>Enter your name and email to get started</li>
+                <li>Answer each question honestly based on who you are, not who you want to be</li>
+                <li>Your progress is automatically saved—you can return anytime</li>
+                <li>View your results and download them as a CSV file</li>
+                <li>Print your results to keep or share with your group leader</li>
+            </ul>
+        </div>
+        
+        <div class="info-section">
+            <h3>💡 Tips for Best Results</h3>
+            <p>
+                Take your time and be honest with yourself. There are no right or wrong answers—this inventory 
+                is designed to help you understand how God has uniquely shaped you for service. Your first 
+                instinct is usually the most accurate, so don't overthink your responses.
+            </p>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Based on the SHAPE assessment framework</p>
+    </footer>
+</body>
+</html>

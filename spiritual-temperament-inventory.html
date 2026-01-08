@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spiritual Temperament Inventory</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 3px solid #8e44ad;
+            padding-bottom: 15px;
+        }
+        
+        /* User Info Section */
+        .user-info {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .user-info h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 1.3rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #8e44ad;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .instructions {
+            background: #f3e5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #8e44ad;
+        }
+        
+        .instructions h2 {
+            margin-top: 0;
+            color: #6a1b9a;
+        }
+        
+        .scale-key {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .scale-item {
+            background: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .question {
+            background: white;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .question:hover {
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+        
+        .question-text {
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: #8e44ad;
+            margin-right: 8px;
+        }
+        
+        .options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+        
+        .option:hover {
+            background-color: #f3e5f5;
+        }
+        
+        .option input {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .option label {
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        
+        .answered {
+            border-left: 4px solid #27ae60;
+        }
+        
+        /* Results Section */
+        #results {
+            background: linear-gradient(135deg, #4a148c, #8e44ad);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        #results h2 {
+            margin-top: 0;
+            text-align: center;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            padding-bottom: 10px;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .results-header h2 {
+            margin: 0;
+            border: none;
+            padding: 0;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            background: white;
+            color: #4a148c;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .action-btn.primary {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .progress-container {
+            margin-bottom: 20px;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+        
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: #27ae60;
+            height: 100%;
+            transition: width 0.3s;
+        }
+        
+        /* Top Temperaments with Descriptions */
+        .top-temperaments-detailed {
+            margin-bottom: 25px;
+        }
+        
+        .top-temperaments-detailed h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .top-temperament-card {
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #27ae60;
+        }
+        
+        .top-temperament-card .temperament-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .top-temperament-card .temperament-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .top-temperament-card .temperament-rank {
+            background: #27ae60;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .top-temperament-card .temperament-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-style: italic;
+        }
+        
+        .top-temperament-card .temperament-score-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .top-temperament-card .temperament-description {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+        
+        /* All Temperaments Grid */
+        .all-temperaments-section h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+        
+        .temperaments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        .temperament-score {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .temperament-name {
+            font-weight: 500;
+        }
+        
+        .temperament-value {
+            background: rgba(255,255,255,0.2);
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+        
+        .top-temperament {
+            background: rgba(39, 174, 96, 0.4);
+            border: 2px solid #27ae60;
+        }
+        
+        /* Incomplete Warning */
+        .incomplete-warning {
+            background: rgba(241, 196, 15, 0.3);
+            border: 2px solid #f1c40f;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .incomplete-warning .warning-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        /* Pagination */
+        .pagination-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .pagination-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .page-info {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .page-progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .page-dots {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .page-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .page-dot:hover {
+            background: #bbb;
+        }
+        
+        .page-dot.active {
+            background: #8e44ad;
+        }
+        
+        .page-dot.complete {
+            background: #27ae60;
+        }
+        
+        .pagination-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .nav-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-btn.prev {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .nav-btn.prev:hover:not(:disabled) {
+            background: #ccc;
+        }
+        
+        .nav-btn.next {
+            background: #8e44ad;
+            color: white;
+        }
+        
+        .nav-btn.next:hover:not(:disabled) {
+            background: #6a1b9a;
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .page-counter {
+            font-size: 0.95rem;
+            color: #666;
+        }
+        
+        .section-answered {
+            font-size: 0.85rem;
+            color: #27ae60;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 600px) {
+            .options {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .results-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .pagination-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .nav-btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                max-width: 100%;
+            }
+            
+            .instructions, #questions, .action-buttons, .pagination-container {
+                display: none !important;
+            }
+            
+            .user-info {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                page-break-after: avoid;
+            }
+            
+            #results {
+                background: white !important;
+                color: black !important;
+                box-shadow: none;
+                border: 2px solid #333;
+                page-break-inside: avoid;
+            }
+            
+            .top-temperament-card {
+                background: #f5f5f5 !important;
+                border-left-color: #333;
+                page-break-inside: avoid;
+            }
+            
+            .top-temperament-card .temperament-rank {
+                background: #333 !important;
+            }
+            
+            .top-temperament-card .temperament-score-badge {
+                background: #e0e0e0 !important;
+            }
+            
+            .temperament-score {
+                border: 1px solid #ccc;
+            }
+            
+            .top-temperament {
+                border: 2px solid #333 !important;
+                background: #e8e8e8 !important;
+            }
+            
+            .progress-container {
+                display: none;
+            }
+            
+            .incomplete-warning {
+                background: #fff3cd !important;
+                border-color: #333 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Spiritual Temperament Inventory</h1>
+    
+    <!-- User Information Section -->
+    <div class="user-info">
+        <h2>👤 Your Information</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="userName">Full Name *</label>
+                <input type="text" id="userName" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group">
+                <label for="userEmail">Email Address *</label>
+                <input type="email" id="userEmail" placeholder="Enter your email address" required>
+            </div>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        <h2>Instructions</h2>
+        <p>This inventory is based on <em>Sacred Pathways</em> by Gary Thomas. Rate each statement according to how true it is for you.</p>
+        
+        <div class="scale-key">
+            <div class="scale-item">5 = Very true of me</div>
+            <div class="scale-item">4 = Mostly true</div>
+            <div class="scale-item">3 = Somewhat true</div>
+            <div class="scale-item">2 = Slightly true</div>
+            <div class="scale-item">1 = Not true at all</div>
+        </div>
+    </div>
+    
+    <!-- Pagination Container -->
+    <div class="pagination-container" id="paginationTop">
+        <div class="pagination-header">
+            <div class="page-info" id="pageTitle">Section 1 of 9</div>
+            <div class="page-progress">
+                <span id="sectionAnswered">0/6 answered</span>
+                <div class="page-dots" id="pageDots"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="questions"></div>
+    
+    <!-- Bottom Navigation -->
+    <div class="pagination-container">
+        <div class="pagination-nav">
+            <button class="nav-btn prev" id="prevBtn" onclick="changePage(-1)">
+                ← Previous
+            </button>
+            <span class="page-counter" id="pageCounter">Page 1 of 9</span>
+            <button class="nav-btn next" id="nextBtn" onclick="changePage(1)">
+                Next →
+            </button>
+        </div>
+    </div>
+    
+    <div id="results" style="display: none;">
+        <div class="results-header">
+            <h2>📊 Your Results</h2>
+            <div class="action-buttons">
+                <button class="action-btn primary" onclick="downloadCSV()">
+                    📥 Download CSV
+                </button>
+                <button class="action-btn" onclick="printResults()">
+                    🖨️ Print Results
+                </button>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-text" id="progressText">0 / 54 answered (0%)</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        
+        <div id="incompleteWarning" class="incomplete-warning" style="display: none;">
+            <div class="warning-icon">⚠️</div>
+            <div>Please answer all 54 questions for accurate results.</div>
+        </div>
+        
+        <div id="topTemperamentsDetailed" class="top-temperaments-detailed" style="display: none;">
+            <h3>🏆 Your Top Spiritual Pathways</h3>
+            <div id="topTemperamentsCards"></div>
+        </div>
+        
+        <div class="all-temperaments-section">
+            <h3>📋 All Temperament Scores</h3>
+            <div class="temperaments-grid" id="temperamentsGrid"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Spiritual Temperaments with descriptions
+        const temperaments = [
+            {
+                name: 'Naturalist',
+                subtitle: 'Loving God Out of Doors',
+                description: 'Naturalists feel closest to God when surrounded by His creation—mountains, forests, or the sea. They find more spiritual nourishment in a walk through nature than in a traditional church service. The beauty and wonder of the natural world speaks powerfully to them about God\'s character and presence.',
+                questions: [
+                    "I feel closest to God when I'm surrounded by what he has made—the mountains, the forests or the sea.",
+                    "I feel cut off if I have to spend too much time indoors, just listening to speakers or singing songs. Nothing makes me feel closer to God than being outside.",
+                    "I would prefer to worship God by spending an hour beside a small brook than by participating in a group service.",
+                    "If I could escape to a garden to pray on a cold day, walk through a meadow on a warm day, and take a trip by myself to the mountains on another day, I would be very happy.",
+                    "A book called Nature's Sanctuaries: A Picturebook would be appealing to me.",
+                    "Seeing God's beauty in nature is more moving to me than understanding new concepts, participating in a formal religious service, or participating in social causes."
+                ]
+            },
+            {
+                name: 'Sensate',
+                subtitle: 'Loving God with the Senses',
+                description: 'Sensates want to be lost in the awe, beauty, and splendor of God. They are drawn to the liturgical, the majestic, and the grand. When they worship, they want to be filled with sights, sounds, and smells that overwhelm them. The five senses are God\'s most effective pathway to their hearts.',
+                questions: [
+                    "I feel closest to God when I'm in a church that allows my senses to come alive—when I can see, smell, hear, and almost taste his majesty.",
+                    "I enjoy attending a \"high church\" service with incense and formal Communion or Eucharist.",
+                    "I'd have a difficult time worshipping in a church building that is plain and lacks a sense of awe or majesty. Beauty is very important to me, and I have a difficult time worshipping through second-rate Christian art or music.",
+                    "The words sensuous, colorful, and aromatic are very appealing to me.",
+                    "A book called The Beauty of Worship would be appealing to me.",
+                    "I would really enjoy using drawing exercises or art to improve my prayer life."
+                ]
+            },
+            {
+                name: 'Traditionalist',
+                subtitle: 'Loving God through Ritual and Symbol',
+                description: 'Traditionalists are fed by the historic dimensions of faith: rituals, symbols, sacraments, and sacrifice. They tend to have a disciplined life of faith and find deep meaning in regular church attendance, tithing, and keeping the Sabbath. Structure and ritual help them connect with God.',
+                questions: [
+                    "I feel closest to God when I'm participating in a familiar form of worship that has memories dating back to my childhood. Rituals and traditions move me more than anything else.",
+                    "Individualism within the church is a real danger. Christianity is a corporate faith, and most of our worship should have a corporate expression.",
+                    "The words tradition and history are very appealing to me.",
+                    "Participating in a formal liturgy or prayer-book service, developing symbols that I could place in my car, home, or office, and developing a Christian calendar for our family to follow are activities that I would enjoy.",
+                    "A book titled Symbolism and Liturgy in Personal Worship would be appealing to me.",
+                    "I would really enjoy developing a personal rule (or ritual) of prayer."
+                ]
+            },
+            {
+                name: 'Ascetic',
+                subtitle: 'Loving God in Solitude and Simplicity',
+                description: 'Ascetics want nothing more than to be left alone in prayer. They prefer to strip away the liturgy, the trappings of religion, and the noise of the outside world. Silence, solitude, and simplicity are their pathways to God. They live a fundamentally internal existence.',
+                questions: [
+                    "I feel closest to God when I am alone and there is nothing to distract me from focusing on his presence.",
+                    "I would describe my faith as more \"internal\" than \"external.\"",
+                    "The words silence, solitude, and discipline are very appealing to me.",
+                    "Taking an overnight retreat by myself at a monastery where I could spend large amounts of time alone in a small room, praying to God and studying His Word, and fasting for one or more days are all activities I would enjoy.",
+                    "I would enjoy reading the book A Place Apart: Monastic Prayer and Practice for Everyone.",
+                    "I would really enjoy spending time on a night watch, taking a short vow of silence, simplifying my life."
+                ]
+            },
+            {
+                name: 'Activist',
+                subtitle: 'Loving God Through Confrontation',
+                description: 'Activists serve a God of justice. They define worship as standing against evil and calling sinners to repentance. They view the church as a place to recharge their batteries so they can go back into the world to wage war against injustice. They are energized by interaction and even conflict.',
+                questions: [
+                    "I feel closest to God when I'm cooperating with him in standing up for his justice: writing letters to government officials and newspaper editors, urging people to vote, or becoming familiar with current issues.",
+                    "I get frustrated if I see apathetic Christians who don't become active. I want to drop everything else I'm doing and help the church overcome its apathy.",
+                    "The words courageous confrontation and social activism are very appealing to me.",
+                    "Activities like confronting a social evil, attending a meeting to challenge the new curriculum before the local school board, and volunteering on a political campaign are important to me.",
+                    "The book written by Frank Schaeffer, A Time for Anger, would be an important book for me to read.",
+                    "I would like to awaken a church from its apathy."
+                ]
+            },
+            {
+                name: 'Caregiver',
+                subtitle: 'Loving God by Loving Others',
+                description: 'Caregivers serve God by serving others. They often see Christ in the poor and needy, and their faith is built up by interacting with other people. While caring for others might wear many people down, this actually recharges a caregiver\'s spiritual batteries.',
+                questions: [
+                    "I feel closest to God when I see him in the needy, the poor, the sick, and the imprisoned. I feel God's presence most strongly when I am sitting quietly beside the bed of someone who is lonely or ill or taking a meal to someone in need.",
+                    "I grow weary of Christians who spend their time singing songs while a sick neighbor goes without a hot meal or a family in need doesn't get help fixing their car.",
+                    "The words service and compassion are very appealing to me.",
+                    "I sense God's power when I am counseling a friend who has lost a job, preparing meals for or fixing the car of a family in need, or spending a week at an orphanage.",
+                    "A book entitled 99 Ways to Help Your Neighbor would be very appealing to me.",
+                    "I would rather nurse someone to health or help someone repair their house than teach an adult Sunday school class, go on a prayer and fasting retreat, or take a lonely walk in the woods."
+                ]
+            },
+            {
+                name: 'Enthusiast',
+                subtitle: 'Loving God with Mystery and Celebration',
+                description: 'Excitement and mystery in worship is the spiritual lifeblood of enthusiasts. They are inspired by joyful celebration and want to experience God\'s power, not just know about it. Let them clap their hands, shout \"Amen!\" and dance in their excitement—that\'s all they ask.',
+                questions: [
+                    "I feel closest to God when my heart is sent soaring and I feel like I want to burst, worship God all day long, and shout out His Name. Celebrating God and his love is my favorite form of worship.",
+                    "God is an exciting God, and we should be excited about worshipping him. I don't understand how some Christians can say they love God, and then act like they are going to a funeral whenever they walk into church.",
+                    "The words celebration and joy are very appealing to me.",
+                    "I would enjoy attending a workshop on learning to worship through dance or attending several worship sessions with contemporary music. I expect that God is going to move in some unexpected ways.",
+                    "I would enjoy reading the book The Mystery and Excitement of Walking with God.",
+                    "I spend more money on music and worship albums than on books."
+                ]
+            },
+            {
+                name: 'Contemplative',
+                subtitle: 'Loving God Through Adoration',
+                description: 'Contemplatives refer to God as their lover, with images of a loving Father and Bridegroom. They seek to love God with the purest, deepest, and brightest love imaginable. The focus is on intimate relationship rather than service or accomplishment.',
+                questions: [
+                    "I feel closest to God when my emotions are awakened, when God quietly touches my heart, tells me that he loves me, and makes me feel like I'm his closest friend.",
+                    "The most difficult times in my faith are when I can't feel God's presence within me.",
+                    "The words lover, intimacy, and heart are very appealing to me.",
+                    "I really enjoy having thirty minutes of uninterrupted time a day to sit in quiet prayer and \"hold hands\" with God, writing love letters to him and enjoying his presence.",
+                    "I would enjoy reading The Transforming Friendship.",
+                    "When I think of God, I think of love, friendship, and adoration more than anything else."
+                ]
+            },
+            {
+                name: 'Intellectual',
+                subtitle: 'Loving God with the Mind',
+                description: 'Intellectuals live in the world of concepts. They are likely to be studying doctrines and theology. Faith is something to be understood as much as experienced. They may feel closest to God when they first understand something new about Him.',
+                questions: [
+                    "I feel closest to God when I learn something new about him that I didn't understand before. My mind needs to be stimulated. It's very important to me that I know exactly what I believe.",
+                    "I get frustrated when the church focuses too much on feelings and spiritual experience. Of far more importance is the need to understand the Christian faith and have proper doctrine.",
+                    "The words concepts and truth are very appealing to me.",
+                    "I feel close to God when I participate in several hours of uninterrupted study time—reading God's Word or good Christian books and then perhaps having an opportunity to teach or participate in a discussion with a small group.",
+                    "A book on church dogmatics would be appealing to me.",
+                    "I spend more money on books than music albums."
+                ]
+            }
+        ];
+        
+        // Build flat questions array with temperament index
+        const allQuestions = [];
+        temperaments.forEach((temp, tempIndex) => {
+            temp.questions.forEach((q, qIndex) => {
+                allQuestions.push({
+                    text: q,
+                    temperamentIndex: tempIndex,
+                    temperamentName: temp.name
+                });
+            });
+        });
+        
+        const TOTAL_QUESTIONS = allQuestions.length; // 54
+        const QUESTIONS_PER_PAGE = 6; // One temperament per page
+        const TOTAL_PAGES = temperaments.length; // 9 pages
+        
+        // Store answers
+        const answers = new Array(TOTAL_QUESTIONS).fill(null);
+        let currentPage = 0;
+        
+        // Render questions for current page (one temperament)
+        function renderQuestions() {
+            const container = document.getElementById('questions');
+            const temperament = temperaments[currentPage];
+            const startIdx = currentPage * QUESTIONS_PER_PAGE;
+            
+            let html = `<div class="temperament-section">
+                <div style="background: #8e44ad; color: white; padding: 15px 20px; border-radius: 8px 8px 0 0; margin-bottom: 0;">
+                    <h3 style="margin: 0; font-size: 1.2rem;">${temperament.name}</h3>
+                    <p style="margin: 5px 0 0 0; opacity: 0.9; font-style: italic;">${temperament.subtitle}</p>
+                </div>
+            </div>`;
+            
+            temperament.questions.forEach((q, qIndex) => {
+                const globalIndex = startIdx + qIndex;
+                const qNum = globalIndex + 1;
+                const isAnswered = answers[globalIndex] !== null;
+                
+                html += `
+                    <div class="question ${isAnswered ? 'answered' : ''}" id="q${qNum}">
+                        <div class="question-text">
+                            <span class="question-number">${qNum}.</span>
+                            ${q}
+                        </div>
+                        <div class="options">
+                            ${[1,2,3,4,5].map(val => `
+                                <div class="option">
+                                    <input type="radio" name="q${qNum}" id="q${qNum}_${val}" value="${val}" 
+                                        ${answers[globalIndex] === val ? 'checked' : ''}
+                                        onchange="updateAnswer(${qNum}, ${val})">
+                                    <label for="q${qNum}_${val}">${val}${val === 1 ? ' - Not true' : val === 5 ? ' - Very true' : ''}</label>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            updatePaginationUI();
+        }
+        
+        // Change page
+        function changePage(direction) {
+            const newPage = currentPage + direction;
+            if (newPage >= 0 && newPage < TOTAL_PAGES) {
+                currentPage = newPage;
+                renderQuestions();
+                saveToLocalStorage();
+                document.getElementById('paginationTop').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Go to specific page
+        function goToPage(page) {
+            if (page >= 0 && page < TOTAL_PAGES) {
+                currentPage = page;
+                renderQuestions();
+                saveToLocalStorage();
+                document.getElementById('paginationTop').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Update pagination UI
+        function updatePaginationUI() {
+            const startIdx = currentPage * QUESTIONS_PER_PAGE;
+            const endIdx = startIdx + QUESTIONS_PER_PAGE;
+            
+            // Count answered on current page
+            let answeredOnPage = 0;
+            for (let i = startIdx; i < endIdx; i++) {
+                if (answers[i] !== null) answeredOnPage++;
+            }
+            
+            // Update page title with temperament name
+            document.getElementById('pageTitle').textContent = `${temperaments[currentPage].name} (${currentPage + 1} of ${TOTAL_PAGES})`;
+            document.getElementById('pageCounter').textContent = `Page ${currentPage + 1} of ${TOTAL_PAGES}`;
+            document.getElementById('sectionAnswered').textContent = `${answeredOnPage}/${QUESTIONS_PER_PAGE} answered`;
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentPage === 0;
+            
+            // Update next button text on last page
+            const nextBtn = document.getElementById('nextBtn');
+            const resultsSection = document.getElementById('results');
+            
+            if (currentPage === TOTAL_PAGES - 1) {
+                nextBtn.textContent = 'View Results ↓';
+                nextBtn.onclick = () => document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+                nextBtn.disabled = false;
+                resultsSection.style.display = 'block';
+            } else {
+                nextBtn.innerHTML = 'Next →';
+                nextBtn.onclick = () => changePage(1);
+                nextBtn.disabled = false;
+                resultsSection.style.display = 'none';
+            }
+            
+            // Update page dots
+            const dotsContainer = document.getElementById('pageDots');
+            let dotsHtml = '';
+            for (let i = 0; i < TOTAL_PAGES; i++) {
+                const pageStart = i * QUESTIONS_PER_PAGE;
+                const pageEnd = pageStart + QUESTIONS_PER_PAGE;
+                let pageAnswered = 0;
+                for (let j = pageStart; j < pageEnd; j++) {
+                    if (answers[j] !== null) pageAnswered++;
+                }
+                const isComplete = pageAnswered === QUESTIONS_PER_PAGE;
+                const isActive = i === currentPage;
+                
+                dotsHtml += `<div class="page-dot ${isActive ? 'active' : ''} ${isComplete ? 'complete' : ''}" 
+                    onclick="goToPage(${i})" title="${temperaments[i].name}${isComplete ? ' (Complete)' : ''}"></div>`;
+            }
+            dotsContainer.innerHTML = dotsHtml;
+        }
+        
+        // Update answer and recalculate
+        function updateAnswer(questionNum, value) {
+            answers[questionNum - 1] = value;
+            document.getElementById(`q${questionNum}`).classList.add('answered');
+            calculateResults();
+            updatePaginationUI();
+            saveToLocalStorage();
+        }
+        
+        // Calculate and display results
+        function calculateResults() {
+            // Calculate scores for each temperament
+            const scores = temperaments.map((temp, tempIndex) => {
+                let total = 0;
+                const startIdx = tempIndex * QUESTIONS_PER_PAGE;
+                for (let i = 0; i < QUESTIONS_PER_PAGE; i++) {
+                    if (answers[startIdx + i] !== null) {
+                        total += answers[startIdx + i];
+                    }
+                }
+                return { ...temp, score: total };
+            });
+            
+            // Sort by score for top temperaments
+            const sortedScores = [...scores].sort((a, b) => b.score - a.score);
+            const topThree = sortedScores.slice(0, 3);
+            
+            // Update progress
+            const answeredCount = answers.filter(a => a !== null).length;
+            const progressText = document.getElementById('progressText');
+            const progressFill = document.getElementById('progressFill');
+            const percentage = (answeredCount / TOTAL_QUESTIONS) * 100;
+            progressFill.style.width = `${percentage}%`;
+            progressText.textContent = `${answeredCount} / ${TOTAL_QUESTIONS} answered (${Math.round(percentage)}%)`;
+            
+            // Show/hide incomplete warning
+            const incompleteWarning = document.getElementById('incompleteWarning');
+            if (answeredCount > 0 && answeredCount < TOTAL_QUESTIONS) {
+                incompleteWarning.style.display = 'block';
+            } else {
+                incompleteWarning.style.display = 'none';
+            }
+            
+            // Show top temperaments with descriptions
+            const topTemperamentsDetailed = document.getElementById('topTemperamentsDetailed');
+            const topTemperamentsCards = document.getElementById('topTemperamentsCards');
+            if (answeredCount > 0) {
+                topTemperamentsDetailed.style.display = 'block';
+                topTemperamentsCards.innerHTML = topThree.map((t, i) => `
+                    <div class="top-temperament-card">
+                        <div class="temperament-header">
+                            <div>
+                                <div class="temperament-title">
+                                    <span class="temperament-rank">${i + 1}</span>
+                                    ${t.name}
+                                </div>
+                                <div class="temperament-subtitle">${t.subtitle}</div>
+                            </div>
+                            <span class="temperament-score-badge">${t.score}/30</span>
+                        </div>
+                        <div class="temperament-description">${t.description}</div>
+                    </div>
+                `).join('');
+            } else {
+                topTemperamentsDetailed.style.display = 'none';
+            }
+            
+            // Update temperaments grid
+            const grid = document.getElementById('temperamentsGrid');
+            grid.innerHTML = scores.map(t => {
+                const isTop = topThree.some(top => top.name === t.name);
+                return `
+                    <div class="temperament-score ${isTop ? 'top-temperament' : ''}">
+                        <span class="temperament-name">${t.name}</span>
+                        <span class="temperament-value">${t.score}/30</span>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Download results as CSV
+        function downloadCSV() {
+            const userName = document.getElementById('userName').value;
+            const userEmail = document.getElementById('userEmail').value;
+            
+            if (!userName || !userEmail) {
+                alert('Please enter your name and email before downloading.');
+                document.getElementById('userName').focus();
+                return;
+            }
+            
+            // Calculate scores
+            const scores = temperaments.map((temp, tempIndex) => {
+                let total = 0;
+                const startIdx = tempIndex * QUESTIONS_PER_PAGE;
+                for (let i = 0; i < QUESTIONS_PER_PAGE; i++) {
+                    if (answers[startIdx + i] !== null) {
+                        total += answers[startIdx + i];
+                    }
+                }
+                return { name: temp.name, score: total };
+            });
+            
+            const sortedScores = [...scores].sort((a, b) => b.score - a.score);
+            const topThree = sortedScores.slice(0, 3);
+            const answeredCount = answers.filter(a => a !== null).length;
+            const dateStr = new Date().toLocaleDateString();
+            
+            // CSV Header
+            const headers = [
+                'Name',
+                'Email',
+                'Date',
+                'Questions Answered',
+                'Top Pathway 1',
+                'Top Pathway 1 Score',
+                'Top Pathway 2',
+                'Top Pathway 2 Score',
+                'Top Pathway 3',
+                'Top Pathway 3 Score',
+                ...temperaments.map(t => t.name)
+            ];
+            
+            // CSV Row
+            const row = [
+                userName,
+                userEmail,
+                dateStr,
+                `${answeredCount}/${TOTAL_QUESTIONS}`,
+                topThree[0]?.name || '',
+                topThree[0]?.score || 0,
+                topThree[1]?.name || '',
+                topThree[1]?.score || 0,
+                topThree[2]?.name || '',
+                topThree[2]?.score || 0,
+                ...scores.map(s => s.score)
+            ];
+            
+            const escapeCSV = (val) => {
+                const str = String(val);
+                if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                    return `"${str.replace(/"/g, '""')}"`;
+                }
+                return str;
+            };
+            
+            const csvContent = [
+                headers.map(escapeCSV).join(','),
+                row.map(escapeCSV).join(',')
+            ].join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const filename = `spiritual-temperament-${userName.replace(/\s+/g, '-').toLowerCase()}-${dateStr.replace(/\//g, '-')}.csv`;
+            
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+        
+        // Print results
+        function printResults() {
+            const userName = document.getElementById('userName').value || 'Not provided';
+            const userEmail = document.getElementById('userEmail').value || 'Not provided';
+            
+            const userInfoDiv = document.querySelector('.user-info');
+            const originalContent = userInfoDiv.innerHTML;
+            
+            userInfoDiv.innerHTML = `
+                <h2>📊 Spiritual Temperament Inventory Results</h2>
+                <p><strong>Name:</strong> ${userName}</p>
+                <p><strong>Email:</strong> ${userEmail}</p>
+                <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+            `;
+            
+            window.print();
+            
+            setTimeout(() => {
+                userInfoDiv.innerHTML = originalContent;
+                document.getElementById('userName').value = userName !== 'Not provided' ? userName : '';
+                document.getElementById('userEmail').value = userEmail !== 'Not provided' ? userEmail : '';
+            }, 100);
+        }
+        
+        // Save to localStorage
+        function saveToLocalStorage() {
+            const data = {
+                answers: answers,
+                userName: document.getElementById('userName').value,
+                userEmail: document.getElementById('userEmail').value,
+                currentPage: currentPage
+            };
+            localStorage.setItem('spiritualTemperamentData', JSON.stringify(data));
+        }
+        
+        // Load from localStorage
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('spiritualTemperamentData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                
+                if (data.userName) {
+                    document.getElementById('userName').value = data.userName;
+                }
+                if (data.userEmail) {
+                    document.getElementById('userEmail').value = data.userEmail;
+                }
+                
+                if (data.answers) {
+                    data.answers.forEach((value, index) => {
+                        if (value !== null) {
+                            answers[index] = value;
+                        }
+                    });
+                }
+                
+                if (typeof data.currentPage === 'number') {
+                    currentPage = data.currentPage;
+                }
+                
+                renderQuestions();
+                calculateResults();
+            }
+        }
+        
+        // Save user info on change
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('userName').addEventListener('input', saveToLocalStorage);
+            document.getElementById('userEmail').addEventListener('input', saveToLocalStorage);
+        });
+        
+        // Initialize
+        const hasSavedData = localStorage.getItem('spiritualTemperamentData');
+        if (hasSavedData) {
+            loadFromLocalStorage();
+        } else {
+            renderQuestions();
+            calculateResults();
+        }
+    </script>
+</body>
+</html>
