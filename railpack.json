@@ -4,7 +4,7 @@
         "build": {
             "commands": [
                 "...",
-                "mkdir -p dist && cp index.html spiritual-gifts-pilot.html spiritual-gifts-inventory.html spiritual-temperament-inventory.html dist/"
+                "mkdir -p dist && cp spiritual-gifts-pilot.html dist/index.html && cp spiritual-gifts-pilot.html dist/"
             ]
         }
     }

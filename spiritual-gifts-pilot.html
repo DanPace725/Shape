@@ -34,17 +34,14 @@
 
         .wrap { width: min(calc(100% - 2.5rem), 54rem); margin-inline: auto; }
 
-        .site-nav { background: var(--surface); }
-        .site-nav .wrap {
+        .site-brand { background: var(--surface); }
+        .site-brand .wrap {
             min-height: 3.75rem;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
         }
 
         .wordmark { color: var(--forest); font-weight: 800; letter-spacing: 0.16em; }
-        .site-nav a { font-size: 0.9rem; font-weight: 600; }
 
         .intro {
             background: linear-gradient(115deg, #18392e, #235541);
@@ -229,12 +226,11 @@
     </style>
 </head>
 <body>
-    <nav class="site-nav" aria-label="Site">
+    <div class="site-brand">
         <div class="wrap">
             <span class="wordmark">SHAPE</span>
-            <a href="index.html">All inventories</a>
         </div>
-    </nav>
+    </div>
 
     <header class="intro">
         <div class="wrap">
