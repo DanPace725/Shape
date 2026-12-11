@@ -348,12 +348,12 @@
             52: "How often did you point someone you were supporting to a new habit or a trusted person to help their faith grow?",
             53: "How often did you help someone new get settled and join in?",
             54: "How much would you like to spend time with people who are struggling?",
-            55: "Have you ever felt God might be giving you something to say that could help others find hope or see what needed to change?",
-            56: "Have you ever shared what you thought a message spoken in tongues meant?",
-            57: "Were you ever part of an event that made you wonder if God had acted in an unusual way?",
-            58: "Have you ever taken part in prayer that someone said helped them feel better or recover?",
-            59: "During prayer or worship, have you ever spoken in a way that you or others understood as speaking in tongues?",
-            60: "Has a dream or vision ever made you wonder if it had a spiritual meaning?"
+            55: "How often did you feel God might be giving you something to say to help others find hope or see what needed to change?",
+            56: "How often did you share what you thought a message spoken in tongues meant?",
+            57: "How often were you part of an event that made you wonder if God had acted in an unusual way?",
+            58: "How often did you take part in prayer that someone said helped them feel better or recover?",
+            59: "During prayer or worship, how often did you speak in a way that you or others understood as speaking in tongues?",
+            60: "How often did you have a dream or vision that made you wonder if it had a spiritual meaning?"
         };
 
         const questionOrder = [
@@ -372,13 +372,13 @@
                     { name: "Wisdom", frequency: [5, 20], interest: 39 },
                     { name: "Knowledge", frequency: [35, 47], interest: 21 },
                     { name: "Discernment", frequency: [10, 25], interest: 51 },
-                    { name: "Dreams and Visions", occasions: [{ item: 60 }] }
+                    { name: "Dreams and Visions", frequencyResponses: [{ item: 60 }] }
                 ]
             },
             {
                 name: "Communication and Expression",
                 families: [
-                    { name: "Prophecy", occasions: [{ item: 55 }] },
+                    { name: "Prophecy", frequencyResponses: [{ item: 55 }] },
                     { name: "Teaching", frequency: [31, 37], interest: 18 },
                     { name: "Encouragement", frequency: [16, 41], interest: 45 },
                     { name: "Evangelism", frequency: [19, 26], interest: 9 },
@@ -409,11 +409,11 @@
                 name: "Empowerment and Manifestation",
                 families: [
                     { name: "Faith", frequency: [1, 38], interest: 42 },
-                    { name: "Healing", occasions: [{ item: 58 }] },
-                    { name: "Powerful Deeds", occasions: [{ item: 57 }] },
+                    { name: "Healing", frequencyResponses: [{ item: 58 }] },
+                    { name: "Powerful Deeds", frequencyResponses: [{ item: 57 }] },
                     {
                         name: "Tongues and Interpretation",
-                        occasions: [
+                        frequencyResponses: [
                             { item: 59, label: "Speaking in Tongues" },
                             { item: 56, label: "Interpretation of Tongues" }
                         ]
@@ -438,8 +438,7 @@
                 ["3", "Somewhat"],
                 ["4", "Quite a bit"],
                 ["5", "Very much"]
-            ],
-            occasion: [["yes", "Yes"], ["no", "No"], ["0", "Unsure"]]
+            ]
         };
 
         const form = document.querySelector("#inventory");
@@ -455,12 +454,9 @@
         const itemTypes = new Map();
         for (const { families } of groups) {
             for (const family of families) {
-                if (family.occasions) {
-                    for (const { item } of family.occasions) itemTypes.set(item, "occasion");
-                } else {
-                    for (const item of family.frequency) itemTypes.set(item, "frequency");
-                    itemTypes.set(family.interest, "interest");
-                }
+                const frequencyItems = family.frequency ?? family.frequencyResponses.map(({ item }) => item);
+                for (const item of frequencyItems) itemTypes.set(item, "frequency");
+                if (family.interest !== undefined) itemTypes.set(family.interest, "interest");
             }
         }
 
@@ -506,15 +502,15 @@
         }
 
         function experienceResult(family, answers) {
-            if (!family.occasions) {
+            if (family.frequency) {
                 const ratings = family.frequency.map(item => Number(answers.get("q" + item)));
                 return ratings.every(rating => rating >= 1 && rating <= 5)
                     ? ratings.reduce((total, rating) => total + rating, 0) + " / 10"
                     : "Incomplete";
             }
 
-            const responses = family.occasions.map(({ item, label }) => {
-                const answer = answerLabel("occasion", answers.get("q" + item));
+            const responses = family.frequencyResponses.map(({ item, label }) => {
+                const answer = answerLabel("frequency", answers.get("q" + item));
                 return label ? label + " — " + answer : answer;
             });
             return responses.length === 1 ? responses[0] : "<ul><li>" + responses.join("</li><li>") + "</li></ul>";
