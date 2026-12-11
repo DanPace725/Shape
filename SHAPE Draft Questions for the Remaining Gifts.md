@@ -2,7 +2,7 @@
 
 Working item bank for the initial paper inventory
 
-This draft covers the 21 families beyond Administration, Leadership, and Service and Helps. Gift names are shown here to make the wording easier to review. On the participant sheet, mix the numbered questions across families and show the gift names on the scoring page. Place a short preference or interest question after every two or three experience questions, with its answer choices printed beside it.
+This draft covers the 20 families beyond Administration, Leadership, and Service and Helps. Gift names are shown here to make the wording easier to review. On the participant sheet, mix the numbered questions across families and show the gift names on the scoring page. Place a short preference or interest question after every two or three experience questions, with its answer choices printed beside it.
 
 ## Response and scoring proposal
 
@@ -14,9 +14,9 @@ This draft covers the 21 families beyond Administration, Leadership, and Service
 
 Use the same past-year window as the paper pilot for experience ratings. For a particular occasion, let people recall any example they remember clearly. The participant can leave any item blank. Only the frequency ratings enter the sum.
 
-For a full-length trial, the two-rated-items format would give all 18 pattern families the same score range. Keep two of the existing three experience questions per pilot family and retain the third for further testing. Add one short item per family. With six occasion questions, that would make **60 prompts**, of which **36** use the frequency scale. [Current paper pilot](SHAPE%20Paper%20Pilot%20-%20Questions.md) · [Design Philosophy](SHAPE_Spiritual_Gifts_Design_Philosophy.md)
+For a full-length trial, the two-rated-items format would give all 18 pattern families the same score range. Keep two of the existing three experience questions per pilot family and retain the third for further testing. Add one short item per family. With six occasion questions across five families, that would make **60 prompts**, of which **36** use the frequency scale. [Current paper pilot](SHAPE%20Paper%20Pilot%20-%20Questions.md) · [Design Philosophy](SHAPE_Spiritual_Gifts_Design_Philosophy.md)
 
-## Perception and understanding
+## Perception and Understanding
 
 ### Wisdom
 
@@ -36,7 +36,7 @@ For a full-length trial, the two-rated-items format would give all 18 pattern fa
 - **Interest.** Would you like to help people weigh spiritual impressions together?
 - **Experience.** When people disagreed about whether something was from God, how often did you help them look together at what happened and what followed?
 
-## Communication and expression
+## Communication and Expression
 
 ### Teaching
 
@@ -62,15 +62,13 @@ For a full-length trial, the two-rated-items format would give all 18 pattern fa
 - **Preference.** Do you enjoy expressing something about faith through music, art, or story?
 - **Experience.** When a group was reflecting on its life with God, how often did you use something creative to give people a way to respond?
 
-## Creation and construction
-
 ### Craftsmanship
 
 - **Experience.** When people needed something made or adapted for a particular use, how often did you make a version they could use?
 - **Experience.** When something people depended on wore out or broke, how often did you use your skills to repair it?
 - **Preference.** Do you enjoy figuring out how to make or fix things?
 
-## Coordination and direction
+## Coordination and Direction
 
 ### Apostleship
 
@@ -78,7 +76,13 @@ For a full-length trial, the two-rated-items format would give all 18 pattern fa
 - **Interest.** Would you like to be part of a team sent to help start a faith community in a new setting?
 - **Experience.** When a new faith community needed to become established, how often did you help people there take responsibility for its work?
 
-## Care, support, and provision
+### Shepherding
+
+- **Experience.** When someone was going through a change in their life with God, how often did you stay in touch to see how they were doing over time?
+- **Experience.** When someone you’d been supporting wanted to grow in faith, how often did you help them find a practice or a relationship that could support that growth?
+- **Interest.** Would you like to walk alongside someone over time as they grow in faith?
+
+## Care, Support and Provision
 
 ### Giving
 
@@ -104,13 +108,7 @@ For a full-length trial, the two-rated-items format would give all 18 pattern fa
 - **Interest.** Would you like to make regular time to pray for particular people or needs?
 - **Experience.** When a need continued over time, how often did you keep praying for it as the situation developed?
 
-### Shepherding
-
-- **Experience.** When someone was going through a change in their life with God, how often did you stay in touch to see how they were doing over time?
-- **Experience.** When someone you’d been supporting wanted to grow in faith, how often did you help them find a practice or a relationship that could support that growth?
-- **Interest.** Would you like to walk alongside someone over time as they grow in faith?
-
-## Orientation and disposition
+## Empowerment and Manifestation
 
 ### Faith
 
@@ -122,21 +120,21 @@ For a full-length trial, the two-rated-items format would give all 18 pattern fa
 
 These prompts give a single occasion a way into the conversation. People can answer without writing down the details. Use language that leaves room for how churches understand these experiences and for a participant’s own uncertainty. [Preliminary inventory approach](SHAPE%20Preliminary%20Spiritual%20Gifts%20Inventory.md)
 
-| Family | Particular occasion |
-| --- | --- |
-| Dreams and Visions | Do you remember a specific dream or vision that made you wonder whether it had spiritual significance? |
-| Prophecy | Do you remember a time when you had words for someone else or a group that you sensed might be prompted by God? |
-| Speaking in Tongues | Do you remember an occasion when you spoke in prayer or worship in a way you or your community understood as speaking in tongues? |
-| Interpretation of Tongues | Do you remember offering what you understood to be the meaning of something spoken in tongues? |
-| Healing | Do you remember being part of a time of prayer when someone reported healing or a change they connected with the prayer? |
-| Powerful Deeds | Do you remember taking part in an event you wondered might be an extraordinary working of God? |
+| Grouping | Family | Particular occasion |
+| --- | --- | --- |
+| Perception and Understanding | Dreams and Visions | Do you remember a specific dream or vision that made you wonder whether it had spiritual significance? |
+| Communication and Expression | Prophecy | Do you remember a time when you had words for someone else or a group that you sensed might be prompted by God? |
+| Empowerment and Manifestation | Healing | Do you remember being part of a time of prayer when someone reported healing or a change they connected with the prayer? |
+|  | Powerful Deeds | Do you remember taking part in an event you wondered might be an extraordinary working of God? |
+|  | Tongues and Interpretation | **Speaking.** Do you remember an occasion when you spoke in prayer or worship in a way you or your community understood as speaking in tongues? |
+|  |  | **Interpretation.** Do you remember offering what you understood to be the meaning of something spoken in tongues? |
 
 ## Short items for the three pilot families
 
 These would bring the existing pilot families into the same format when the full inventory is assembled.
 
-| Family | Short item |
-| --- | --- |
-| Administration | Do you enjoy working out the details that help people do something together? |
-| Leadership | Would you like to help a group decide where it is going and follow through together? |
-| Service and Helps | Do you enjoy stepping into practical work that helps someone else do their part? |
+| Grouping | Family | Short item |
+| --- | --- | --- |
+| Coordination and Direction | Administration | Do you enjoy working out the details that help people do something together? |
+| | Leadership | Would you like to help a group decide where it is going and follow through together? |
+| Care, Support and Provision | Service and Helps | Do you enjoy stepping into practical work that helps someone else do their part? |

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHAPE Spiritual Gifts Inventory | Full Pilot</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #202b24;
+            --muted: #566458;
+            --green: #285541;
+            --forest: #173d30;
+            --paper: #f6f5ef;
+            --surface: #fffefa;
+            --border: #d7dfd4;
+            --selection: #ebf3eb;
+            --serif: Georgia, "Times New Roman", serif;
+            font-family: "Segoe UI", system-ui, sans-serif;
+            color: var(--ink);
+            background: var(--paper);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; line-height: 1.55; }
+        a { color: var(--green); text-underline-offset: 0.2em; }
+        button { font: inherit; cursor: pointer; }
+
+        :focus-visible {
+            outline: 3px solid #93621d;
+            outline-offset: 3px;
+        }
+
+        .wrap { width: min(calc(100% - 2.5rem), 54rem); margin-inline: auto; }
+
+        .site-nav { background: var(--surface); }
+        .site-nav .wrap {
+            min-height: 3.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .wordmark { color: var(--forest); font-weight: 800; letter-spacing: 0.16em; }
+        .site-nav a { font-size: 0.9rem; font-weight: 600; }
+
+        .intro {
+            background: linear-gradient(115deg, #18392e, #235541);
+            color: #f9f8ed;
+            border-bottom: 4px solid #c5a772;
+            padding-block: clamp(2rem, 6vw, 3.75rem);
+        }
+
+        .edition {
+            margin: 0 0 0.45rem;
+            color: #ead5ab;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+        }
+
+        h1, h2 { font-family: var(--serif); font-weight: 400; }
+        h1 { margin: 0 0 0.7rem; font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.08; }
+        h2 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.2rem); line-height: 1.2; }
+        .intro p:last-child { max-width: 62ch; margin: 0; color: #e5eee7; }
+        main { padding-block: 1.5rem 4rem; }
+
+        .progress-panel {
+            position: sticky;
+            z-index: 1;
+            top: 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: 0.6rem;
+            background: var(--surface);
+        }
+
+        .progress-panel label {
+            font-size: 0.86rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        progress {
+            display: block;
+            flex: 1;
+            width: 100%;
+            min-width: 0;
+            height: 0.48rem;
+            overflow: hidden;
+            border: 0;
+            border-radius: 1rem;
+            color: var(--green);
+            background: #e3e9e0;
+        }
+
+        progress::-webkit-progress-bar { background: #e3e9e0; }
+        progress::-webkit-progress-value { background: var(--green); }
+        progress::-moz-progress-bar { background: var(--green); }
+
+        .section-heading { padding: 0 0 0.8rem; }
+        #questionnaire { scroll-margin-top: 3.75rem; }
+        .section-heading p, .results-intro { margin: 0.4rem 0 0; color: var(--muted); }
+
+        .question-card {
+            padding: 1rem 1.15rem;
+            margin-bottom: 0.8rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0.65rem;
+        }
+
+        fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+        legend { display: flex; width: 100%; padding: 0; gap: 0.65rem; font-weight: 600; }
+        .question-number { color: var(--green); min-width: 1.55rem; font-variant-numeric: tabular-nums; }
+        .choices {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 0.45rem;
+            margin-top: 0.85rem;
+        }
+
+        .choice {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.55rem;
+            min-width: 0;
+            padding: 0.55rem 0.3rem;
+            text-align: center;
+            line-height: 1.3;
+            font-size: 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: 0.4rem;
+            cursor: pointer;
+        }
+
+        .choice:hover { background: #f4f7f1; }
+        .choice:has(input:checked) { border-color: var(--green); background: var(--selection); }
+        .choice input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--green); cursor: pointer; }
+
+        .clear-answer {
+            display: block;
+            margin: 0.4rem 0 0 auto;
+            padding: 0.18rem 0.3rem;
+            border: 0;
+            background: transparent;
+            color: var(--green);
+            text-decoration: underline;
+            text-underline-offset: 0.18em;
+            font-size: 0.8rem;
+        }
+
+        .finish {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .primary {
+            padding: 0.72rem 1.2rem;
+            background: var(--green);
+            color: white;
+            border: 1px solid var(--green);
+            border-radius: 0.42rem;
+            font-weight: 700;
+        }
+
+        .primary:hover { background: var(--forest); }
+        .results { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); scroll-margin-top: 1rem; }
+        .results h2:focus { outline: none; }
+
+        #result-groups { margin-top: 1.25rem; }
+        .result-group { margin-bottom: 1rem; }
+        .result-group table {
+            width: 100%;
+            border-spacing: 0;
+            table-layout: fixed;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 0.5rem;
+        }
+
+        .result-group caption {
+            padding-bottom: 0.35rem;
+            text-align: left;
+            color: var(--forest);
+            font-weight: 700;
+        }
+
+        .result-group th, .result-group td {
+            padding: 0.6rem 0.65rem;
+            text-align: left;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        .result-group thead th { background: var(--selection); font-size: 0.82rem; }
+        .result-group thead th:first-child { width: 43%; border-top-left-radius: 0.45rem; }
+        .result-group thead th:last-child { border-top-right-radius: 0.45rem; }
+        .result-group tbody td, .result-group tbody th { border-top: 1px solid var(--border); }
+        .result-group tbody th { font-weight: 600; }
+        .result-group small { display: block; color: var(--muted); font-size: 0.85em; font-weight: 400; }
+        .result-group td ul { margin: 0; padding: 0; list-style: none; }
+        .result-group td li + li { margin-top: 0.2rem; }
+
+        @media (max-width: 40rem) {
+            .wrap { width: calc(100% - 2rem); }
+            .question-card { padding: 0.9rem; }
+            .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .choice { font-size: 0.8rem; }
+            .result-group th, .result-group td { padding-inline: 0.3rem; font-size: 0.86rem; }
+            .result-group thead th:first-child { width: 42%; }
+            .result-group thead th:nth-child(2) { width: 32%; }
+        }
+
+        @media (forced-colors: active) {
+            .choice:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="site-nav" aria-label="Site">
+        <div class="wrap">
+            <span class="wordmark">SHAPE</span>
+            <a href="index.html">All inventories</a>
+        </div>
+    </nav>
+
+    <header class="intro">
+        <div class="wrap">
+            <p class="edition">Full pilot</p>
+            <h1>Spiritual Gifts Inventory</h1>
+            <p>Reflect on ways you’ve contributed and gifts you’d like to explore. Choose one answer per question or leave it blank. When you finish, select <strong>Show my results</strong> to see your responses by gift family.</p>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <noscript><p>Enable JavaScript to complete this inventory and see your results.</p></noscript>
+
+        <form id="inventory" autocomplete="off" hidden>
+            <div class="progress-panel">
+                <label id="progress-label" for="progress"></label>
+                <progress id="progress" value="0"></progress>
+            </div>
+
+            <section aria-labelledby="questionnaire">
+                <header class="section-heading">
+                    <h2 id="questionnaire">Questions</h2>
+                    <p>When asked how often, think about times in the past year when you had a realistic chance. Choose <strong>Unsure</strong> if you had too few chances to tell. For questions about interest, go by what appeals to you now.</p>
+                </header>
+                <div id="questions"></div>
+            </section>
+
+            <div class="finish">
+                <button class="primary" type="submit">Show my results</button>
+            </div>
+        </form>
+
+        <section class="results" id="results" aria-labelledby="results-heading" hidden>
+            <h2 id="results-heading" tabindex="-1">Your results</h2>
+            <p class="results-intro">Review your responses and choose a few possibilities you’d like to explore in your group. Each experience score adds two frequency ratings. A skipped or <strong>Unsure</strong> frequency answer leaves the score incomplete.</p>
+            <div id="result-groups"></div>
+            <a href="#questionnaire">Back to questions</a>
+        </section>
+    </main>
+
+    <template id="question-template">
+        <div class="question-card">
+            <fieldset>
+                <legend>
+                    <span class="question-number"></span>
+                    <span class="question-text"></span>
+                </legend>
+                <div class="choices"></div>
+                <button class="clear-answer" type="button" hidden>Clear answer</button>
+            </fieldset>
+        </div>
+    </template>
+
+    <template id="choice-template">
+        <label class="choice">
+            <span></span>
+            <input type="radio">
+        </label>
+    </template>
+
+    <script>
+        // Item IDs match the original paper scoring key. questionOrder sets the digital sequence.
+        const questionText = {
+            1: "When a group you were part of felt stuck because the outcome was unclear, how often did you share why you were willing to trust God in that situation?",
+            2: "When people you worked with set out to begin a faith community or ministry in a new setting, how often did you help them get it started?",
+            3: "How much do you enjoy expressing something about faith through music, art, or story?",
+            4: "When something people depended on wore out or broke, how often did you use your skills to repair it?",
+            5: "When someone was weighing several reasonable options, how often did you help them think through how each choice could affect the people involved?",
+            6: "How much do you enjoy stepping into practical work that helps someone else do their part?",
+            7: "When a group you were part of was unsure what to do next, how often did you help it decide on a direction?",
+            8: "When you wanted to share something about faith, how often did you use a song, image, or story you made or adapted?",
+            9: "How much would you like to talk about Jesus with people who are exploring faith?",
+            10: "When someone wondered whether God was prompting them to do something, how often did you help them consider how it fit with Scripture?",
+            11: "When people doing a job together were losing track of tasks, how often did you set up a way for them to see what still needed doing?",
+            12: "How much would you like to make regular time to pray for particular people or needs?",
+            13: "When someone you knew was suffering, how often did you offer practical care suited to what they were going through?",
+            14: "When a group was reflecting on its life with God, how often did you use something creative to give people a way to respond?",
+            15: "How much would you like to join a team sent to help start a faith community in a new setting?",
+            16: "When someone told you they were discouraged, how often did you offer words that spoke to what they were facing?",
+            17: "When people needed something made or adapted for a particular use, how often did you make a version they could use?",
+            18: "How much do you enjoy explaining an idea so someone can work with it themselves?",
+            19: "When someone expressed interest in Jesus, how often did you offer a next step they could freely take, such as reading a Gospel together?",
+            20: "When people asked for help with a hard choice, how often did you help them connect what they believed to a practical next step?",
+            21: "How much do you enjoy putting an overlooked connection into words?",
+            22: "When a new faith community needed to become established, how often did you help people there take responsibility for its work?",
+            23: "When someone had trouble joining in, how often did you change the setup or the way the group included them?",
+            24: "How much do you enjoy finding ways to share what you have?",
+            25: "When people disagreed about whether something was from God, how often did you help them look together at what happened and what followed?",
+            26: "When someone unfamiliar with Christianity asked about your faith, how often did you explain what the good news of Jesus means to you?",
+            27: "How much do you enjoy working out the details that help people do something together?",
+            28: "When someone needed help finishing a practical task, how often did you work alongside them?",
+            29: "When a need continued over time, how often did you keep praying for it as the situation developed?",
+            30: "How much do you enjoy figuring out how to make or fix things?",
+            31: "When someone wanted to understand a passage of Scripture or a Christian belief, how often did you walk them through it step by step?",
+            32: "When you heard about a need you could meet with something you had, how often did you share some of what you had?",
+            33: "How much would you like to help a group decide where to go and follow through together?",
+            34: "When a shared space needed setting up, cleaning, or putting back in order, how often did you take care of some of that work?",
+            35: "When people were trying to understand a situation, how often did you put into words an insight or detail the group had yet to consider?",
+            36: "How much would you like to walk alongside someone over time as they grow in faith?",
+            37: "When a learner’s question showed they were still confused, how often did you try a different example or explanation?",
+            38: "When you could see a faithful next step and the outcome was uncertain, how often did you take that step out of trust in God?",
+            39: "How much do you enjoy helping people think through a hard choice?",
+            40: "When someone told you about a particular need, how often did you bring that need before God in prayer?",
+            41: "When someone hesitated about a step they had already decided mattered, how often did you remind them why they wanted to take it?",
+            42: "How much would you like to help others act on their trust in God when the outcome is uncertain?",
+            43: "When someone’s difficulty continued after the initial attention had faded, how often did you check in on them again?",
+            44: "When a group you were part of had several tasks to coordinate, how often did you help work out who would do what?",
+            45: "How much do you enjoy finding words that help someone keep going?",
+            46: "When someone was going through a change in their life with God, how often did you stay in touch to see how they were doing over time?",
+            47: "When people were puzzling over a Scripture passage, how often did you point out a connection that others hadn't raised?",
+            48: "How much do you enjoy thinking about how people will be received when they arrive?",
+            49: "When you had resources to spare, how often did you set some aside to share when a need arose?",
+            50: "When a group was losing momentum on something it had agreed to do, how often did you remind people what they had hoped to accomplish together?",
+            51: "How much would you like to help people weigh spiritual impressions together?",
+            52: "When someone you had been supporting wanted to grow in faith, how often did you help them find a practice or relationship to support that growth?",
+            53: "When someone arrived in an unfamiliar setting, how often did you help them get oriented and join in?",
+            54: "How much would you like to spend time with people going through a hard season?",
+            55: "Do you remember a time when you had words for someone else or a group that you sensed might be prompted by God?",
+            56: "Do you remember offering what you understood to be the meaning of something spoken in tongues?",
+            57: "Do you remember taking part in an event you wondered might have involved God acting in an extraordinary way?",
+            58: "Do you remember being part of a time of prayer when someone reported healing or a change they connected with the prayer?",
+            59: "Do you remember an occasion when you spoke in prayer or worship in a way you or your community understood as speaking in tongues?",
+            60: "Do you remember a dream or vision that you wondered might have spiritual significance?"
+        };
+
+        const questionOrder = [
+            1, 2, 3, 4, 5, 6, 7, 55, 8, 9,
+            10, 11, 12, 13, 14, 15, 56, 16, 17, 18,
+            19, 20, 21, 22, 23, 24, 57, 25, 26, 27,
+            28, 29, 30, 31, 32, 58, 33, 34, 35, 36,
+            37, 38, 39, 40, 41, 59, 42, 43, 44, 45,
+            46, 47, 48, 60, 49, 50, 51, 52, 53, 54
+        ];
+
+        const groups = [
+            {
+                name: "Perception and Understanding",
+                families: [
+                    { name: "Wisdom", frequency: [5, 20], interest: 39 },
+                    { name: "Knowledge", frequency: [35, 47], interest: 21 },
+                    { name: "Discernment", frequency: [10, 25], interest: 51 },
+                    { name: "Dreams and Visions", occasions: [{ item: 60 }] }
+                ]
+            },
+            {
+                name: "Communication and Expression",
+                families: [
+                    { name: "Prophecy", occasions: [{ item: 55 }] },
+                    { name: "Teaching", frequency: [31, 37], interest: 18 },
+                    { name: "Encouragement", frequency: [16, 41], interest: 45 },
+                    { name: "Evangelism", frequency: [19, 26], interest: 9 },
+                    { name: "Creative Communication", frequency: [8, 14], interest: 3 },
+                    { name: "Craftsmanship", frequency: [4, 17], interest: 30 }
+                ]
+            },
+            {
+                name: "Coordination and Direction",
+                families: [
+                    { name: "Administration", frequency: [11, 44], interest: 27 },
+                    { name: "Leadership", frequency: [7, 50], interest: 33 },
+                    { name: "Apostleship", detail: "Pioneering and sending", frequency: [2, 22], interest: 15 },
+                    { name: "Shepherding", frequency: [46, 52], interest: 36 }
+                ]
+            },
+            {
+                name: "Care, Support and Provision",
+                families: [
+                    { name: "Service and Helps", frequency: [28, 34], interest: 6 },
+                    { name: "Giving", frequency: [32, 49], interest: 24 },
+                    { name: "Mercy", frequency: [13, 43], interest: 54 },
+                    { name: "Hospitality", frequency: [23, 53], interest: 48 },
+                    { name: "Intercession", frequency: [29, 40], interest: 12 }
+                ]
+            },
+            {
+                name: "Empowerment and Manifestation",
+                families: [
+                    { name: "Faith", frequency: [1, 38], interest: 42 },
+                    { name: "Healing", occasions: [{ item: 58 }] },
+                    { name: "Powerful Deeds", occasions: [{ item: 57 }] },
+                    {
+                        name: "Tongues and Interpretation",
+                        occasions: [
+                            { item: 59, label: "Speaking in Tongues" },
+                            { item: 56, label: "Interpretation of Tongues" }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        const choices = {
+            frequency: [
+                ["0", "Unsure"],
+                ["1", "Never or almost never"],
+                ["2", "Occasionally"],
+                ["3", "About half the time"],
+                ["4", "Most of the time"],
+                ["5", "Every time or nearly every time"]
+            ],
+            interest: [
+                ["0", "Unsure"],
+                ["1", "Not at all"],
+                ["2", "A little"],
+                ["3", "Somewhat"],
+                ["4", "Quite a bit"],
+                ["5", "Very much"]
+            ],
+            occasion: [["yes", "Yes"], ["no", "No"], ["0", "Unsure"]]
+        };
+
+        const form = document.querySelector("#inventory");
+        const progress = document.querySelector("#progress");
+        const progressLabel = document.querySelector("#progress-label");
+        const results = document.querySelector("#results");
+        const resultsHeading = document.querySelector("#results-heading");
+        const resultGroups = document.querySelector("#result-groups");
+        const questionTemplate = document.querySelector("#question-template");
+        const choiceTemplate = document.querySelector("#choice-template");
+        const questions = document.querySelector("#questions");
+
+        const itemTypes = new Map();
+        for (const { families } of groups) {
+            for (const family of families) {
+                if (family.occasions) {
+                    for (const { item } of family.occasions) itemTypes.set(item, "occasion");
+                } else {
+                    for (const item of family.frequency) itemTypes.set(item, "frequency");
+                    itemTypes.set(family.interest, "interest");
+                }
+            }
+        }
+
+        for (const [index, item] of questionOrder.entries()) {
+            const questionNumber = index + 1;
+            const type = itemTypes.get(item);
+            const question = questionTemplate.content.cloneNode(true);
+            const field = question.querySelector("fieldset");
+            const options = question.querySelector(".choices");
+            const clear = question.querySelector(".clear-answer");
+
+            question.querySelector(".question-number").textContent = questionNumber + ".";
+            question.querySelector(".question-text").textContent = questionText[item];
+            clear.setAttribute("aria-label", "Clear answer for question " + questionNumber);
+
+            for (const [value, label] of choices[type]) {
+                const choice = choiceTemplate.content.cloneNode(true);
+                const input = choice.querySelector("input");
+                choice.querySelector("span").textContent = label;
+                input.name = "q" + item;
+                input.value = value;
+                options.append(choice);
+            }
+
+            field.addEventListener("change", () => {
+                clear.hidden = false;
+                refresh();
+            });
+
+            clear.addEventListener("click", () => {
+                const selected = field.querySelector("input:checked");
+                selected.checked = false;
+                clear.hidden = true;
+                selected.focus();
+                refresh();
+            });
+
+            questions.append(question);
+        }
+
+        function answerLabel(type, value) {
+            return choices[type].find(([code]) => code === value)?.[1] ?? "Skipped";
+        }
+
+        function experienceResult(family, answers) {
+            if (!family.occasions) {
+                const ratings = family.frequency.map(item => Number(answers.get("q" + item)));
+                return ratings.every(rating => rating >= 1 && rating <= 5)
+                    ? ratings.reduce((total, rating) => total + rating, 0) + " / 10"
+                    : "Incomplete";
+            }
+
+            const responses = family.occasions.map(({ item, label }) => {
+                const answer = answerLabel("occasion", answers.get("q" + item));
+                return label ? label + " — " + answer : answer;
+            });
+            return responses.length === 1 ? responses[0] : "<ul><li>" + responses.join("</li><li>") + "</li></ul>";
+        }
+
+        function resultRow(family, answers) {
+            const name = family.name + (family.detail ? "<small>" + family.detail + "</small>" : "");
+            const experience = experienceResult(family, answers);
+            const interest = family.interest ? answerLabel("interest", answers.get("q" + family.interest)) : "—";
+            return "<tr><th scope=\"row\">" + name + "</th><td>" + experience + "</td><td>" + interest + "</td></tr>";
+        }
+
+        function renderResults(answers) {
+            resultGroups.innerHTML = groups.map(({ name, families }) =>
+                "<div class=\"result-group\"><table><caption>" + name + "</caption>" +
+                "<thead><tr><th scope=\"col\">Gift family</th><th scope=\"col\">Experience</th>" +
+                "<th scope=\"col\">Interest</th></tr></thead><tbody>" + families.map(family => resultRow(family, answers)).join("") +
+                "</tbody></table></div>"
+            ).join("");
+        }
+
+        function refresh() {
+            const answers = new FormData(form);
+            const answered = Array.from(answers.keys()).length;
+            progress.value = answered;
+            progressLabel.textContent = answered + " of " + progress.max + " answered";
+
+            if (!results.hidden) renderResults(answers);
+        }
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            results.hidden = false;
+            renderResults(new FormData(form));
+            resultsHeading.focus({ preventScroll: true });
+            results.scrollIntoView({ block: "start" });
+        });
+
+        progress.max = questionOrder.length;
+        form.hidden = false;
+        refresh();
+    </script>
+</body>
+</html>

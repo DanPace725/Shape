@@ -22,11 +22,11 @@ For each family in Part 1, answer the three prompts with one response per line. 
 
 For example, you might write **More than one example** for experience, **None I recall** for feedback, and **Learn more first** for interest.
 
-Part 2 uses a single response for each family. At the end, you’ll use your responses to choose a few possibilities to explore.
+Part 2 uses one response per prompt. At the end, you’ll use your responses to choose a few possibilities to explore.
 
 ## Part 1 · Contributions to look back on
 
-### Perception and understanding
+### Perception and Understanding
 
 #### Wisdom
 
@@ -46,7 +46,7 @@ Part 2 uses a single response for each family. At the end, you’ll use your res
 - **Feedback** ____ What feedback have you received about the way you helped someone weigh a spiritual claim or impression?
 - **Interest** ____ Would you like to help people examine spiritual claims together when their meaning or source is unclear?
 
-### Communication and expression
+### Communication and Expression
 
 #### Teaching
 
@@ -72,15 +72,13 @@ Part 2 uses a single response for each family. At the end, you’ll use your res
 - **Feedback** ____ What feedback have you received about your creative work or what it brought to someone’s attention?
 - **Interest** ____ Would you like to use creative work to help people encounter or express something they find hard to put into ordinary words?
 
-### Creation and construction
-
 #### Craftsmanship
 
 - **Experience** ____ Have you made, repaired, or adapted something that people needed or could put to use?
 - **Feedback** ____ What feedback have you received about something you made, repaired, or adapted, or about what it made possible?
 - **Interest** ____ Would you like to design, make, adapt, or repair things in response to what people need?
 
-### Coordination and direction
+### Coordination and Direction
 
 #### Administration
 
@@ -100,7 +98,13 @@ Part 2 uses a single response for each family. At the end, you’ll use your res
 - **Feedback** ____ What feedback have people involved given you about your part in starting or strengthening that work?
 - **Interest** ____ Would you like to explore being sent with others to help begin or strengthen a community of faith in a new setting?
 
-### Care, support, and provision
+#### Shepherding
+
+- **Experience** ____ Have you kept in touch with someone over time and supported them as they worked through decisions or changes in their life of faith?
+- **Feedback** ____ What feedback have you received about the way you stayed involved or how it affected someone’s life of faith?
+- **Interest** ____ Would you like to keep showing up for people as they grow and face changes in their life with God?
+
+### Care, Support and Provision
 
 #### Service and Helps
 
@@ -132,13 +136,7 @@ Part 2 uses a single response for each family. At the end, you’ll use your res
 - **Feedback** ____ What feedback have you received about your prayer for someone or about what it meant to them?
 - **Interest** ____ Would you like to make time to pray for particular people or needs and follow what is happening over time?
 
-#### Shepherding
-
-- **Experience** ____ Have you kept in touch with someone over time and supported them as they worked through decisions or changes in their life of faith?
-- **Feedback** ____ What feedback have you received about the way you stayed involved or how it affected someone’s life of faith?
-- **Interest** ____ Would you like to keep showing up for people as they grow and face changes in their life with God?
-
-### Orientation and disposition
+### Empowerment and Manifestation
 
 #### Faith
 
@@ -148,14 +146,23 @@ Part 2 uses a single response for each family. At the end, you’ll use your res
 
 ## Part 2 · Particular experiences to consider
 
-Write one response for each family. Use **Example I recall**, **No example comes to mind**, **Little or no opportunity**, **Unfamiliar**, **Unsure**, or **Pass**. You can also mark any family you’d like to learn more about. One experience is enough to bring to reflection. Christians understand and practice some of these things differently. Describe the experience using language that fits what happened and the setting you were in. An example can stay entirely private.
+Write one response for each prompt. Use **Example I recall**, **No example comes to mind**, **Little or no opportunity**, **Unfamiliar**, **Unsure**, or **Pass**. You can also mark any family you’d like to learn more about. One experience is enough to bring to reflection. Christians understand and practice some of these things differently. Describe the experience using language that fits what happened and the setting you were in. An example can stay entirely private.
+
+### Perception and Understanding
 
 - **Dreams and Visions** ____ Have you had a particular dream or vision that you wondered might have spiritual significance?
+
+### Communication and Expression
+
 - **Prophecy** ____ Have you had words for another person or a group that you sensed might be prompted by God? You can include words you held back or later understood differently.
-- **Speaking in Tongues** ____ Have you had an experience in prayer or gathered worship that you or your community understood as speaking in tongues?
-- **Interpretation of Tongues** ____ Have you offered what you understood to be the meaning of something spoken in tongues so others could understand it?
+
+### Empowerment and Manifestation
+
 - **Healing** ____ Have you been part of an occasion when someone reported healing or a change in their condition in connection with prayer? If you choose to reflect on it, use the person’s own words for what changed.
 - **Powerful Deeds** ____ Have you taken part in a particular event in which you or others wondered whether God had acted in an extraordinary way?
+- **Tongues and Interpretation**
+  - **Speaking** ____ Have you had an experience in prayer or gathered worship that you or your community understood as speaking in tongues?
+  - **Interpretation** ____ Have you offered what you understood to be the meaning of something spoken in tongues so others could understand it?
 
 If you want to make a note about an experience, write what you personally did or noticed, what others reported, and what you are still wondering about. A trusted person or a private conversation may be the right setting to explore it.
 

@@ -104,19 +104,17 @@ Combining concepts for assessment purposes does not establish theological or lex
 
 ### Provisional inventory architecture
 
-The following is a working proposal, not the final set of gifts. The seven functional groupings are organizational aids, not necessarily additional scored scales.
+The pilot uses five functional groupings to help participants find related gift families. Scores apply to individual families with frequency items.
 
 | Functional grouping | Proposed initial gift families |
 |---|---|
-| Perception and understanding | Wisdom; Knowledge; Discernment; Dreams and Visions |
-| Communication and expression | Prophecy; Teaching; Encouragement; Evangelism; Speaking in Tongues; Interpretation of Tongues; Creative Communication |
-| Creation and construction | Craftsmanship |
-| Coordination and direction | Administration; Leadership; Apostleship |
-| Care, support, and provision | Service and Helps; Giving; Mercy; Hospitality; Intercession; Shepherding |
-| Intervention and restoration | Healing; Powerful Deeds |
-| Orientation and disposition | Faith |
+| Perception and Understanding | Wisdom, Knowledge, Discernment, Dreams and Visions |
+| Communication and Expression | Prophecy, Teaching, Encouragement, Evangelism, Creative Communication, Craftsmanship |
+| Coordination and Direction | Administration, Leadership, Apostleship, Shepherding |
+| Care, Support and Provision | Service and Helps, Giving, Mercy, Hospitality, Intercession |
+| Empowerment and Manifestation | Faith, Healing, Powerful Deeds, Tongues and Interpretation |
 
-This gives 24 initial gift families while retaining the possibility of investigating many more particular concepts. It accommodates the original SHAPE inventory and the major additional entries in Stephanie's study notes. It also preserves some distinctions obscured by English translation, such as administration/guidance (*kybernēsis*, 1 Corinthians 12:28) and leading (*proistēmi*, Romans 12:8).
+This gives 23 initial gift families while retaining the possibility of investigating many more particular concepts. It accommodates the original SHAPE inventory and the major additional entries in Stephanie's study notes. It also preserves some distinctions obscured by English translation, such as administration/guidance (*kybernēsis*, 1 Corinthians 12:28) and leading (*proistēmi*, Romans 12:8). The pilot uses separate prompts for speaking in tongues and interpreting tongues within their shared family.
 
 Stewards and Servants remain important concepts to explore in the supporting material. Stephanie's handwritten entry was intended as **Servants**, not Serving; its exact intended scriptural and lexical reference remains unresolved. The distinction between service and assistance should also remain visible in the reference guide even if they are combined initially for assessment.
 
@@ -127,7 +125,7 @@ Consider four criteria when deciding whether to combine or separate families:
 3. Can an accessible inventory reasonably distinguish them?
 4. Would the distinction meaningfully inform mentoring, participation, or discipleship?
 
-The proposed target is 24–28 initial gift families, with approximately 30 as a practical upper limit. This is a design heuristic, not an empirically established threshold.
+For future versions, the proposed design range is 24–28 gift families, with approximately 30 as a practical upper limit. The range is a design heuristic.
 
 ## 5. Epistemological boundaries: who can know what?
 
@@ -154,7 +152,7 @@ The final material should be a set of complementary instruments. Each should be 
 
 The initial inventory should be accessible enough to complete independently, ideally before a workshop. It should provide specific candidate gifts, not merely broad categories. The participant can identify experiences, inclinations, perceived patterns, areas of uncertainty, and opportunities for further exploration.
 
-Use three or four thoughtfully differentiated questions per gift family as an initial design target. For 24–28 families, this gives approximately 72–112 prompts. Questions might address inclination, concrete experience, and feedback actually received, while making clear that these are different kinds of information.
+Use three or four thoughtfully differentiated questions per gift family as an initial design target. At the proposed range of 24–28 families for future versions, this gives approximately 72–112 prompts. Questions might address inclination, concrete experience, and feedback actually received, while making clear that these are different kinds of information.
 
 Possible alternatives include broad screening, branching sections, and shared questions that inform more than one family. If used, broad categories should guide exploration rather than exclude unexpected gifts. Shared items require caution: overlap can obscure distinctions and inflate correlated results. Keep paper scoring simple.
 
@@ -230,8 +228,8 @@ The exploration cards and reference guide should remain useful outside the works
 
 | Design element | Provisional target |
 |---|---|
-| Broad functional groupings | Approximately seven; revise as needed |
-| Initial gift families | 24–28, with 30 as a practical ceiling |
+| Broad functional groupings | Five in the pilot |
+| Initial gift families | 23 in the pilot, with 30 as a practical ceiling |
 | Questions per family | Three or four, subject to piloting |
 | Initial question count | Approximately 72–112 |
 | Specific candidate gifts identified | Three to five |

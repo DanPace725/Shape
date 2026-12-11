@@ -10,10 +10,17 @@ Open this sheet after completing the questions.
 2. If all three answers are rated **1–5**, add them. For example, **4 + 3 + 5 = 12**.
 3. If any answer is **0 (Unsure)** or blank, write **Incomplete** in the total box.
 
+### Coordination and Direction
+
 | Gift family | Response | Response | Response | Total |
 | --- | --- | --- | --- | --- |
 | Administration | Item 1 ____ | Item 4 ____ | Item 8 ____ | ____ |
 | Leadership | Item 3 ____ | Item 5 ____ | Item 7 ____ | ____ |
+
+### Care, Support and Provision
+
+| Gift family | Response | Response | Response | Total |
+| --- | --- | --- | --- | --- |
 | Service and Helps | Item 2 ____ | Item 6 ____ | Item 9 ____ | ____ |
 
 ## Choose a possibility to explore
