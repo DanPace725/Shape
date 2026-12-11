@@ -256,7 +256,7 @@
             <section aria-labelledby="questionnaire">
                 <header class="section-heading">
                     <h2 id="questionnaire">Questions</h2>
-                    <p>When asked how often, think about times in the past year when you had a realistic chance. Choose <strong>Unsure</strong> if you had too few chances to tell. For questions about interest, go by what appeals to you now.</p>
+                    <p>For questions that ask how often, think about the past year and the chances you had. Choose <strong>Unsure</strong> if you had too few chances to tell. For questions about interest, think about what appeals to you now.</p>
                 </header>
                 <div id="questions"></div>
             </section>
@@ -268,7 +268,8 @@
 
         <section class="results" id="results" aria-labelledby="results-heading" hidden>
             <h2 id="results-heading" tabindex="-1">Your results</h2>
-            <p class="results-intro">Review your responses and choose a few possibilities you’d like to explore in your group. Each experience score adds two frequency ratings. A skipped or <strong>Unsure</strong> frequency answer leaves the score incomplete.</p>
+            <p class="results-intro">Choose a few possibilities to explore in your group. If you share a story, talk about what happened, how it affected others, and what you’re still wondering about.</p>
+            <p class="results-intro">Each experience score adds two frequency ratings. A skipped or <strong>Unsure</strong> frequency answer leaves the score incomplete.</p>
             <div id="result-groups"></div>
             <a href="#questionnaire">Back to questions</a>
         </section>
@@ -297,66 +298,66 @@
     <script>
         // Item IDs match the original paper scoring key. questionOrder sets the digital sequence.
         const questionText = {
-            1: "When a group you were part of felt stuck because the outcome was unclear, how often did you share why you were willing to trust God in that situation?",
-            2: "When people you worked with set out to begin a faith community or ministry in a new setting, how often did you help them get it started?",
-            3: "How much do you enjoy expressing something about faith through music, art, or story?",
-            4: "When something people depended on wore out or broke, how often did you use your skills to repair it?",
-            5: "When someone was weighing several reasonable options, how often did you help them think through how each choice could affect the people involved?",
-            6: "How much do you enjoy stepping into practical work that helps someone else do their part?",
-            7: "When a group you were part of was unsure what to do next, how often did you help it decide on a direction?",
-            8: "When you wanted to share something about faith, how often did you use a song, image, or story you made or adapted?",
-            9: "How much would you like to talk about Jesus with people who are exploring faith?",
-            10: "When someone wondered whether God was prompting them to do something, how often did you help them consider how it fit with Scripture?",
-            11: "When people doing a job together were losing track of tasks, how often did you set up a way for them to see what still needed doing?",
-            12: "How much would you like to make regular time to pray for particular people or needs?",
-            13: "When someone you knew was suffering, how often did you offer practical care suited to what they were going through?",
-            14: "When a group was reflecting on its life with God, how often did you use something creative to give people a way to respond?",
-            15: "How much would you like to join a team sent to help start a faith community in a new setting?",
-            16: "When someone told you they were discouraged, how often did you offer words that spoke to what they were facing?",
-            17: "When people needed something made or adapted for a particular use, how often did you make a version they could use?",
-            18: "How much do you enjoy explaining an idea so someone can work with it themselves?",
-            19: "When someone expressed interest in Jesus, how often did you offer a next step they could freely take, such as reading a Gospel together?",
-            20: "When people asked for help with a hard choice, how often did you help them connect what they believed to a practical next step?",
-            21: "How much do you enjoy putting an overlooked connection into words?",
-            22: "When a new faith community needed to become established, how often did you help people there take responsibility for its work?",
-            23: "When someone had trouble joining in, how often did you change the setup or the way the group included them?",
-            24: "How much do you enjoy finding ways to share what you have?",
-            25: "When people disagreed about whether something was from God, how often did you help them look together at what happened and what followed?",
-            26: "When someone unfamiliar with Christianity asked about your faith, how often did you explain what the good news of Jesus means to you?",
-            27: "How much do you enjoy working out the details that help people do something together?",
-            28: "When someone needed help finishing a practical task, how often did you work alongside them?",
-            29: "When a need continued over time, how often did you keep praying for it as the situation developed?",
-            30: "How much do you enjoy figuring out how to make or fix things?",
-            31: "When someone wanted to understand a passage of Scripture or a Christian belief, how often did you walk them through it step by step?",
-            32: "When you heard about a need you could meet with something you had, how often did you share some of what you had?",
-            33: "How much would you like to help a group decide where to go and follow through together?",
-            34: "When a shared space needed setting up, cleaning, or putting back in order, how often did you take care of some of that work?",
-            35: "When people were trying to understand a situation, how often did you put into words an insight or detail the group had yet to consider?",
-            36: "How much would you like to walk alongside someone over time as they grow in faith?",
-            37: "When a learner’s question showed they were still confused, how often did you try a different example or explanation?",
-            38: "When you could see a faithful next step and the outcome was uncertain, how often did you take that step out of trust in God?",
-            39: "How much do you enjoy helping people think through a hard choice?",
-            40: "When someone told you about a particular need, how often did you bring that need before God in prayer?",
-            41: "When someone hesitated about a step they had already decided mattered, how often did you remind them why they wanted to take it?",
-            42: "How much would you like to help others act on their trust in God when the outcome is uncertain?",
-            43: "When someone’s difficulty continued after the initial attention had faded, how often did you check in on them again?",
-            44: "When a group you were part of had several tasks to coordinate, how often did you help work out who would do what?",
-            45: "How much do you enjoy finding words that help someone keep going?",
-            46: "When someone was going through a change in their life with God, how often did you stay in touch to see how they were doing over time?",
-            47: "When people were puzzling over a Scripture passage, how often did you point out a connection that others hadn't raised?",
-            48: "How much do you enjoy thinking about how people will be received when they arrive?",
-            49: "When you had resources to spare, how often did you set some aside to share when a need arose?",
-            50: "When a group was losing momentum on something it had agreed to do, how often did you remind people what they had hoped to accomplish together?",
-            51: "How much would you like to help people weigh spiritual impressions together?",
-            52: "When someone you had been supporting wanted to grow in faith, how often did you help them find a practice or relationship to support that growth?",
-            53: "When someone arrived in an unfamiliar setting, how often did you help them get oriented and join in?",
-            54: "How much would you like to spend time with people going through a hard season?",
-            55: "Do you remember a time when you had words for someone else or a group that you sensed might be prompted by God?",
-            56: "Do you remember offering what you understood to be the meaning of something spoken in tongues?",
-            57: "Do you remember taking part in an event you wondered might have involved God acting in an extraordinary way?",
-            58: "Do you remember being part of a time of prayer when someone reported healing or a change they connected with the prayer?",
-            59: "Do you remember an occasion when you spoke in prayer or worship in a way you or your community understood as speaking in tongues?",
-            60: "Do you remember a dream or vision that you wondered might have spiritual significance?"
+            1: "When your group didn’t know how things would turn out, how often did you share why you trusted God?",
+            2: "How often did you help start a faith community or ministry somewhere new?",
+            3: "How much do you enjoy sharing your faith through music, art, or stories?",
+            4: "How often did you fix something others depended on?",
+            5: "When someone faced a hard choice, how often did you help them see how it might affect others?",
+            6: "How much do you enjoy taking on a task that helps someone else do their part?",
+            7: "How often did you help a group decide what to do next when people were unsure?",
+            8: "How often did you share something about faith using a song, picture, or story you made or adapted?",
+            9: "How much would you like to talk about Jesus with people who are curious about faith?",
+            10: "When someone thought God was guiding them, how often did you help them see whether it fit with the Bible?",
+            11: "How often did you set up a way for a team to track what still needed doing?",
+            12: "How much would you like to pray regularly for people and their needs?",
+            13: "When someone you knew was hurting, how often did you find a practical way to care for them?",
+            14: "How often did you use something creative to help a group respond to God?",
+            15: "How much would you like to join a team sent to help start a faith community in a new area?",
+            16: "When someone told you they felt discouraged, how often did you offer a few words of support?",
+            17: "How often did you build or change something to fit what people needed?",
+            18: "How much do you enjoy explaining an idea so someone can use it?",
+            19: "When someone showed interest in Jesus, how often did you suggest a way they could learn more?",
+            20: "How often did you help someone facing a hard choice find a next step that fit their faith?",
+            21: "How much do you enjoy explaining a connection that others might have missed?",
+            22: "How often did you help people in a new faith community take the lead in its work?",
+            23: "How often did you change how a group did things so someone could join in?",
+            24: "How much do you enjoy looking for ways to share what you have?",
+            25: "When people disagreed about whether something was from God, how often did you help them consider what happened and how it turned out?",
+            26: "How often did you explain what the good news of Jesus means to you when someone new to Christianity asked about your faith?",
+            27: "How much do you enjoy working out the details so a group can get things done?",
+            28: "How often did you work with someone who needed help finishing a task?",
+            29: "How often did you keep praying for a need that didn’t go away quickly?",
+            30: "How much do you enjoy making or fixing things?",
+            31: "How often did you explain a Bible passage or a Christian belief to someone step by step?",
+            32: "How often did you share something you had when it could meet someone’s need?",
+            33: "How much would you like to help a group decide what to do and follow through?",
+            34: "How often did you help set up, clean, or tidy a space people shared?",
+            35: "How often did you help a group understand a situation by pointing out a detail it had missed?",
+            36: "How much would you like to give someone ongoing support as they grow in faith?",
+            37: "If someone was still confused, how often did you explain it another way or try a different example?",
+            38: "How often did you act on your faith when you didn’t know what would happen next?",
+            39: "How much do you enjoy helping someone think through a tough decision?",
+            40: "When someone shared a need with you, how often did you pray about it?",
+            41: "When someone hesitated to act on a choice, how often did you remind them why they made it?",
+            42: "How much would you like to help others take a step in faith when they feel unsure?",
+            43: "How often did you check back in with someone who was still having a hard time?",
+            44: "How often did you help a group work out who would do each task?",
+            45: "How much do you enjoy offering words that help someone keep going?",
+            46: "How often did you stay in touch with someone going through a change in their life with God?",
+            47: "How often did you point out a connection others hadn’t noticed while studying a Bible passage together?",
+            48: "How much do you enjoy thinking of ways to make people feel welcome when they arrive?",
+            49: "When you had extra to share, how often did you set some aside for future needs?",
+            50: "How often did you remind a group of its goal when the work slowed down?",
+            51: "How much would you like to help people think through what they sense God is saying or doing?",
+            52: "How often did you point someone you were supporting to a new habit or a trusted person to help their faith grow?",
+            53: "How often did you help someone new get settled and join in?",
+            54: "How much would you like to spend time with people who are struggling?",
+            55: "Have you ever felt God might be giving you something to say that could help others find hope or see what needed to change?",
+            56: "Have you ever shared what you thought a message spoken in tongues meant?",
+            57: "Were you ever part of an event that made you wonder if God had acted in an unusual way?",
+            58: "Have you ever taken part in prayer that someone said helped them feel better or recover?",
+            59: "During prayer or worship, have you ever spoken in a way that you or others understood as speaking in tongues?",
+            60: "Has a dream or vision ever made you wonder if it had a spiritual meaning?"
         };
 
         const questionOrder = [
@@ -428,11 +429,11 @@
         const choices = {
             frequency: [
                 ["0", "Unsure"],
-                ["1", "Never or almost never"],
-                ["2", "Occasionally"],
-                ["3", "About half the time"],
-                ["4", "Most of the time"],
-                ["5", "Every time or nearly every time"]
+                ["1", "Never"],
+                ["2", "Rarely"],
+                ["3", "Sometimes"],
+                ["4", "Often"],
+                ["5", "Very often"]
             ],
             interest: [
                 ["0", "Unsure"],

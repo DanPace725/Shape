@@ -1,0 +1,11 @@
+{
+    "$schema": "https://schema.railpack.com",
+    "steps": {
+        "build": {
+            "commands": [
+                "...",
+                "mkdir -p dist && cp index.html spiritual-gifts-pilot.html spiritual-gifts-inventory.html spiritual-temperament-inventory.html dist/"
+            ]
+        }
+    }
+}
