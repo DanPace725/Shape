@@ -176,7 +176,44 @@
         .results { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); scroll-margin-top: 1rem; }
         .results h2:focus { outline: none; }
 
-        #result-groups { margin-top: 1.25rem; }
+        .result-tabs {
+            display: flex;
+            gap: 0.4rem;
+            margin: 1.15rem 0 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-tabs button {
+            padding: 0.6rem 0.8rem;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            background: transparent;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .result-tabs button[aria-selected="true"] {
+            border-bottom-color: var(--green);
+            color: var(--forest);
+        }
+
+        .category-chart {
+            margin: 0 0 1.25rem;
+            padding: 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: 0.65rem;
+            background: var(--surface);
+        }
+
+        .category-chart figcaption { color: var(--forest); font-weight: 700; }
+        .category-chart p { margin: 0.25rem 0 0; color: var(--muted); }
+        #category-radar {
+            display: block;
+            width: min(100%, 42rem);
+            height: clamp(19rem, 55vw, 25rem);
+            margin-inline: auto;
+        }
+
         .result-group { margin-bottom: 1rem; }
         .result-group table {
             width: 100%;
@@ -194,6 +231,15 @@
             font-weight: 700;
         }
 
+        .category-caption {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.15rem 0.7rem;
+        }
+
+        .category-average { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+
         .result-group th, .result-group td {
             padding: 0.6rem 0.65rem;
             text-align: left;
@@ -202,13 +248,15 @@
         }
 
         .result-group thead th { background: var(--selection); font-size: 0.82rem; }
-        .result-group thead th:first-child { width: 43%; border-top-left-radius: 0.45rem; }
+        .result-group thead th:first-child { border-top-left-radius: 0.45rem; }
         .result-group thead th:last-child { border-top-right-radius: 0.45rem; }
+        .result-group .gift-column { width: 53%; }
+        .result-group .rank-column { width: 10%; }
+        .ranked-group .gift-column { width: 48%; }
+        .result-group td { font-variant-numeric: tabular-nums; }
         .result-group tbody td, .result-group tbody th { border-top: 1px solid var(--border); }
         .result-group tbody th { font-weight: 600; }
         .result-group small { display: block; color: var(--muted); font-size: 0.85em; font-weight: 400; }
-        .result-group td ul { margin: 0; padding: 0; list-style: none; }
-        .result-group td li + li { margin-top: 0.2rem; }
 
         @media (max-width: 40rem) {
             .wrap { width: calc(100% - 2rem); }
@@ -216,8 +264,12 @@
             .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             .choice { font-size: 0.8rem; }
             .result-group th, .result-group td { padding-inline: 0.3rem; font-size: 0.86rem; }
-            .result-group thead th:first-child { width: 42%; }
-            .result-group thead th:nth-child(2) { width: 32%; }
+            .result-group .gift-column { width: 42%; }
+            .result-group .score-column { width: 32%; }
+            .ranked-group th, .ranked-group td { padding-inline: 0.2rem; }
+            .ranked-group .rank-column { width: 13%; white-space: nowrap; }
+            .ranked-group .gift-column { width: 40%; }
+            .ranked-group .score-column { width: 27%; }
         }
 
         @media (forced-colors: active) {
@@ -265,8 +317,21 @@
         <section class="results" id="results" aria-labelledby="results-heading" hidden>
             <h2 id="results-heading" tabindex="-1">Your results</h2>
             <p class="results-intro">Choose a few possibilities to explore in your group. If you share a story, talk about what happened, how it affected others, and what you’re still wondering about.</p>
-            <p class="results-intro">Each experience score adds two frequency ratings. A skipped or <strong>Unsure</strong> frequency answer leaves the score incomplete.</p>
-            <div id="result-groups"></div>
+            <p class="results-intro">Each score is twice the average of the gift’s frequency ratings, out of 10. A skipped or <strong>Unsure</strong> frequency answer leaves that score incomplete. Interest is rated out of 5.</p>
+            <div class="result-tabs" role="tablist" aria-label="Result views">
+                <button id="ranked-tab" type="button" role="tab" aria-selected="true" aria-controls="ranked-results">Ranked gifts</button>
+                <button id="category-tab" type="button" role="tab" aria-selected="false" aria-controls="category-results" tabindex="-1">Gifts by category</button>
+            </div>
+            <div id="ranked-results" role="tabpanel" aria-labelledby="ranked-tab" tabindex="0"></div>
+            <div id="category-results" role="tabpanel" aria-labelledby="category-tab" tabindex="0" hidden>
+                <figure class="category-chart">
+                    <figcaption>Category averages</figcaption>
+                    <p>Averages use completed gift scores.</p>
+                    <canvas id="category-radar" aria-hidden="true" hidden></canvas>
+                    <p id="category-empty" hidden>Complete a gift score to see it on the chart.</p>
+                </figure>
+                <div id="result-groups"></div>
+            </div>
             <a href="#questionnaire">Back to questions</a>
         </section>
     </main>
@@ -372,13 +437,13 @@
                     { name: "Wisdom", frequency: [5, 20], interest: 39 },
                     { name: "Knowledge", frequency: [35, 47], interest: 21 },
                     { name: "Discernment", frequency: [10, 25], interest: 51 },
-                    { name: "Dreams and Visions", frequencyResponses: [{ item: 60 }] }
+                    { name: "Dreams and Visions", frequency: [60] }
                 ]
             },
             {
                 name: "Communication and Expression",
                 families: [
-                    { name: "Prophecy", frequencyResponses: [{ item: 55 }] },
+                    { name: "Prophecy", frequency: [55] },
                     { name: "Teaching", frequency: [31, 37], interest: 18 },
                     { name: "Encouragement", frequency: [16, 41], interest: 45 },
                     { name: "Evangelism", frequency: [19, 26], interest: 9 },
@@ -409,14 +474,12 @@
                 name: "Empowerment and Manifestation",
                 families: [
                     { name: "Faith", frequency: [1, 38], interest: 42 },
-                    { name: "Healing", frequencyResponses: [{ item: 58 }] },
-                    { name: "Powerful Deeds", frequencyResponses: [{ item: 57 }] },
+                    { name: "Healing", frequency: [58] },
+                    { name: "Powerful Deeds", frequency: [57] },
                     {
                         name: "Tongues and Interpretation",
-                        frequencyResponses: [
-                            { item: 59, label: "Speaking in Tongues" },
-                            { item: 56, label: "Interpretation of Tongues" }
-                        ]
+                        frequency: [59, 56],
+                        frequencyLabels: { 59: "Speaking in Tongues", 56: "Interpretation of Tongues" }
                     }
                 ]
             }
@@ -446,16 +509,21 @@
         const progressLabel = document.querySelector("#progress-label");
         const results = document.querySelector("#results");
         const resultsHeading = document.querySelector("#results-heading");
+        const resultTabs = [...document.querySelectorAll(".result-tabs [role='tab']")];
+        const rankedResults = document.querySelector("#ranked-results");
+        const categoryPanel = document.querySelector("#category-results");
         const resultGroups = document.querySelector("#result-groups");
+        const radar = document.querySelector("#category-radar");
+        const categoryEmpty = document.querySelector("#category-empty");
         const questionTemplate = document.querySelector("#question-template");
         const choiceTemplate = document.querySelector("#choice-template");
         const questions = document.querySelector("#questions");
+        let categoryResults = [];
 
         const itemTypes = new Map();
         for (const { families } of groups) {
             for (const family of families) {
-                const frequencyItems = family.frequency ?? family.frequencyResponses.map(({ item }) => item);
-                for (const item of frequencyItems) itemTypes.set(item, "frequency");
+                for (const item of family.frequency) itemTypes.set(item, "frequency");
                 if (family.interest !== undefined) itemTypes.set(family.interest, "interest");
             }
         }
@@ -501,36 +569,202 @@
             return choices[type].find(([code]) => code === value)?.[1] ?? "Skipped";
         }
 
-        function experienceResult(family, answers) {
-            if (family.frequency) {
-                const ratings = family.frequency.map(item => Number(answers.get("q" + item)));
-                return ratings.every(rating => rating >= 1 && rating <= 5)
-                    ? ratings.reduce((total, rating) => total + rating, 0) + " / 10"
-                    : "Incomplete";
-            }
-
-            const responses = family.frequencyResponses.map(({ item, label }) => {
-                const answer = answerLabel("frequency", answers.get("q" + item));
-                return label ? label + " — " + answer : answer;
-            });
-            return responses.length === 1 ? responses[0] : "<ul><li>" + responses.join("</li><li>") + "</li></ul>";
+        function average(values) {
+            return values.reduce((sum, value) => sum + value, 0) / values.length;
         }
 
-        function resultRow(family, answers) {
-            const name = family.name + (family.detail ? "<small>" + family.detail + "</small>" : "");
-            const experience = experienceResult(family, answers);
-            const interest = family.interest ? answerLabel("interest", answers.get("q" + family.interest)) : "—";
-            return "<tr><th scope=\"row\">" + name + "</th><td>" + experience + "</td><td>" + interest + "</td></tr>";
+        function scoreFamily(family, answers) {
+            const ratings = family.frequency.map(item => Number(answers.get("q" + item)));
+            const score = ratings.every(rating => rating >= 1 && rating <= 5) ? average(ratings) * 2 : null;
+
+            let interest = "—";
+            if (family.interest !== undefined) {
+                const value = answers.get("q" + family.interest);
+                const rating = Number(value);
+                interest = rating >= 1 && rating <= 5 ? rating + " / 5" : answerLabel("interest", value);
+            }
+
+            const details = family.detail ? [family.detail] : [];
+            if (family.frequency.length === 1 || family.frequencyLabels) {
+                for (const item of family.frequency) {
+                    const label = family.frequencyLabels?.[item];
+                    const answer = answerLabel("frequency", answers.get("q" + item));
+                    details.push(label ? label + " — " + answer : answer);
+                }
+            }
+            return { name: family.name, score, interest, details };
+        }
+
+        function resultTable(families, category) {
+            const ranked = !category;
+            const rankHeader = ranked ? '<th class="rank-column" scope="col">Rank</th>' : "";
+            let caption = "";
+            if (category) {
+                const label = category.average === null ? "No complete scores" : "Average " + category.average.toFixed(1) + " / 10";
+                caption = `<caption><span class="category-caption"><span>${category.name}</span>
+                    <span class="category-average">${label}</span></span></caption>`;
+            }
+
+            const rows = families.map(family => {
+                const rank = ranked ? `<td>${family.rank ?? "—"}</td>` : "";
+                const details = family.details.map(detail => `<small>${detail}</small>`).join("");
+                const score = family.score === null ? "Incomplete" : family.score + " / 10";
+                return `<tr>${rank}<th scope="row">${family.name}${details}</th><td>${score}</td><td>${family.interest}</td></tr>`;
+            }).join("");
+
+            return `<div class="result-group${ranked ? " ranked-group" : ""}"><table>${caption}
+                <thead><tr>${rankHeader}<th class="gift-column" scope="col">Gift family</th>
+                <th class="score-column" scope="col">Score</th><th scope="col">Interest</th></tr></thead>
+                <tbody>${rows}</tbody></table></div>`;
         }
 
         function renderResults(answers) {
-            resultGroups.innerHTML = groups.map(({ name, families }) =>
-                "<div class=\"result-group\"><table><caption>" + name + "</caption>" +
-                "<thead><tr><th scope=\"col\">Gift family</th><th scope=\"col\">Experience</th>" +
-                "<th scope=\"col\">Interest</th></tr></thead><tbody>" + families.map(family => resultRow(family, answers)).join("") +
-                "</tbody></table></div>"
-            ).join("");
+            categoryResults = groups.map(({ name, families }) => {
+                const results = families.map(family => scoreFamily(family, answers));
+                const scores = results.map(family => family.score).filter(score => score !== null);
+                return { name, families: results, average: scores.length ? average(scores) : null };
+            });
+
+            const sorted = categoryResults.flatMap(category => category.families).sort((left, right) =>
+                (right.score ?? -1) - (left.score ?? -1) || left.name.localeCompare(right.name)
+            );
+            let rank = 0;
+            let previousScore = null;
+            const ranked = sorted.map((family, index) => {
+                if (family.score === null) return family;
+                if (family.score !== previousScore) rank = index + 1;
+                previousScore = family.score;
+                return { ...family, rank };
+            });
+
+            rankedResults.innerHTML = resultTable(ranked);
+            resultGroups.innerHTML = categoryResults.map(category => resultTable(category.families, category)).join("");
+            radar.hidden = categoryResults.every(category => category.average === null);
+            categoryEmpty.hidden = !radar.hidden;
+            drawCategoryRadar();
         }
+
+        function selectResultTab(selected) {
+            for (const tab of resultTabs) {
+                const active = tab === selected;
+                tab.setAttribute("aria-selected", String(active));
+                tab.tabIndex = active ? 0 : -1;
+                document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+            }
+            drawCategoryRadar();
+        }
+
+        for (const [index, tab] of resultTabs.entries()) {
+            tab.addEventListener("click", () => selectResultTab(tab));
+            tab.addEventListener("keydown", event => {
+                let nextIndex;
+                switch (event.key) {
+                    case "ArrowLeft": nextIndex = (index + resultTabs.length - 1) % resultTabs.length; break;
+                    case "ArrowRight": nextIndex = (index + 1) % resultTabs.length; break;
+                    case "Home": nextIndex = 0; break;
+                    case "End": nextIndex = resultTabs.length - 1; break;
+                    default: return;
+                }
+                event.preventDefault();
+                selectResultTab(resultTabs[nextIndex]);
+                resultTabs[nextIndex].focus();
+            });
+        }
+
+        function tracePolygon(context, points) {
+            context.beginPath();
+            context.moveTo(points[0].x, points[0].y);
+            for (const point of points.slice(1)) context.lineTo(point.x, point.y);
+            context.closePath();
+        }
+
+        function drawCategoryRadar() {
+            if (categoryPanel.hidden || radar.hidden) return;
+            const width = radar.clientWidth;
+            const height = radar.clientHeight;
+            const context = radar.getContext("2d");
+            if (!context || !width || !height) return;
+
+            const pixelRatio = window.devicePixelRatio || 1;
+            radar.width = Math.round(width * pixelRatio);
+            radar.height = Math.round(height * pixelRatio);
+            context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+            const center = { x: width / 2, y: height / 2 + 4 };
+            const radius = Math.min(width * 0.25, height * 0.29);
+            const axes = categoryResults.map((category, index) => {
+                const angle = index * 2 * Math.PI / categoryResults.length - Math.PI / 2;
+                return { ...category, x: Math.cos(angle), y: Math.sin(angle) };
+            });
+            const pointAt = (axis, distance) => ({
+                x: center.x + axis.x * distance,
+                y: center.y + axis.y * distance
+            });
+
+            context.strokeStyle = "#d7dfd4";
+            context.lineWidth = 1;
+            context.font = "11px Segoe UI, system-ui, sans-serif";
+            context.fillStyle = "#566458";
+            context.textBaseline = "middle";
+            for (const tick of [2, 4, 6, 8, 10]) {
+                const distance = radius * tick / 10;
+                tracePolygon(context, axes.map(axis => pointAt(axis, distance)));
+                context.stroke();
+                context.fillText(String(tick), center.x + 6, center.y - distance);
+            }
+
+            context.beginPath();
+            for (const axis of axes) {
+                const point = pointAt(axis, radius);
+                context.moveTo(center.x, center.y);
+                context.lineTo(point.x, point.y);
+            }
+            context.stroke();
+
+            const points = axes.map(axis => axis.average === null ? null : pointAt(axis, radius * axis.average / 10));
+            context.strokeStyle = "#285541";
+            context.lineWidth = 2;
+            if (points.every(Boolean)) {
+                tracePolygon(context, points);
+                context.fillStyle = "rgba(40, 85, 65, 0.16)";
+                context.fill();
+            } else {
+                context.beginPath();
+                for (const [index, point] of points.entries()) {
+                    const next = points[(index + 1) % points.length];
+                    if (!point || !next) continue;
+                    context.moveTo(point.x, point.y);
+                    context.lineTo(next.x, next.y);
+                }
+            }
+            context.stroke();
+
+            context.fillStyle = "#285541";
+            for (const point of points.filter(Boolean)) {
+                context.beginPath();
+                context.arc(point.x, point.y, 4, 0, 2 * Math.PI);
+                context.fill();
+            }
+
+            const compact = width < 400;
+            const fontSize = compact ? 12 : 14;
+            const lineHeight = fontSize + 3;
+            context.font = "600 " + fontSize + "px Segoe UI, system-ui, sans-serif";
+            context.textAlign = "center";
+            context.fillStyle = "#173d30";
+            for (const axis of axes) {
+                const lines = axis.name.split(" and ").map((line, index) => index ? "and " + line : line);
+                const anchor = pointAt(axis, radius + (compact ? 34 : 42));
+                const inset = 4 + Math.max(...lines.map(line => context.measureText(line).width)) / 2;
+                const x = Math.max(inset, Math.min(width - inset, anchor.x));
+                const y = anchor.y - (axis.y < 0 && axis.y > -0.6 ? 12 : 0);
+                for (const [index, line] of lines.entries()) {
+                    context.fillText(line, x, y + (index - (lines.length - 1) / 2) * lineHeight);
+                }
+            }
+        }
+
+        new ResizeObserver(drawCategoryRadar).observe(radar);
 
         function refresh() {
             const answers = new FormData(form);
@@ -544,6 +778,7 @@
         form.addEventListener("submit", event => {
             event.preventDefault();
             results.hidden = false;
+            selectResultTab(resultTabs[0]);
             renderResults(new FormData(form));
             resultsHeading.focus({ preventScroll: true });
             results.scrollIntoView({ block: "start" });
