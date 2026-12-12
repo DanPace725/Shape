@@ -130,7 +130,9 @@ app.get("/api/profile/results", async c => {
         "SELECT " + resultColumns + " FROM public.shape_results WHERE user_id = $1",
         [userId]
     ));
-    return c.json({ result: rows[0] ?? null });
+    const result = rows[0];
+    if (!result) return c.json({ result: null });
+    return c.json({ result: { ...result, categories: pilot.regroupSavedCategories(result.categories) } });
 });
 
 app.post("/api/profile/results", async c => {

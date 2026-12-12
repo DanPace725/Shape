@@ -15,7 +15,6 @@
             name: "Communication and Expression",
             families: [
                 { name: "Prophecy", frequency: [55, 61], interest: 62, feedback: 75 },
-                { name: "Teaching", frequency: [31, 37], interest: 18, feedback: 76 },
                 { name: "Encouragement", frequency: [16, 41], interest: 45, feedback: 77 },
                 { name: "Evangelism", frequency: [19, 26], interest: 9, feedback: 78 },
                 { name: "Creative Communication", frequency: [8, 14], interest: 3, feedback: 79 },
@@ -28,7 +27,8 @@
                 { name: "Administration", frequency: [11, 44], interest: 27, feedback: 81 },
                 { name: "Leadership", frequency: [7, 50], interest: 33, feedback: 82 },
                 { name: "Apostleship", detail: "Pioneering and sending", frequency: [2, 22], interest: 15, feedback: 83 },
-                { name: "Shepherding", frequency: [46, 52], interest: 36, feedback: 84 }
+                { name: "Shepherding", frequency: [46, 52], interest: 36, feedback: 84 },
+                { name: "Teaching", frequency: [31, 37], interest: 18, feedback: 76 }
             ]
         },
         {
@@ -101,10 +101,6 @@
         return choices[type].find(([code]) => code === value)?.[1] ?? "Skipped";
     }
 
-    function average(values) {
-        return values.reduce((sum, value) => sum + value, 0) / values.length;
-    }
-
     function numericRating(value) {
         return /^[0-4]$/.test(value) ? Number(value) : null;
     }
@@ -143,12 +139,20 @@
         return { name: family.name, score, experience, interest, feedback, details };
     }
 
+    function summarizeCategory(name, families) {
+        const included = families.filter(family => family.score > 0);
+        const scoreSum = included.reduce((sum, family) => sum + family.score, 0);
+        const includedCount = included.length;
+        return { name, families, average: includedCount ? scoreSum / includedCount : null, includedCount };
+    }
+
     function calculateCategories(answers) {
-        return groups.map(({ name, families }) => {
-            const results = families.map(family => scoreFamily(family, answers));
-            const scores = results.map(family => family.score).filter(score => score !== null);
-            return { name, families: results, average: scores.length ? average(scores) : null };
-        });
+        return groups.map(({ name, families }) => summarizeCategory(name, families.map(family => scoreFamily(family, answers))));
+    }
+
+    function regroupSavedCategories(categories) {
+        const savedFamilies = new Map(categories.flatMap(category => category.families.map(family => [family.name, family])));
+        return groups.map(({ name, families }) => summarizeCategory(name, families.map(family => savedFamilies.get(family.name)).filter(Boolean)));
     }
 
     function rankResults(categories) {
@@ -165,7 +169,7 @@
         });
     }
 
-    const pilot = { groups, choices, itemTypes, maxRating, scoringVersion, scoreLimit, formatScore, evidenceScore, calculateCategories, rankResults };
+    const pilot = { groups, choices, itemTypes, maxRating, scoringVersion, scoreLimit, formatScore, evidenceScore, calculateCategories, regroupSavedCategories, rankResults };
     if (typeof module === "object" && module.exports) module.exports = pilot;
     else root.ShapePilot = pilot;
 })(globalThis);
