@@ -66,7 +66,6 @@ for page in layout["pages"]:
         if bit == "1":
             c.rect(bar["x"] + i*bar["step"], h-bar["y"]-5, bar["step"], 10, stroke=0, fill=1)
     label(52, 37, "S H A P E", 11, bold, forest)
-    label(121, 37, "FULL PILOT", 9, bold, muted)
     label(33, 66, "Spiritual Gifts Inventory", 26, serif, forest)
     label(579, 54, f'Page {page["number"]} of {len(layout["pages"])}', 11, bold, green, True)
     label(579, 68, f'Questions {rows[0]["number"]}–{rows[-1]["number"]}', 10, sans, muted, True)

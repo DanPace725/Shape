@@ -15,25 +15,24 @@ h1:focus, .page-heading:focus { outline: none; }
     background: var(--selection);
 }
 #open-profile:hover { border-color: currentColor; }
-.inventory-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0 1rem;
-    margin: -0.75rem 0 0.25rem;
-}
-.inventory-heading .edition { margin: 0; }
-.inventory-heading a {
+.intro p:not(.edition) { max-width: 62ch; margin: 0; color: var(--hero-muted); }
+.hero-button {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    min-height: 2.75rem;
-    font-size: 0.94rem;
-    font-weight: 600;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.9rem;
+    margin-top: 1.25rem;
+    padding: 0.6rem 1.15rem;
     color: var(--hero-ink);
+    background: rgb(255 255 255 / 8%);
+    border: 1px solid var(--hero-border);
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
 }
-.inventory-heading a:focus-visible { outline-color: var(--hero-ink); }
+.hero-button:hover { background: rgb(255 255 255 / 16%); }
+.hero-button:focus-visible { outline-color: var(--hero-ink); }
 #app-menu summary {
     min-height: 2.75rem;
     display: flex;
@@ -96,12 +95,6 @@ h1:focus, .page-heading:focus { outline: none; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-0.35rem) scale(0.98); } }
 @keyframes fade-in { from { opacity: 0; } }
 
-html[data-view="guide"] .site-brand {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    border-bottom: 1px solid var(--border);
-}
 .guide {
     display: grid;
     grid-template-columns: 15rem minmax(0, 1fr);
@@ -279,3 +272,93 @@ html[data-view="guide"] .site-brand {
     .capture-actions button { padding-inline: 0.45rem; }
     #paper-pages section { padding-inline: 0.7rem; }
 }
+
+/* App shell: one sticky app bar on every view, on web and mobile. */
+:root { --app-bar: 3.75rem; --radius: 0.75rem; --radius-sm: 0.5rem; -webkit-text-size-adjust: 100%; }
+.site-brand {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    border-bottom: 1px solid var(--border);
+}
+.site-brand .wrap { flex-wrap: nowrap; height: var(--app-bar); }
+.site-links { flex-wrap: nowrap; }
+.progress-panel { top: var(--app-bar); z-index: 2; box-shadow: 0 0.6rem 1rem -0.8rem rgb(0 0 0 / 35%); }
+#questionnaire, .question-card {
+    scroll-margin-top: calc(var(--app-bar) + var(--progress-panel-height, 3.75rem) + 0.75rem);
+}
+.results, .page-heading { scroll-margin-top: calc(var(--app-bar) + 1rem); }
+
+/* Shared shapes and touch-friendly controls. */
+.question-card, .progress-panel, .category-chart, .result-group table, .guide .gift, .guide .index,
+#paper-pages section, .menu-items, .profile-dialog { border-radius: var(--radius); }
+.primary, .secondary, .choice, .profile-field input, .paper-row select, #paper-index button { border-radius: var(--radius-sm); }
+.primary, .secondary { min-height: 2.75rem; }
+.progress-panel .save-draft { min-height: 2.5rem; }
+.choice { min-height: 3.4rem; }
+.choice:has(input:checked) { box-shadow: inset 0 0 0 1px var(--green); }
+.choice input { flex: none; }
+
+/* Result views as a segmented control. */
+.result-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    max-width: 26rem;
+    padding: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--progress-track);
+}
+.result-tabs button {
+    min-height: 2.5rem;
+    border: 0;
+    border-radius: calc(var(--radius-sm) - 0.15rem);
+}
+.result-tabs button[aria-selected="true"] {
+    color: var(--forest);
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+}
+
+@media (max-width: 40rem) {
+    .intro { padding-block: 1.75rem 1.6rem; }
+    #inventory { margin-top: -1.5rem; }
+    .result-group .rank-column { width: 2.9rem; }
+    /* The progress bar becomes a full-width toolbar under the app bar. */
+    .progress-panel {
+        margin-inline: -1rem;
+        border-inline: 0;
+        border-top: 0;
+        border-radius: 0;
+        padding-inline: 1rem;
+    }
+    .section-heading { padding-top: 0.25rem; }
+    .question-card { margin-bottom: 0.75rem; }
+    .finish .primary, .profile-actions .primary { flex: 1; }
+    .finish .primary { width: 100%; min-height: 3.1rem; font-size: 1.05rem; }
+    .result-tabs { max-width: none; }
+    .menu-items { position: fixed; top: calc(var(--app-bar) + 0.35rem); right: 0.5rem; width: min(17rem, calc(100vw - 1rem)); }
+    .menu-items :is(a, button) { min-height: 3rem; }
+    /* Dialogs open as bottom sheets. */
+    .profile-dialog {
+        width: 100%;
+        max-width: 100%;
+        margin: auto 0 0;
+        padding-bottom: calc(1.35rem + env(safe-area-inset-bottom));
+        border-width: 1px 0 0;
+        border-radius: 1rem 1rem 0 0;
+    }
+}
+@media (max-width: 30rem) {
+    .hero-button { display: flex; width: 100%; }
+    .wordmark { letter-spacing: 0.12em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .choice:active, .primary:active, .secondary:active { transform: scale(0.98); }
+    .choice, .primary, .secondary { transition-property: background-color, border-color, color, box-shadow, transform; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 40rem) {
+    .profile-dialog[open] { animation: sheet-up 0.22s ease-out; }
+}
+@keyframes sheet-up { from { transform: translateY(100%); } }
