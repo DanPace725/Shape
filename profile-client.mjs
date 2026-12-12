@@ -32,7 +32,7 @@ async function getAuth() {
 }
 
 async function getResult(answers) {
-    const response = await fetch("/api/profile/results", answers ? {
+    const response = await fetch(answers ? "/api/profile/results/v3" : "/api/profile/results", answers ? {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answers })

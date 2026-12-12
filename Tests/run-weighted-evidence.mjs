@@ -81,7 +81,7 @@ const mocks = [
     }
 ];
 
-function runMock(mock) {
+function calculateMock(mock, version) {
     const answers = new Map();
     const rawByGift = new Map();
     pilot.groups.forEach(({ families }, index) => {
@@ -95,8 +95,12 @@ function runMock(mock) {
         }
     });
 
-    const categories = pilot.calculateCategories(answers);
-    const ranked = pilot.rankResults(categories);
+    const categories = pilot.calculateCategories(answers, version);
+    return { answers, rawByGift, categories, ranked: pilot.rankResults(categories, version) };
+}
+
+function runMock(mock) {
+    const { answers, rawByGift, categories, ranked } = calculateMock(mock, 2);
     const byName = new Map(ranked.map(gift => [gift.name, gift]));
     for (const [name, expected] of Object.entries(mock.scores)) assert.equal(byName.get(name).score, expected, name);
     for (const [name, expected] of Object.entries(mock.ranks ?? {})) assert.equal(byName.get(name).rank, expected, name);
@@ -140,26 +144,101 @@ for (let first = 0; first <= 4; first++) {
             for (let feedback = 0; feedback <= 4; feedback++) {
                 const expected = 6.25 * (first + second + interest + feedback)
                     * (1 - 0.05 * (1 - interest / 4) - 0.15 * (1 - feedback / 4));
-                const actual = pilot.evidenceScore(first, second, interest, feedback);
+                const actual = pilot.evidenceScore(first, second, interest, feedback, undefined, 4);
                 assert.ok(actual >= 0 && actual <= 100 && Math.abs(actual - expected) < 1e-10);
             }
         }
     }
 }
-assert.equal(pilot.evidenceScore(4, 4, 0, 0, { interestPercent: 0, feedbackPercent: 0 }), 50);
+assert.equal(pilot.evidenceScore(4, 4, 0, 0, { interestPercent: 0, feedbackPercent: 0 }, 4), 50);
 
 const teaching = new Map([["q31", "4"], ["q37", "4"], ["q18", "4"], ["q76", "4"]]);
-const currentCategories = pilot.calculateCategories(teaching);
+const currentCategories = pilot.calculateCategories(teaching, 2);
 const savedCategories = structuredClone(currentCategories);
 const [, savedCommunication, savedCoordination] = savedCategories;
 savedCommunication.families.push(savedCoordination.families.pop());
 savedCommunication.average = 100;
 savedCoordination.average = null;
-assert.deepEqual(pilot.regroupSavedCategories(savedCategories), currentCategories);
+assert.deepEqual(pilot.regroupSavedCategories(savedCategories, 2), currentCategories);
 assert.equal(currentCategories[1].average, null);
 assert.equal(currentCategories[2].average, 100);
 assert.equal(currentCategories[2].includedCount, 1);
 assert.deepEqual(currentCategories.map(category => category.families.length), [4, 5, 5, 5, 4]);
+
+const wisdom = pilot.groups[0].families[0];
+const wisdomItems = [...wisdom.frequency, wisdom.interest, wisdom.feedback];
+for (let first = 0; first <= 5; first++) {
+    for (let second = 0; second <= 5; second++) {
+        for (let interest = 0; interest <= 5; interest++) {
+            for (let feedback = 0; feedback <= 5; feedback++) {
+                const tuple = [first, second, interest, feedback];
+                const answers = new Map(wisdomItems.map((item, i) => ["q" + item, String(tuple[i])]));
+                const gift = pilot.calculateCategories(answers)[0].families[0];
+                const expected = 5 * (first + second + interest + feedback) * (0.8 + 0.01 * interest + 0.03 * feedback);
+                assert.ok(gift.score >= 0 && gift.score <= 100 && Math.abs(gift.score - expected) < 1e-10);
+                assert.deepEqual(gift.coverage, { assessableCount: tuple.filter(rating => rating > 0).length, itemCount: 4 });
+            }
+        }
+    }
+}
+
+const workedExamples = [
+    [[5, 5, 5, 5], 100], [[4, 4, 4, 4], 76.8], [[5, 5, 1, 5], 76.8],
+    [[5, 5, 0, 5], 71.25], [[5, 5, 5, 1], 70.4], [[5, 5, 5, 0], 63.75],
+    [[3, 3, 3, 3], 55.2], [[0, 0, 5, 5], 50], [[5, 5, 0, 0], 40],
+    [[0, 0, 5, 0], 21.25], [[1, 1, 1, 1], 16.8], [[0, 0, 0, 0], 0]
+];
+for (const [ratings, expected] of workedExamples) {
+    assert.equal(pilot.evidenceScore(...ratings), expected);
+}
+assert.equal(pilot.evidenceScore(5, 5, 0, 0, { interestPercent: 0, feedbackPercent: 0 }), 50);
+for (const missing of [null, undefined, -1, 6, "0"]) {
+    assert.equal(pilot.evidenceScore(5, 5, 5, missing), null);
+}
+
+const v3 = calculateMock({
+    defaults: [[null, null, null, null]],
+    ratings: {
+        "Wisdom": [4, 4, 4, 4],
+        "Knowledge": [5, 5, 1, 5],
+        "Discernment": [5, 5, 5, 0],
+        "Dreams and Visions": [0, 0, 0, 0],
+        "Faith": [5, 5, 5, null],
+        "Healing": [1, 1, 1, 1],
+        "Powerful Deeds": [0, 0, 1, 0]
+    }
+}, 3);
+const [perception, , , care, empowerment] = v3.categories;
+assert.equal(perception.includedCount, 3);
+assert.equal(perception.average, (76.8 + 76.8 + 63.75) / 3);
+assert.deepEqual(perception.coverage, { assessableCount: 11, itemCount: 16 });
+assert.equal(care.average, null);
+assert.equal(empowerment.includedCount, 2);
+assert.deepEqual(empowerment.coverage, { assessableCount: 8, itemCount: 16 });
+assert.deepEqual(v3.ranked.slice(0, 5).map(({ name, rank }) => [name, rank]), [
+    ["Knowledge", 1], ["Wisdom", 1], ["Discernment", 3], ["Healing", 4], ["Powerful Deeds", 5]
+]);
+assert.equal(v3.ranked.find(gift => gift.name === "Discernment").feedback, "Unsure or no feedback");
+assert.equal(v3.ranked.find(gift => gift.name === "Healing").feedback, "1 / 5");
+const unexplored = v3.ranked.find(gift => gift.name === "Dreams and Visions");
+assert.equal(unexplored.rank, undefined);
+assert.equal(unexplored.score, 0);
+assert.equal(pilot.formatFamilyScore(unexplored, 3), "Unexplored");
+const skipped = v3.ranked.find(gift => gift.name === "Faith");
+assert.equal(skipped.rank, undefined);
+assert.equal(skipped.score, null);
+assert.equal(pilot.formatFamilyScore(skipped, 3), "Skipped");
+assert.deepEqual(pilot.regroupSavedCategories(JSON.parse(JSON.stringify(v3.categories)), 3), v3.categories);
+
+const allUnsure = pilot.calculateCategories(new Map(pilot.questionOrder.map(item => ["q" + item, "0"])));
+assert.ok(allUnsure.every(category => category.average === null && category.includedCount === 0
+    && category.coverage.assessableCount === 0));
+assert.ok(pilot.rankResults(allUnsure).every(gift => gift.rank === undefined && gift.score === 0));
+
+assert.deepEqual(["unsure", "0", "1", "2", "3", "4", "", undefined].map(pilot.upgradeV2Answer),
+    ["0", "1", "2", "3", "4", "5", undefined, undefined]);
+assert.equal(pilot.scoreLimit(1), 8);
+assert.equal(pilot.formatExperience(["4 / 4", "4 / 4"]), "8 / 8");
 
 const report = mocks.map(runMock);
 const overview = [
@@ -171,7 +250,7 @@ const overview = [
     "| --- | ---: | ---: | --- |",
     ...report.map(({ mock, answered, scored }) => `| [${mock.title}](${mock.file}.md) | ${answered} / 92 | ${scored.length} / 23 | Passed |`),
     "",
-    "The runner also checked all 625 complete response combinations against the formula in the Conclave Clyp *SHAPE Spiritual Gifts Inventory: Weighted Evidence Scoring* (revision 1). The weights are provisional. Scores describe current evidence reported by the participant and can guide discussion.",
+    "The reports above verify version 2, including all 625 complete response combinations. The runner also verifies version 3 against all 1,296 complete response combinations and checks skipped and unsure answers, coverage, category averages, ties, and ranking. The weights are provisional. Scores describe current evidence reported by the participant and can guide discussion.",
     "",
     "To regenerate these reports, run `node Tests/run-weighted-evidence.mjs` from the repository root.",
     ""
@@ -181,4 +260,4 @@ await Promise.all([
     writeFile(new URL("README.md", import.meta.url), overview),
     ...report.map(({ mock, text }) => writeFile(new URL(mock.file + ".md", import.meta.url), text))
 ]);
-console.log("Passed five mock assessments and all 625 complete rating combinations.");
+console.log("Passed version 2 regression checks and all 625 rating combinations. Passed version 3 coverage and ranking checks and all 1,296 rating combinations.");

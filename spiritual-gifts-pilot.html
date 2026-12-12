@@ -457,7 +457,7 @@
             <section aria-labelledby="questionnaire">
                 <header class="section-heading">
                     <h2 id="questionnaire">Questions</h2>
-                    <p>Think about the past year for questions about what you did and what others said or asked. Choose the <strong>Unsure</strong> option if you had too little opportunity or feedback to tell. For interest, think about what you’d like to do now.</p>
+                    <p>Think about the past year for questions about what you did and what others said or asked. Choose <strong>Unsure</strong> if you had too little opportunity or feedback to tell. Choose <strong>Never</strong> when you can judge that what the question describes did not happen. For interest, think about what you’d like to do now.</p>
                     <p>Go with the first answer that honestly reflects your experience or interest, and keep moving.</p>
                 </header>
                 <div id="questions"></div>
@@ -471,6 +471,7 @@
         <section class="results" id="results" aria-labelledby="results-heading" hidden>
             <h2 id="results-heading" tabindex="-1">Your results</h2>
             <p id="saved-result-date" class="results-intro" hidden></p>
+            <p id="evidence-note" class="results-intro" hidden>Scores summarize your current self-reported evidence. Coverage counts the answers you could assess. Gifts with a skipped question stay unscored, and gifts with four unsure answers appear as Unexplored.</p>
             <div id="result-actions" hidden>
                 <div class="profile-actions">
                     <button class="secondary" id="save-results" type="button">Save to profile</button>
@@ -485,6 +486,7 @@
             </div>
             <label class="breakdown-toggle"><input id="show-score-breakdown" type="checkbox"> Show score breakdown</label>
             <div class="breakdown-notes breakdown-only">
+                <p class="results-intro" id="reserved-zero-score-note" hidden>Experience is assessed in two questions. The score combines experience, interest, and reported feedback, with feedback carrying more weight than interest. An unsure answer contributes zero to the base score. For interest or feedback, it also applies the full reduction.</p>
                 <p class="results-intro" id="weighted-score-note">Experience is the sum of two ratings (up to 8 points). The composite score combines that total with interest and feedback. Lower interest and feedback ratings reduce the score, with feedback having the larger effect. Each gift needs all four ratings to receive a score.</p>
                 <p class="results-intro" id="legacy-score-note" hidden>This saved result uses Experience as its score. Interest and feedback are shown alongside it.</p>
             </div>
@@ -493,7 +495,7 @@
             <div id="category-results" role="tabpanel" aria-labelledby="category-tab" tabindex="0" hidden>
                 <figure class="category-chart">
                     <figcaption>Category averages</figcaption>
-                    <p>Each average uses only gift scores above zero. The count shows how many gifts contributed.</p>
+                    <p id="category-average-note">Each average uses only gift scores above zero. The count shows how many gifts contributed.</p>
                     <canvas id="category-radar" aria-hidden="true" hidden></canvas>
                     <p id="category-empty" hidden>A category appears on the chart once it has a gift score above zero.</p>
                 </figure>
@@ -562,7 +564,10 @@
 
     <script src="pilot-results.js"></script>
     <script>
-        const { questionText, questionOrder, choices, itemTypes, scoringVersion, scoreLimit, formatScore, formatExperience, calculateCategories, rankResults } = window.ShapePilot;
+        const {
+            questionText, questionOrder, choices, itemTypes, scoringVersion, scoreLimit, formatFamilyScore,
+            formatCoverage, formatExperience, upgradeV2Answer, calculateCategories, rankResults
+        } = window.ShapePilot;
 
         const form = document.querySelector("#inventory");
         const progressPanel = document.querySelector(".progress-panel");
@@ -581,6 +586,7 @@
         const resultGroups = document.querySelector("#result-groups");
         const radar = document.querySelector("#category-radar");
         const categoryEmpty = document.querySelector("#category-empty");
+        const categoryAverageNote = document.querySelector("#category-average-note");
         const questionTemplate = document.querySelector("#question-template");
         const choiceTemplate = document.querySelector("#choice-template");
         const questions = document.querySelector("#questions");
@@ -588,6 +594,8 @@
         const saveResults = document.querySelector("#save-results");
         const saveResultsNote = document.querySelector("#save-results-note");
         const showScoreBreakdown = document.querySelector("#show-score-breakdown");
+        const evidenceNote = document.querySelector("#evidence-note");
+        const reservedZeroScoreNote = document.querySelector("#reserved-zero-score-note");
         const weightedScoreNote = document.querySelector("#weighted-score-note");
         const legacyScoreNote = document.querySelector("#legacy-score-note");
         const resultsStatus = document.querySelector("#results-status");
@@ -595,13 +603,18 @@
         let savedAt = null;
         let resultVersion = scoringVersion;
 
-        const draftKey = "shape-inventory-draft-v1";
+        const draftKey = "shape-inventory-draft-v3";
+        const legacyDraftKey = "shape-inventory-draft-v1";
         const savedDraft = readDraft();
 
         function readDraft() {
             try {
-                const value = JSON.parse(localStorage.getItem(draftKey));
-                return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+                const current = localStorage.getItem(draftKey);
+                const value = JSON.parse(current ?? localStorage.getItem(legacyDraftKey));
+                if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+                return current !== null ? value : Object.fromEntries(
+                    Object.entries(value).map(([key, answer]) => [key, upgradeV2Answer(answer)])
+                );
             } catch {
                 return null;
             }
@@ -660,15 +673,18 @@
         function resultTable(families, category) {
             const ranked = !category;
             const weighted = resultVersion !== 1;
+            const showCoverage = resultVersion >= 3;
             const maxScore = scoreLimit(resultVersion);
             const rankHeader = ranked ? '<th class="rank-column" scope="col">Rank</th>' : "";
             const experienceHeader = weighted ? '<th class="breakdown-only" scope="col">Experience</th>' : "";
+            const coverageHeader = showCoverage ? '<th scope="col">Coverage</th>' : "";
             let caption = "";
             if (category) {
                 const average = category.average === null ? "Average unavailable" : "Average " + category.average.toFixed(1) + " / " + maxScore;
                 const label = average + " · " + category.includedCount + " of " + category.families.length + " gifts";
+                const coverage = showCoverage ? "<small>Coverage " + formatCoverage(category.coverage) + " answers</small>" : "";
                 caption = `<caption><span class="category-caption"><span>${category.name}</span>
-                    <span class="category-average">${label}</span></span></caption>`;
+                    <span class="category-average">${label}${coverage}</span></span></caption>`;
             }
 
             const rows = families.map(family => {
@@ -679,16 +695,20 @@
                 const details = family.details.map(detail =>
                     `<small${detail.includes(" — ") ? ' class="breakdown-only"' : ""}>${detail}</small>`
                 ).join("");
-                const score = family.score === null ? formatScore(family.score) : formatScore(family.score) + " / " + maxScore;
-                const experience = weighted ? `<td class="breakdown-only">${formatExperience(family.experience)}</td>` : "";
+                const scoreLabel = formatFamilyScore(family, resultVersion);
+                const score = family.score === null || (showCoverage && family.score === 0) ? scoreLabel : scoreLabel + " / " + maxScore;
+                const coverage = showCoverage ? `<td>${formatCoverage(family.coverage)}</td>` : "";
+                const experience = !weighted ? "" : `<td class="breakdown-only">${showCoverage
+                    ? family.experience.map((answer, index) => `<div>${index + 1}. ${answer}</div>`).join("")
+                    : formatExperience(family.experience)}</td>`;
                 return `<tr>${rank}<th scope="row">${giftLink}${details}</th><td class="composite-score">${score}</td>
-                    ${experience}<td class="breakdown-only">${family.interest}</td><td class="breakdown-only">${family.feedback}</td></tr>`;
+                    ${coverage}${experience}<td class="breakdown-only">${family.interest}</td><td class="breakdown-only">${family.feedback}</td></tr>`;
             }).join("");
 
             const label = ranked ? "Ranked gift results" : category.name + " results";
             return `<div class="result-group" role="region" aria-label="${label}" tabindex="0"><table>${caption}
                 <thead><tr>${rankHeader}<th class="gift-column" scope="col">Gift family</th>
-                <th class="score-column" scope="col">${weighted ? "Composite score" : "Score"}</th>${experienceHeader}
+                <th class="score-column" scope="col">${weighted ? "Composite score" : "Score"}</th>${coverageHeader}${experienceHeader}
                 <th class="breakdown-only" scope="col">Interest</th><th class="breakdown-only" scope="col">Feedback</th></tr></thead>
                 <tbody>${rows}</tbody></table></div>`;
         }
@@ -699,7 +719,7 @@
 
         function renderCategories(categories) {
             categoryResults = categories;
-            const ranked = rankResults(categories);
+            const ranked = rankResults(categories, resultVersion);
             rankedResults.innerHTML = resultTable(ranked);
             resultGroups.innerHTML = categoryResults.map(category => resultTable(category.families, category)).join("");
             radar.hidden = categoryResults.every(category => category.average === null);
@@ -860,9 +880,16 @@
             savedAt = timestamp;
             resultVersion = version;
             showScoreBreakdown.checked = false;
-            const legacy = version === 1;
-            weightedScoreNote.hidden = legacy;
-            legacyScoreNote.hidden = !legacy;
+            const showCoverage = version >= 3;
+            evidenceNote.hidden = reservedZeroScoreNote.hidden = !showCoverage;
+            weightedScoreNote.hidden = version !== 2;
+            legacyScoreNote.hidden = version !== 1;
+            categoryAverageNote.textContent = showCoverage
+                ? "Each average uses gifts that have a score and assessable evidence. Coverage includes answers across the whole category."
+                : "Each average uses only gift scores above zero. The count shows how many gifts contributed.";
+            categoryEmpty.textContent = showCoverage
+                ? "A category appears on the chart once it has a scored gift with assessable evidence."
+                : "A category appears on the chart once it has a gift score above zero.";
             savedResultDate.hidden = !savedAt;
             savedResultDate.textContent = savedAt ? "Saved " + new Date(savedAt).toLocaleString() : "";
             saveResults.hidden = Boolean(savedAt);
@@ -905,6 +932,7 @@
 
         removeDraft.addEventListener("click", () => {
             try {
+                localStorage.removeItem(legacyDraftKey);
                 localStorage.removeItem(draftKey);
                 saveDraft.focus();
                 resumeDraft.hidden = true;

@@ -19,6 +19,7 @@ function formatExportTimestamp(date) {
 
 export async function generateResultsPdf({ categories, version = pilot.scoringVersion }, exportedAt = new Date()) {
     const weighted = version !== 1;
+    const showCoverage = version >= 3;
     const maxScore = pilot.scoreLimit(version);
     const document = await PDFDocument.create();
     document.setTitle("SHAPE Spiritual Gifts Inventory Results");
@@ -46,7 +47,10 @@ export async function generateResultsPdf({ categories, version = pilot.scoringVe
 
     const ranked = addPage("Ranked gifts", 1);
     write(ranked, "Exported " + formatExportTimestamp(exportedAt), left, 679, 10, regular, muted);
-    if (weighted) {
+    if (showCoverage) {
+        write(ranked, "Scores summarize self-reported evidence. Coverage counts assessable answers.", left, 658, 10);
+        write(ranked, "A skipped question leaves a gift unscored. Four unsure answers are shown as Unexplored.", left, 643, 10);
+    } else if (weighted) {
         write(ranked, "The evidence score combines the experience total, interest, and reported feedback.", left, 658, 10);
         write(ranked, "All four ratings are needed. Use the scores as a starting point for group discussion.", left, 643, 10);
     } else {
@@ -54,20 +58,29 @@ export async function generateResultsPdf({ categories, version = pilot.scoringVe
         write(ranked, "Interest and feedback are shown separately.", left, 643, 10);
     }
 
-    const columns = weighted ? [56, 90, 251, 323, 421, 489] : [56, 98, 317, 412, 490];
-    const headers = weighted
-        ? ["Rank", "Gift", "Score / 100", "Experience", "Interest / 4", "Feedback / 4"]
-        : ["Rank", "Gift", "Score / 8", "Interest / 4", "Feedback / 4"];
+    let columns = [56, 98, 317, 412, 490];
+    let headers = ["Rank", "Gift", "Score / 8", "Interest / 4", "Feedback / 4"];
+    if (showCoverage) {
+        columns = [56, 88, 225, 292, 353, 443, 500];
+        headers = ["Rank", "Gift", "Score / 100", "Coverage", "Experience 1, 2", "Interest / 5", "Feedback / 5"];
+    } else if (weighted) {
+        columns = [56, 90, 251, 323, 421, 489];
+        headers = ["Rank", "Gift", "Score / 100", "Experience", "Interest / 4", "Feedback / 4"];
+    }
     ranked.drawRectangle({ x: left, y: 605, width: right - left, height: 25, color: pale });
     headers.forEach((label, i) => {
         write(ranked, label, columns[i], 614, 10, bold, green);
     });
-    const families = pilot.rankResults(categories);
-    const compactRating = rating => rating.replace(" / 4", "").replace(/^Unsure or .+$/, "Unsure");
+    const families = pilot.rankResults(categories, version);
+    const compactRating = rating => rating.replace(/ \/ [45]$/, "").replace(/^Unsure or .+$/, "Unsure");
     families.forEach((family, i) => {
         const y = 588 - i * 20;
-        const values = [family.rank ?? "-", family.name, pilot.formatScore(family.score)];
-        if (weighted) values.push(pilot.formatExperience(family.experience));
+        const values = [family.rank ?? "-", family.name, pilot.formatFamilyScore(family, version)];
+        if (showCoverage) {
+            values.push(pilot.formatCoverage(family.coverage), family.experience.map(compactRating).join(", "));
+        } else if (weighted) {
+            values.push(pilot.formatExperience(family.experience));
+        }
         values.push(compactRating(family.interest), compactRating(family.feedback));
         values.forEach((value, j) => write(ranked, value, columns[j], y, 10, j === 1 ? bold : regular));
         rule(ranked, y - 7);
@@ -76,7 +89,12 @@ export async function generateResultsPdf({ categories, version = pilot.scoringVe
     details.forEach((detail, i) => write(ranked, detail.replace(" — ", " - "), left, 113 - i * 15, 10, regular, muted));
 
     const grouped = addPage("Gifts by category", 2);
-    write(grouped, "Each average uses only gift scores above zero. The count shows how many gifts contributed.", left, 679, 10);
+    if (showCoverage) {
+        write(grouped, "Each average uses gifts that have a score and assessable evidence.", left, 679, 10);
+        write(grouped, "Coverage counts assessable answers across the whole category.", left, 664, 10);
+    } else {
+        write(grouped, "Each average uses only gift scores above zero. The count shows how many gifts contributed.", left, 679, 10);
+    }
 
     const center = { x: 304, y: 486 };
     const radius = 133;
@@ -105,19 +123,24 @@ export async function generateResultsPdf({ categories, version = pilot.scoringVe
         }
     });
     if (categories.every(category => category.average === null)) {
-        write(grouped, "A category appears on the chart once it has a gift score above zero.", left, 324, 10, regular, muted);
+        const empty = showCoverage ? "A category appears on the chart once it has a scored gift with assessable evidence."
+            : "A category appears on the chart once it has a gift score above zero.";
+        write(grouped, empty, left, 324, 10, regular, muted);
     }
 
     grouped.drawRectangle({ x: left, y: 271, width: right - left, height: 28, color: pale });
     write(grouped, "Category", 98, 281, 11, bold, green);
     write(grouped, "Gifts included", 340, 281, 11, bold, green);
-    write(grouped, "Average / " + maxScore, 440, 281, 11, bold, green);
+    if (showCoverage) write(grouped, "Coverage", 423, 281, 11, bold, green);
+    const averageColumn = showCoverage ? 490 : 440;
+    write(grouped, "Average / " + maxScore, averageColumn, 281, 11, bold, green);
     categories.forEach((category, i) => {
         const y = 251 - i * 40;
         write(grouped, i + 1, 57, y, 11, bold, green);
         write(grouped, category.name, 98, y, 11, bold);
         write(grouped, category.includedCount + " of " + category.families.length, 340, y, 11);
-        write(grouped, category.average === null ? "Unavailable" : category.average.toFixed(1), 440, y, 11);
+        if (showCoverage) write(grouped, pilot.formatCoverage(category.coverage), 423, y, 11);
+        write(grouped, category.average === null ? "Unavailable" : category.average.toFixed(1), averageColumn, y, 11);
         write(grouped, category.families.map(gift => gift.name).join(", "), 98, y - 14, 9, regular, muted);
         rule(grouped, y - 23);
     });

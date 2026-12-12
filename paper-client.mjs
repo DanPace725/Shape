@@ -205,7 +205,9 @@ reset.onclick = () => {
     camera.focus();
 };
 apply.onclick = () => {
-    const rows = [...pages.values()].flatMap(p => p.rows);
+    const rows = [...pages.values()].flatMap(page => page.rows).map(({ key, value }) => ({
+        key, value: window.ShapePilot.upgradeV2Answer(value) ?? ""
+    }));
     const current = window.shapeInventory.answers();
     const changes = rows.filter(row => current[row.key] && current[row.key] !== row.value).length;
     const kept = Object.keys(current).filter(key => !rows.some(row => row.key === key)).length;

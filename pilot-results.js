@@ -170,7 +170,7 @@
         ["3", "Often"],
         ["4", "Very often"]
     ];
-    const choices = {
+    const legacyChoices = {
         frequency: [["unsure", "Unsure or no opportunity"], ...frequencyRatings],
         feedback: [["unsure", "Unsure or no feedback"], ...frequencyRatings],
         interest: [
@@ -182,17 +182,37 @@
             ["4", "Very much"]
         ]
     };
-    const maxRating = 4;
-    const scoringVersion = 2;
+    const choices = Object.fromEntries(Object.entries(legacyChoices).map(([type, options]) =>
+        [type, options.map(([, label], index) => [String(index), label])]
+    ));
+    const legacyMaxRating = 4;
+    const maxRating = 5;
+    const scoringVersion = 3;
     const maxScore = 100;
     const evidencePenalties = { interestPercent: 5, feedbackPercent: 15 };
 
     function scoreLimit(version) {
-        return version === 1 ? 2 * maxRating : maxScore;
+        return version === 1 ? 2 * legacyMaxRating : maxScore;
     }
 
     function formatScore(score) {
         return score === null ? "Incomplete" : String(Number(score.toFixed(2)));
+    }
+
+    function formatFamilyScore(family, version) {
+        if (version >= 3 && family.score === null) return "Skipped";
+        if (version >= 3 && family.score === 0) return "Unexplored";
+        return formatScore(family.score);
+    }
+
+    function formatCoverage({ assessableCount, itemCount }) {
+        return assessableCount + " of " + itemCount;
+    }
+
+    function upgradeV2Answer(value) {
+        if (value === "unsure") return "0";
+        const rating = numericRating(value, legacyMaxRating);
+        return rating === null ? undefined : String(rating + 1);
     }
 
     const itemTypes = new Map();
@@ -204,84 +224,108 @@
         }
     }
 
-    function answerLabel(type, value) {
-        return choices[type].find(([code]) => code === value)?.[1] ?? "Skipped";
+    function answerLabel(options, type, value) {
+        return options[type].find(([code]) => code === value)?.[1] ?? "Skipped";
     }
 
-    function numericRating(value) {
-        return /^[0-4]$/.test(value) ? Number(value) : null;
+    function numericRating(value, ratingLimit) {
+        return typeof value === "string" && /^[0-5]$/.test(value) && Number(value) <= ratingLimit
+            ? Number(value) : null;
     }
 
-    function displayRating(type, value) {
-        const rating = numericRating(value);
-        return rating === null ? answerLabel(type, value) : rating + " / " + maxRating;
+    function displayRating(options, type, value, rating, ratingLimit) {
+        if (rating === null || (rating === 0 && options === choices)) return answerLabel(options, type, value);
+        return rating + " / " + ratingLimit;
     }
 
     function formatExperience(experience = []) {
-        const [first, second] = experience.map(answer => numericRating(answer.split(" / ")[0]));
-        return first == null || second == null ? "Incomplete" : (first + second) + " / " + (2 * maxRating);
+        const [first, second] = experience.map(answer => numericRating(answer.split(" / ")[0], legacyMaxRating));
+        return first == null || second == null ? "Incomplete" : (first + second) + " / " + (2 * legacyMaxRating);
     }
 
-    function evidenceScore(first, second, interest, feedback, penalties = evidencePenalties) {
-        if ([first, second, interest, feedback].includes(null)) return null;
-        const base = maxScore * (first + second + interest + feedback) / (4 * maxRating);
+    function evidenceScore(first, second, interest, feedback, penalties = evidencePenalties, ratingLimit = maxRating) {
+        if (![first, second, interest, feedback].every(rating =>
+            Number.isInteger(rating) && rating >= 0 && rating <= ratingLimit
+        )) return null;
+        const base = maxScore * (first + second + interest + feedback) / (4 * ratingLimit);
         // Express the percentage multiplier as a fraction so equal scores tie exactly.
-        const scale = 100 * maxRating;
-        const deduction = penalties.interestPercent * (maxRating - interest)
-            + penalties.feedbackPercent * (maxRating - feedback);
+        const scale = 100 * ratingLimit;
+        const deduction = penalties.interestPercent * (ratingLimit - interest)
+            + penalties.feedbackPercent * (ratingLimit - feedback);
         return base * (scale - deduction) / scale;
     }
 
-    function scoreFamily(family, answers) {
-        const experienceAnswers = family.frequency.map(item => answers.get("q" + item));
-        const interestAnswer = answers.get("q" + family.interest);
-        const feedbackAnswer = answers.get("q" + family.feedback);
-        const [first, second] = experienceAnswers.map(numericRating);
-        const score = evidenceScore(first, second, numericRating(interestAnswer), numericRating(feedbackAnswer));
-        const experience = experienceAnswers.map(value => displayRating("frequency", value));
-        const interest = displayRating("interest", interestAnswer);
-        const feedback = displayRating("feedback", feedbackAnswer);
+    function scoreFamily(family, answers, version) {
+        const reservedZero = version >= 3;
+        const options = reservedZero ? choices : legacyChoices;
+        const ratingLimit = reservedZero ? maxRating : legacyMaxRating;
+        const items = [...family.frequency, family.interest, family.feedback];
+        const values = items.map(item => answers.get("q" + item));
+        const ratings = values.map(value => numericRating(value, ratingLimit));
+        const score = evidenceScore(...ratings, evidencePenalties, ratingLimit);
+        const [first, second, interest, feedback] = items.map((item, index) =>
+            displayRating(options, itemTypes.get(item), values[index], ratings[index], ratingLimit)
+        );
         const details = family.detail ? [family.detail] : [];
         if (family.frequencyLabels) {
             for (const item of family.frequency) {
-                const answer = answerLabel("frequency", answers.get("q" + item));
+                const answer = answerLabel(options, "frequency", answers.get("q" + item));
                 details.push(family.frequencyLabels[item] + " — " + answer);
             }
         }
-        return { name: family.name, score, experience, interest, feedback, details };
+        const result = { name: family.name, score, experience: [first, second], interest, feedback, details };
+        if (reservedZero) {
+            result.coverage = { assessableCount: ratings.filter(rating => rating > 0).length, itemCount: ratings.length };
+        }
+        return result;
     }
 
-    function summarizeCategory(name, families) {
+    function summarizeCategory(name, families, version) {
         const included = families.filter(family => family.score > 0);
         const scoreSum = included.reduce((sum, family) => sum + family.score, 0);
         const includedCount = included.length;
-        return { name, families, average: includedCount ? scoreSum / includedCount : null, includedCount };
+        const result = { name, families, average: includedCount ? scoreSum / includedCount : null, includedCount };
+        if (version >= 3) {
+            result.coverage = families.reduce((total, { coverage }) => ({
+                assessableCount: total.assessableCount + coverage.assessableCount,
+                itemCount: total.itemCount + coverage.itemCount
+            }), { assessableCount: 0, itemCount: 0 });
+        }
+        return result;
     }
 
-    function calculateCategories(answers) {
-        return groups.map(({ name, families }) => summarizeCategory(name, families.map(family => scoreFamily(family, answers))));
+    function calculateCategories(answers, version = scoringVersion) {
+        return groups.map(({ name, families }) =>
+            summarizeCategory(name, families.map(family => scoreFamily(family, answers, version)), version)
+        );
     }
 
-    function regroupSavedCategories(categories) {
+    function regroupSavedCategories(categories, version) {
         const savedFamilies = new Map(categories.flatMap(category => category.families.map(family => [family.name, family])));
-        return groups.map(({ name, families }) => summarizeCategory(name, families.map(family => savedFamilies.get(family.name)).filter(Boolean)));
+        return groups.map(({ name, families }) =>
+            summarizeCategory(name, families.map(family => savedFamilies.get(family.name)).filter(Boolean), version)
+        );
     }
 
-    function rankResults(categories) {
+    function rankResults(categories, version = scoringVersion) {
         const sorted = categories.flatMap(category => category.families).sort((left, right) =>
             (right.score ?? -1) - (left.score ?? -1) || left.name.localeCompare(right.name)
         );
         let rank = 0;
         let previousScore = null;
         return sorted.map((family, index) => {
-            if (family.score === null) return family;
+            if (family.score === null || (version >= 3 && family.score === 0)) return family;
             if (family.score !== previousScore) rank = index + 1;
             previousScore = family.score;
             return { ...family, rank };
         });
     }
 
-    const pilot = { questionText, questionOrder, groups, choices, itemTypes, maxRating, scoringVersion, scoreLimit, formatScore, formatExperience, evidenceScore, calculateCategories, regroupSavedCategories, rankResults };
+    const pilot = {
+        questionText, questionOrder, groups, choices, legacyChoices, itemTypes, maxRating, scoringVersion,
+        scoreLimit, formatScore, formatFamilyScore, formatCoverage, formatExperience, upgradeV2Answer,
+        evidenceScore, calculateCategories, regroupSavedCategories, rankResults
+    };
     if (typeof module === "object" && module.exports) module.exports = pilot;
     else root.ShapePilot = pilot;
 })(globalThis);

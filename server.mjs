@@ -133,10 +133,10 @@ app.get("/api/profile/results", async c => {
     ));
     const result = rows[0];
     if (!result) return c.json({ result: null });
-    return c.json({ result: { ...result, categories: pilot.regroupSavedCategories(result.categories) } });
+    return c.json({ result: { ...result, categories: pilot.regroupSavedCategories(result.categories, result.version) } });
 });
 
-app.post("/api/profile/results", async c => {
+async function saveProfileResult(c, version, choices) {
     let values;
     try {
         values = (await c.req.json())?.answers;
@@ -149,25 +149,33 @@ app.post("/api/profile/results", async c => {
     const answers = new Map();
     for (const [key, value] of Object.entries(values)) {
         const type = /^q[1-9]\d*$/.test(key) ? pilot.itemTypes.get(Number(key.slice(1))) : undefined;
-        if (!type || !pilot.choices[type].some(([allowed]) => allowed === value)) {
+        if (!type || !choices[type].some(([allowed]) => allowed === value)) {
             return c.json({ error: "One of the pilot answers was invalid." }, 400);
         }
         answers.set(key, value);
     }
 
     const userId = c.get("userId");
-    const categories = pilot.calculateCategories(answers);
+    const categories = pilot.calculateCategories(answers, version);
     const { rows } = await withProfile(userId, connection => connection.query(
         `INSERT INTO public.shape_results (user_id, version, categories, answers)
          VALUES ($1, $2, $3::jsonb, $4::jsonb)
          ON CONFLICT (user_id) DO UPDATE
          SET version = EXCLUDED.version, categories = EXCLUDED.categories,
              answers = EXCLUDED.answers, updated_at = now()
+         WHERE shape_results.version <= EXCLUDED.version
          RETURNING ${resultColumns}`,
-        [userId, pilot.scoringVersion, JSON.stringify(categories), JSON.stringify(Object.fromEntries(answers))]
+        [userId, version, JSON.stringify(categories), JSON.stringify(Object.fromEntries(answers))]
     ));
+    if (!rows.length) {
+        return c.json({ error: "Close and reopen the inventory to save with the latest scoring." }, 409);
+    }
     return c.json({ result: rows[0] });
-});
+}
+
+// Cached tabs can still submit old codes. Give the new scale its own write route.
+app.post("/api/profile/results", c => saveProfileResult(c, 2, pilot.legacyChoices));
+app.post("/api/profile/results/v3", c => saveProfileResult(c, pilot.scoringVersion, pilot.choices));
 
 app.get("/healthz", c => c.text("ok"));
 app.get("/", serveStatic({ path: "./dist/index.html" }));

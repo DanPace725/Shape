@@ -45,7 +45,7 @@ for (const page of layout.pages) {
     }
     const result = photo(pixels, page.number % 4);
     assert.equal(result.number, page.number);
-    for (const row of result.rows) scanned.set(row.key, row.value);
+    for (const row of result.rows) scanned.set(row.key, pilot.upgradeV2Answer(row.value));
 }
 assert.equal(scanned.size, 92);
 assert.deepEqual(scanned, manual);
