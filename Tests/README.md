@@ -1,0 +1,15 @@
+# Weighted evidence scoring mock tests
+
+Five synthetic assessments use the same scoring code as the SHAPE app. Each report includes the full set of gift results, the four ratings per gift, and the five category averages.
+
+| Mock assessment | Answers | Gifts scored | Check |
+| --- | ---: | ---: | --- |
+| [Feedback carries more weight than interest](01-feedback-weight.md) | 92 / 92 | 23 / 23 | Passed |
+| [Mixed answers change the ranking](02-ranking-change.md) | 92 / 92 | 23 / 23 | Passed |
+| [Unknown, skipped, and zero answers](03-unknown-and-zero.md) | 27 / 92 | 3 / 23 | Passed |
+| [Equal scores share a rank](04-exact-ties.md) | 92 / 92 | 23 / 23 | Passed |
+| [Score limits and nearby low scores](05-score-limits.md) | 92 / 92 | 23 / 23 | Passed |
+
+The runner also checked all 625 complete response combinations against the formula in the Conclave Clyp *SHAPE Spiritual Gifts Inventory: Weighted Evidence Scoring* (revision 1). The weights are provisional. Scores describe current evidence reported by the participant and can guide discussion.
+
+To regenerate these reports, run `node Tests/run-weighted-evidence.mjs` from the repository root.

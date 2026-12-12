@@ -1,0 +1,22 @@
+{
+    "name": "shape-pilot",
+    "private": true,
+    "packageManager": "pnpm@11.25.0",
+    "engines": {
+        "node": "24.x"
+    },
+    "scripts": {
+        "build": "node build.mjs",
+        "start": "node server.mjs"
+    },
+    "dependencies": {
+        "@hono/node-server": "2.1.11",
+        "@neon/auth": "0.8.2",
+        "hono": "5.0.1",
+        "pdf-lib": "1.17.1",
+        "pg": "8.23.1"
+    },
+    "devDependencies": {
+        "esbuild": "0.28.2"
+    }
+}
