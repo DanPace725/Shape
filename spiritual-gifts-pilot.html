@@ -4,22 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SHAPE Spiritual Gifts Inventory | Full Pilot</title>
+    <link rel="stylesheet" href="theme.css">
+    <script src="theme.js"></script>
     <style>
-        :root {
-            color-scheme: light;
-            --ink: #202b24;
-            --muted: #566458;
-            --green: #285541;
-            --forest: #173d30;
-            --paper: #f6f5ef;
-            --surface: #fffefa;
-            --border: #d7dfd4;
-            --selection: #ebf3eb;
-            --serif: Georgia, "Times New Roman", serif;
-            font-family: "Segoe UI", system-ui, sans-serif;
-            color: var(--ink);
-            background: var(--paper);
-        }
+        :root { font-family: "Segoe UI", system-ui, sans-serif; }
 
         *, *::before, *::after { box-sizing: border-box; }
         [hidden] { display: none !important; }
@@ -27,27 +15,27 @@
         a { color: var(--green); text-underline-offset: 0.2em; }
         button { font: inherit; cursor: pointer; }
 
-        :focus-visible {
-            outline: 3px solid #93621d;
-            outline-offset: 3px;
-        }
-
         .wrap { width: min(calc(100% - 2.5rem), 54rem); margin-inline: auto; }
 
         .site-brand { background: var(--surface); }
         .site-brand .wrap {
             min-height: 3.75rem;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
+            gap: 0.35rem 0.6rem;
+            padding-block: 0.35rem;
         }
 
         .wordmark { color: var(--forest); font-weight: 800; letter-spacing: 0.16em; }
+        .site-links { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(0.45rem, 2vw, 1rem); }
+        .site-links a { font-weight: 600; }
 
         .intro {
-            background: linear-gradient(115deg, #18392e, #235541);
-            color: #f9f8ed;
-            border-bottom: 4px solid #c5a772;
+            background: var(--hero);
+            color: var(--hero-ink);
+            border-bottom: 4px solid var(--hero-border);
             padding-block: clamp(2rem, 6vw, 3.75rem);
         }
 
@@ -63,7 +51,7 @@
         h1, h2 { font-family: var(--serif); font-weight: 400; }
         h1 { margin: 0 0 0.7rem; font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.08; }
         h2 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.2rem); line-height: 1.2; }
-        .intro p:last-child { max-width: 62ch; margin: 0; color: #e5eee7; }
+        .intro p:last-child { max-width: 62ch; margin: 0; color: var(--hero-muted); }
         main { padding-block: 1.5rem 4rem; }
 
         .progress-panel {
@@ -97,10 +85,10 @@
             border: 0;
             border-radius: 1rem;
             color: var(--green);
-            background: #e3e9e0;
+            background: var(--progress-track);
         }
 
-        progress::-webkit-progress-bar { background: #e3e9e0; }
+        progress::-webkit-progress-bar { background: var(--progress-track); }
         progress::-webkit-progress-value { background: var(--green); }
         progress::-moz-progress-bar { background: var(--green); }
 
@@ -142,7 +130,7 @@
             cursor: pointer;
         }
 
-        .choice:hover { background: #f4f7f1; }
+        .choice:hover { background: var(--choice-hover); }
         .choice:has(input:checked) { border-color: var(--green); background: var(--selection); }
         .choice input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--green); cursor: pointer; }
 
@@ -167,7 +155,7 @@
         .primary {
             padding: 0.72rem 1.2rem;
             background: var(--green);
-            color: white;
+            color: var(--on-accent);
             border: 1px solid var(--green);
             border-radius: 0.42rem;
             font-weight: 700;
@@ -178,7 +166,7 @@
             padding: 0.55rem 0.8rem;
             color: var(--forest);
             background: var(--surface);
-            border: 1px solid #9ab0a2;
+            border: 1px solid var(--control-border);
             border-radius: 0.42rem;
             font-weight: 600;
         }
@@ -195,15 +183,15 @@
             border: 1px solid var(--border);
             border-radius: 0.65rem;
         }
-        .profile-dialog::backdrop { background: rgb(18 44 34 / 48%); }
+        .profile-dialog::backdrop { background: var(--backdrop); }
         .profile-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
         .profile-field { display: grid; gap: 0.3rem; margin-top: 0.85rem; font-weight: 600; }
         .profile-field input {
             min-width: 0;
             padding: 0.58rem 0.65rem;
             color: var(--ink);
-            background: white;
-            border: 1px solid #9ab0a2;
+            background: var(--field);
+            border: 1px solid var(--control-border);
             border-radius: 0.4rem;
             font: inherit;
             font-weight: 400;
@@ -211,6 +199,20 @@
         #profile-email-label { overflow-wrap: anywhere; font-weight: 600; }
         .results { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); scroll-margin-top: 1rem; }
         .results h2:focus { outline: none; }
+        .breakdown-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            min-height: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--forest);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .breakdown-toggle input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--green); }
+        .breakdown-notes { margin: 0 0 0.85rem; }
+        .results:not(:has(#show-score-breakdown:checked)) .breakdown-only { display: none; }
 
         .result-tabs {
             display: flex;
@@ -254,13 +256,14 @@
         .result-group { margin-bottom: 1rem; overflow-x: auto; }
         .result-group table {
             width: 100%;
-            min-width: 25rem;
             border-spacing: 0;
             table-layout: fixed;
             border: 1px solid var(--border);
             background: var(--surface);
             border-radius: 0.5rem;
         }
+
+        .results:has(#show-score-breakdown:checked) .result-group table { min-width: 34rem; }
 
         .result-group caption {
             padding-bottom: 0.35rem;
@@ -288,10 +291,12 @@
         .result-group thead th { background: var(--selection); font-size: 0.82rem; }
         .result-group thead th:first-child { border-top-left-radius: 0.45rem; }
         .result-group thead th:last-child { border-top-right-radius: 0.45rem; }
-        .result-group .gift-column { width: 48%; }
-        .result-group .rank-column { width: 9%; }
-        .ranked-group .gift-column { width: 39%; }
+        .result-group .rank-column { width: 3.6rem; }
+        .result-group .score-column { width: 8rem; }
+        .results:has(#show-score-breakdown:checked) .gift-column { width: 32%; }
+        .results:has(#show-score-breakdown:checked) .score-column { width: 6rem; }
         .result-group td { font-variant-numeric: tabular-nums; }
+        .result-group .composite-score { color: var(--forest); font-weight: 700; }
         .result-group tbody td, .result-group tbody th { border-top: 1px solid var(--border); }
         .result-group tbody th { font-weight: 600; }
         .result-group small { display: block; color: var(--muted); font-size: 0.85em; font-weight: 400; }
@@ -302,18 +307,15 @@
             .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             .choice { font-size: 0.8rem; }
             .result-group th, .result-group td { padding-inline: 0.3rem; font-size: 0.86rem; }
-            .result-group .gift-column { width: 43%; }
-            .result-group .score-column { width: 21%; }
-            .ranked-group th, .ranked-group td { padding-inline: 0.2rem; }
-            .ranked-group .rank-column { width: 11%; }
-            .ranked-group .gift-column { width: 36%; }
-            .category-caption { max-width: calc(100vw - 2.5rem); }
+            .result-group .rank-column { width: 2.75rem; }
+            .result-group .score-column { width: 6.75rem; }
+            .category-caption { max-width: calc(100vw - 2rem); }
         }
 
-        @media (max-width: 27rem) {
+        @media (max-width: 36rem) {
             .result-scroll-hint { display: block; margin: 0 0 0.5rem; color: var(--muted); font-size: 0.85rem; }
-            .result-group thead th { white-space: nowrap; }
-            .result-group .gift-column, .result-group tbody th {
+            .results:has(#show-score-breakdown:checked) .result-group .gift-column,
+            .results:has(#show-score-breakdown:checked) .result-group tbody th {
                 position: sticky;
                 left: 0;
                 z-index: 1;
@@ -331,7 +333,11 @@
     <div class="site-brand">
         <div class="wrap">
             <span class="wordmark">SHAPE</span>
-            <button class="secondary" id="open-profile" type="button" hidden>Profile</button>
+            <div class="site-links">
+                <a href="gift-guide.html" target="_blank" rel="noopener" aria-label="Gift guide (opens in a new tab)">Gift guide</a>
+                <button class="secondary" id="open-profile" type="button" hidden>Profile</button>
+                <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" hidden>Dark mode</button>
+            </div>
         </div>
     </div>
 
@@ -356,6 +362,7 @@
                 <header class="section-heading">
                     <h2 id="questionnaire">Questions</h2>
                     <p>Think about the past year for questions about what you did and what others said or asked. Choose the <strong>Unsure</strong> option if you had too little opportunity or feedback to tell. For interest, think about what you’d like to do now.</p>
+                    <p>Go with the first answer that honestly reflects your experience or interest, and keep moving.</p>
                 </header>
                 <div id="questions"></div>
             </section>
@@ -368,10 +375,6 @@
         <section class="results" id="results" aria-labelledby="results-heading" hidden>
             <h2 id="results-heading" tabindex="-1">Your results</h2>
             <p id="saved-result-date" class="results-intro" hidden></p>
-            <p class="results-intro">Choose a few possibilities to explore in your group. If you share a story, talk about what happened, how it affected others, and what you’re still wondering about.</p>
-            <p class="results-intro" id="weighted-score-note">The evidence score (0–100) combines your two experience ratings, your interest, and the feedback you report. Lower ratings for interest and feedback reduce the score, with feedback having the larger effect. Each gift needs all four ratings to receive a score.</p>
-            <p class="results-intro" id="weighted-score-meaning">These scores reflect what you’ve noticed so far. Use them as a starting point for reflection and group discussion.</p>
-            <p class="results-intro" id="legacy-score-note" hidden>This saved result uses the earlier 0–8 score from the two experience ratings. Interest and feedback are shown separately.</p>
             <div id="result-actions" hidden>
                 <div class="profile-actions">
                     <button class="secondary" id="save-results" type="button">Save to profile</button>
@@ -384,7 +387,12 @@
                 <button id="ranked-tab" type="button" role="tab" aria-selected="true" aria-controls="ranked-results">Ranked gifts</button>
                 <button id="category-tab" type="button" role="tab" aria-selected="false" aria-controls="category-results" tabindex="-1">Gifts by category</button>
             </div>
-            <p class="result-scroll-hint">Scroll the tables sideways to see all columns.</p>
+            <label class="breakdown-toggle"><input id="show-score-breakdown" type="checkbox"> Show score breakdown</label>
+            <div class="breakdown-notes breakdown-only">
+                <p class="results-intro" id="weighted-score-note">Experience is the sum of two ratings (up to 8 points). The composite score combines that total with interest and feedback. Lower interest and feedback ratings reduce the score, with feedback having the larger effect. Each gift needs all four ratings to receive a score.</p>
+                <p class="results-intro" id="legacy-score-note" hidden>This saved result uses Experience as its score. Interest and feedback are shown alongside it.</p>
+            </div>
+            <p class="result-scroll-hint breakdown-only">Scroll the tables sideways to see all columns.</p>
             <div id="ranked-results" role="tabpanel" aria-labelledby="ranked-tab" tabindex="0"></div>
             <div id="category-results" role="tabpanel" aria-labelledby="category-tab" tabindex="0" hidden>
                 <figure class="category-chart">
@@ -395,6 +403,7 @@
                 </figure>
                 <div id="result-groups"></div>
             </div>
+            <p class="results-intro">Choose a few gifts to explore in your group. If you share a story, talk about what happened, how it affected others, and what you’re still wondering about.</p>
             <a href="#questionnaire">Back to questions</a>
         </section>
     </main>
@@ -556,7 +565,7 @@
             50, 70, 68, 80, 52, 54, 53, 87
         ];
 
-        const { choices, itemTypes, scoringVersion, scoreLimit, formatScore, calculateCategories, rankResults } = window.ShapePilot;
+        const { choices, itemTypes, scoringVersion, scoreLimit, formatScore, formatExperience, calculateCategories, rankResults } = window.ShapePilot;
 
         const form = document.querySelector("#inventory");
         const progress = document.querySelector("#progress");
@@ -575,8 +584,8 @@
         const savedResultDate = document.querySelector("#saved-result-date");
         const saveResults = document.querySelector("#save-results");
         const saveResultsNote = document.querySelector("#save-results-note");
+        const showScoreBreakdown = document.querySelector("#show-score-breakdown");
         const weightedScoreNote = document.querySelector("#weighted-score-note");
-        const weightedScoreMeaning = document.querySelector("#weighted-score-meaning");
         const legacyScoreNote = document.querySelector("#legacy-score-note");
         const resultsStatus = document.querySelector("#results-status");
         let categoryResults = [];
@@ -625,7 +634,7 @@
             const weighted = resultVersion !== 1;
             const maxScore = scoreLimit(resultVersion);
             const rankHeader = ranked ? '<th class="rank-column" scope="col">Rank</th>' : "";
-            const experienceHeader = weighted ? '<th scope="col">Experience</th>' : "";
+            const experienceHeader = weighted ? '<th class="breakdown-only" scope="col">Experience</th>' : "";
             let caption = "";
             if (category) {
                 const average = category.average === null ? "Average unavailable" : "Average " + category.average.toFixed(1) + " / " + maxScore;
@@ -636,17 +645,23 @@
 
             const rows = families.map(family => {
                 const rank = ranked ? `<td>${family.rank ?? "—"}</td>` : "";
-                const details = family.details.map(detail => `<small>${detail}</small>`).join("");
-                const score = family.score === null ? "Incomplete" : formatScore(family.score) + " / " + maxScore;
-                const experience = weighted ? `<td>${family.experience.map(answer => `<div>${answer}</div>`).join("")}</td>` : "";
-                return `<tr>${rank}<th scope="row">${family.name}${details}</th><td>${score}</td>
-                    ${experience}<td>${family.interest}</td><td>${family.feedback}</td></tr>`;
+                const giftId = family.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+                const giftLink = `<a href="gift-guide.html#${giftId}" target="_blank" rel="noopener"
+                    aria-label="${family.name} (opens gift guide in a new tab)">${family.name}</a>`;
+                const details = family.details.map(detail =>
+                    `<small${detail.includes(" — ") ? ' class="breakdown-only"' : ""}>${detail}</small>`
+                ).join("");
+                const score = family.score === null ? formatScore(family.score) : formatScore(family.score) + " / " + maxScore;
+                const experience = weighted ? `<td class="breakdown-only">${formatExperience(family.experience)}</td>` : "";
+                return `<tr>${rank}<th scope="row">${giftLink}${details}</th><td class="composite-score">${score}</td>
+                    ${experience}<td class="breakdown-only">${family.interest}</td><td class="breakdown-only">${family.feedback}</td></tr>`;
             }).join("");
 
             const label = ranked ? "Ranked gift results" : category.name + " results";
-            return `<div class="result-group${ranked ? " ranked-group" : ""}" role="region" aria-label="${label}" tabindex="0"><table>${caption}
+            return `<div class="result-group" role="region" aria-label="${label}" tabindex="0"><table>${caption}
                 <thead><tr>${rankHeader}<th class="gift-column" scope="col">Gift family</th>
-                <th class="score-column" scope="col">${weighted ? "Evidence score" : "Score"}</th>${experienceHeader}<th scope="col">Interest</th><th scope="col">Feedback</th></tr></thead>
+                <th class="score-column" scope="col">${weighted ? "Composite score" : "Score"}</th>${experienceHeader}
+                <th class="breakdown-only" scope="col">Interest</th><th class="breakdown-only" scope="col">Feedback</th></tr></thead>
                 <tbody>${rows}</tbody></table></div>`;
         }
 
@@ -721,10 +736,15 @@
                 y: center.y + axis.y * distance
             });
 
-            context.strokeStyle = "#d7dfd4";
+            const chartStyles = getComputedStyle(radar);
+            const grid = chartStyles.getPropertyValue("--chart-grid").trim();
+            const muted = chartStyles.getPropertyValue("--muted").trim();
+            const green = chartStyles.getPropertyValue("--green").trim();
+            const forest = chartStyles.getPropertyValue("--forest").trim();
+            context.strokeStyle = grid;
             context.lineWidth = 1;
             context.font = "11px Segoe UI, system-ui, sans-serif";
-            context.fillStyle = "#566458";
+            context.fillStyle = muted;
             context.textBaseline = "middle";
             const maxScore = scoreLimit(resultVersion);
             const step = maxScore / 4;
@@ -744,11 +764,11 @@
             context.stroke();
 
             const points = axes.map(axis => axis.average === null ? null : pointAt(axis, radius * axis.average / maxScore));
-            context.strokeStyle = "#285541";
+            context.strokeStyle = green;
             context.lineWidth = 2;
             if (points.every(Boolean)) {
                 tracePolygon(context, points);
-                context.fillStyle = "rgba(40, 85, 65, 0.16)";
+                context.fillStyle = chartStyles.getPropertyValue("--chart-fill").trim();
                 context.fill();
             } else {
                 context.beginPath();
@@ -761,7 +781,7 @@
             }
             context.stroke();
 
-            context.fillStyle = "#285541";
+            context.fillStyle = green;
             for (const point of points.filter(Boolean)) {
                 context.beginPath();
                 context.arc(point.x, point.y, 4, 0, 2 * Math.PI);
@@ -781,13 +801,14 @@
                 const x = Math.max(inset, Math.min(width - inset, anchor.x));
                 const y = anchor.y - (axis.y < 0 && axis.y > -0.6 ? 12 : 0);
                 for (const [index, line] of lines.entries()) {
-                    context.fillStyle = index === lines.length - 1 ? "#566458" : "#173d30";
+                    context.fillStyle = index === lines.length - 1 ? muted : forest;
                     context.fillText(line, x, y + (index - (lines.length - 1) / 2) * lineHeight);
                 }
             }
         }
 
         new ResizeObserver(drawCategoryRadar).observe(radar);
+        new MutationObserver(drawCategoryRadar).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 
         function refresh() {
             const answers = new FormData(form);
@@ -804,9 +825,9 @@
         function openResults(categories, timestamp = null, version = scoringVersion) {
             savedAt = timestamp;
             resultVersion = version;
+            showScoreBreakdown.checked = false;
             const legacy = version === 1;
             weightedScoreNote.hidden = legacy;
-            weightedScoreMeaning.hidden = legacy;
             legacyScoreNote.hidden = !legacy;
             savedResultDate.hidden = !savedAt;
             savedResultDate.textContent = savedAt ? "Saved " + new Date(savedAt).toLocaleString() : "";

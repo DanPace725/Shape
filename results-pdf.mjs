@@ -47,7 +47,7 @@ export async function generateResultsPdf({ categories, version = pilot.scoringVe
     const ranked = addPage("Ranked gifts", 1);
     write(ranked, "Exported " + formatExportTimestamp(exportedAt), left, 679, 10, regular, muted);
     if (weighted) {
-        write(ranked, "The evidence score combines two experience ratings, interest, and reported feedback.", left, 658, 10);
+        write(ranked, "The evidence score combines the experience total, interest, and reported feedback.", left, 658, 10);
         write(ranked, "All four ratings are needed. Use the scores as a starting point for group discussion.", left, 643, 10);
     } else {
         write(ranked, "This saved result uses the earlier score based on two experience ratings.", left, 658, 10);
@@ -56,7 +56,7 @@ export async function generateResultsPdf({ categories, version = pilot.scoringVe
 
     const columns = weighted ? [56, 90, 251, 323, 421, 489] : [56, 98, 317, 412, 490];
     const headers = weighted
-        ? ["Rank", "Gift", "Score / 100", "Experience / 4", "Interest / 4", "Feedback / 4"]
+        ? ["Rank", "Gift", "Score / 100", "Experience", "Interest / 4", "Feedback / 4"]
         : ["Rank", "Gift", "Score / 8", "Interest / 4", "Feedback / 4"];
     ranked.drawRectangle({ x: left, y: 605, width: right - left, height: 25, color: pale });
     headers.forEach((label, i) => {
@@ -67,7 +67,7 @@ export async function generateResultsPdf({ categories, version = pilot.scoringVe
     families.forEach((family, i) => {
         const y = 588 - i * 20;
         const values = [family.rank ?? "-", family.name, pilot.formatScore(family.score)];
-        if (weighted) values.push(family.experience.map(compactRating).join(", "));
+        if (weighted) values.push(pilot.formatExperience(family.experience));
         values.push(compactRating(family.interest), compactRating(family.feedback));
         values.forEach((value, j) => write(ranked, value, columns[j], y, 10, j === 1 ? bold : regular));
         rule(ranked, y - 7);

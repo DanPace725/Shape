@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { build } from "esbuild";
 
@@ -28,5 +28,8 @@ const page = source
 await Promise.all([
     writeFile("dist/index.html", page),
     writeFile("dist/spiritual-gifts-pilot.html", page),
-    writeFile("dist/pilot-results.js", pilotScript)
+    writeFile("dist/pilot-results.js", pilotScript),
+    copyFile("gift-guide.html", "dist/gift-guide.html"),
+    copyFile("theme.css", "dist/theme.css"),
+    copyFile("theme.js", "dist/theme.js")
 ]);

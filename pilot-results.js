@@ -110,6 +110,11 @@
         return rating === null ? answerLabel(type, value) : rating + " / " + maxRating;
     }
 
+    function formatExperience(experience = []) {
+        const [first, second] = experience.map(answer => numericRating(answer.split(" / ")[0]));
+        return first == null || second == null ? "Incomplete" : (first + second) + " / " + (2 * maxRating);
+    }
+
     function evidenceScore(first, second, interest, feedback, penalties = evidencePenalties) {
         if ([first, second, interest, feedback].includes(null)) return null;
         const base = maxScore * (first + second + interest + feedback) / (4 * maxRating);
@@ -169,7 +174,7 @@
         });
     }
 
-    const pilot = { groups, choices, itemTypes, maxRating, scoringVersion, scoreLimit, formatScore, evidenceScore, calculateCategories, regroupSavedCategories, rankResults };
+    const pilot = { groups, choices, itemTypes, maxRating, scoringVersion, scoreLimit, formatScore, formatExperience, evidenceScore, calculateCategories, regroupSavedCategories, rankResults };
     if (typeof module === "object" && module.exports) module.exports = pilot;
     else root.ShapePilot = pilot;
 })(globalThis);

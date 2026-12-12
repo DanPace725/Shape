@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spiritual Gifts Guide | SHAPE</title>
+    <link rel="stylesheet" href="theme.css">
+    <script src="theme.js"></script>
+    <style>
+        :root { font-family: "Segoe UI", system-ui, sans-serif; }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; line-height: 1.6; }
+        a { color: var(--green); text-underline-offset: 0.18em; }
+        .wrap { width: min(calc(100% - 2rem), 62rem); margin-inline: auto; }
+
+        .site-header { position: sticky; top: 0; z-index: 1; background: var(--surface); }
+        .site-header .wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.35rem 0.6rem;
+            min-height: 3.75rem;
+            padding-block: 0.35rem;
+        }
+        .wordmark { color: var(--forest); font-weight: 800; letter-spacing: 0.16em; }
+        .site-links { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(0.45rem, 2vw, 1rem); }
+        .intro {
+            padding-block: clamp(2rem, 5vw, 3.25rem);
+            color: var(--hero-ink);
+            background: var(--hero);
+            border-bottom: 4px solid var(--hero-border);
+        }
+
+        h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.15; }
+        h1 { margin: 0; font-size: clamp(2.25rem, 6vw, 3.75rem); }
+        .intro p { max-width: 57ch; margin: 0.55rem 0 0; color: var(--hero-muted); }
+
+        .guide { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); padding-block: 2rem 3.5rem; }
+        .index {
+            position: sticky;
+            top: 4.75rem;
+            align-self: start;
+            max-height: calc(100vh - 5.75rem);
+            overflow: auto;
+            padding: 0.95rem 1rem;
+            scroll-margin-top: 4.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.6rem;
+            background: var(--surface);
+        }
+
+        .index h2 { margin: 0 0 0.55rem; color: var(--forest); font-size: 1.35rem; }
+        .index details { border-top: 1px solid var(--border); }
+        .index summary { padding: 0.52rem 0; color: var(--forest); font-weight: 600; cursor: pointer; }
+        .index ul { margin: 0 0 0.55rem; padding-left: 1.35rem; }
+        .index li { margin-block: 0.2rem; }
+
+        .category + .category { margin-top: 2.25rem; }
+        .category h2 { margin: 0 0 0.85rem; color: var(--forest); font-size: clamp(1.65rem, 4vw, 2.15rem); }
+        .gift {
+            margin-bottom: 0.65rem;
+            padding: 1rem clamp(1rem, 3vw, 1.35rem);
+            scroll-margin-top: 4.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.55rem;
+            background: var(--surface);
+        }
+
+        .gift:target { border-color: var(--green); background: var(--selection); }
+        .gift h3 { margin: 0 0 0.25rem; color: var(--forest); font-size: 1.16rem; }
+        .gift p { margin: 0; }
+        .gift dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.85rem; margin: 0.6rem 0 0; font-size: 0.94rem; }
+        .gift dt { color: var(--forest); font-weight: 600; }
+        .gift dd { margin: 0; }
+        .credits { margin-top: 1.4rem; color: var(--muted); font-size: 0.88rem; }
+
+        @media (max-width: 43rem) {
+            .guide { grid-template-columns: minmax(0, 1fr); }
+            .index { position: static; max-height: none; overflow: visible; }
+        }
+
+        @media (max-width: 22.5rem) {
+            .gift, .index { scroll-margin-top: 6.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="wrap">
+            <span class="wordmark">SHAPE</span>
+            <nav class="site-links" aria-label="Guide navigation">
+                <a href="#gift-index">Gift index</a>
+                <a href="spiritual-gifts-pilot.html">Inventory</a>
+                <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" hidden>Dark mode</button>
+            </nav>
+        </div>
+    </header>
+    <div class="intro">
+        <div class="wrap">
+            <h1>Spiritual Gifts Guide</h1>
+            <p>Explore what each gift family can look like in practice and the Bible passages that inform it.</p>
+        </div>
+    </div>
+
+    <main class="wrap guide">
+        <nav class="index" id="gift-index" aria-labelledby="index-heading">
+            <h2 id="index-heading">Browse gift families</h2>
+            <details>
+                <summary>Perception and Understanding</summary>
+                <ul>
+                    <li><a href="#wisdom">Wisdom</a></li>
+                    <li><a href="#knowledge">Knowledge</a></li>
+                    <li><a href="#discernment">Discernment</a></li>
+                    <li><a href="#dreams-and-visions">Dreams and Visions</a></li>
+                </ul>
+            </details>
+            <details>
+                <summary>Communication and Expression</summary>
+                <ul>
+                    <li><a href="#prophecy">Prophecy</a></li>
+                    <li><a href="#encouragement">Encouragement</a></li>
+                    <li><a href="#evangelism">Evangelism</a></li>
+                    <li><a href="#creative-communication">Creative Communication</a></li>
+                    <li><a href="#craftsmanship">Craftsmanship</a></li>
+                </ul>
+            </details>
+            <details>
+                <summary>Coordination and Direction</summary>
+                <ul>
+                    <li><a href="#administration">Administration</a></li>
+                    <li><a href="#leadership">Leadership</a></li>
+                    <li><a href="#apostleship">Apostleship</a></li>
+                    <li><a href="#shepherding">Shepherding</a></li>
+                    <li><a href="#teaching">Teaching</a></li>
+                </ul>
+            </details>
+            <details>
+                <summary>Care, Support and Provision</summary>
+                <ul>
+                    <li><a href="#service-and-helps">Service and Helps</a></li>
+                    <li><a href="#giving">Giving</a></li>
+                    <li><a href="#mercy">Mercy</a></li>
+                    <li><a href="#hospitality">Hospitality</a></li>
+                    <li><a href="#intercession">Intercession</a></li>
+                </ul>
+            </details>
+            <details>
+                <summary>Empowerment and Manifestation</summary>
+                <ul>
+                    <li><a href="#faith">Faith</a></li>
+                    <li><a href="#healing">Healing</a></li>
+                    <li><a href="#powerful-deeds">Powerful Deeds</a></li>
+                    <li><a href="#tongues-and-interpretation">Tongues and Interpretation</a></li>
+                </ul>
+            </details>
+        </nav>
+
+        <div>
+            <section class="category">
+                <h2>Perception and Understanding</h2>
+                <article class="gift" id="wisdom" tabindex="-1">
+                    <h3>Wisdom</h3>
+                    <p>Offering counsel that helps people see a faithful way forward in a particular situation.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Help someone facing a hard choice consider who will be affected and what next step fits their faith.</dd>
+                        <dt>Scripture</dt><dd>1 Corinthians 12:8 names a word of wisdom. Genesis 41 illustrates practical counsel through Joseph’s response to Pharaoh’s dreams.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="knowledge" tabindex="-1">
+                    <h3>Knowledge</h3>
+                    <p>Putting an insight into words so others can see something they had missed in Scripture, faith, or a situation.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Point out a connection between two passages that helps a Bible study group understand what it is reading.</dd>
+                        <dt>Scripture</dt><dd>1 Corinthians 12:8 names a word of knowledge alongside a word of <a href="#wisdom">wisdom</a>.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="discernment" tabindex="-1">
+                    <h3>Discernment</h3>
+                    <p>Helping people weigh the spiritual source or significance of a claim, impression, or practice.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>When someone senses God is guiding them, consider the claim with them in light of Scripture, the circumstances, and what followed.</dd>
+                        <dt>Scripture</dt><dd>1 Corinthians 12:10 names discernment of spirits. In 1 Corinthians 14:29, those gathered weigh what is said.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="dreams-and-visions" tabindex="-1">
+                    <h3>Dreams and Visions</h3>
+                    <p>Bringing a particular dream or vision to others for prayerful consideration of its possible spiritual significance.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Describe a dream or vision to trusted people and pray together about what, if anything, it may be pointing to.</dd>
+                        <dt>Scripture</dt><dd>Joel 2:28–29 and Acts 2:16–21 describe dreams and visions in connection with the outpouring of the Spirit.</dd>
+                    </dl>
+                </article>
+            </section>
+
+            <section class="category">
+                <h2>Communication and Expression</h2>
+                <article class="gift" id="prophecy" tabindex="-1">
+                    <h3>Prophecy</h3>
+                    <p>Sharing words you sense God may be prompting you to offer for hope, encouragement, or a change the community needs to consider.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Share an impression that a group should attend to a neglected need and invite others to <a href="#discernment">weigh it</a> with you.</dd>
+                        <dt>Scripture</dt><dd>Romans 12:6 names prophecy. 1 Corinthians 14:3, 29 describes its purpose and how others weigh what is shared.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="encouragement" tabindex="-1">
+                    <h3>Encouragement</h3>
+                    <p>Strengthening someone through comfort, reassurance, or timely words that help them take a faithful step.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Remind a discouraged person why they chose a difficult commitment and help them see a manageable next step.</dd>
+                        <dt>Scripture</dt><dd>Romans 12:8 names encouragement, also translated as exhortation.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="evangelism" tabindex="-1">
+                    <h3>Evangelism</h3>
+                    <p>Making the good news of Jesus understandable and inviting, with room for people to respond freely.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Listen to a curious friend’s questions, explain what the good news means to you, and suggest a way they can explore further.</dd>
+                        <dt>Scripture</dt><dd>Ephesians 4:11 names evangelists. Acts 8:26–40 shows Philip explaining Scripture and sharing the good news of Jesus.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="creative-communication" tabindex="-1">
+                    <h3>Creative Communication</h3>
+                    <p>Using music, visual art, writing, story, or another creative form to help people engage with or express something of faith.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Use a song or image to help a group find words for a prayer or pay attention to a theme in Scripture.</dd>
+                        <dt>Scripture</dt><dd>1 Chronicles 25:1 and 1 Corinthians 14:26 illustrate how music can serve a gathered community.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="craftsmanship" tabindex="-1">
+                    <h3>Craftsmanship</h3>
+                    <p>Using practical skill to design, make, adapt, or repair something that serves a real need.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Repair equipment people rely on or adapt a piece of furniture so more people can put it to use.</dd>
+                        <dt>Scripture</dt><dd>Exodus 31:1–6 and 35:30–36:2 connect God’s Spirit with skill, understanding, and teaching others a craft.</dd>
+                    </dl>
+                </article>
+            </section>
+
+            <section class="category">
+                <h2>Coordination and Direction</h2>
+                <article class="gift" id="administration" tabindex="-1">
+                    <h3>Administration</h3>
+                    <p>Arranging people, tasks, and resources so a shared effort can function and people can contribute.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Set up a clear way for a team to see which tasks are covered and where help is still needed.</dd>
+                        <dt>Scripture</dt><dd>1 Corinthians 12:28 names forms of guidance or administration among contributions to the church.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="leadership" tabindex="-1">
+                    <h3>Leadership</h3>
+                    <p>Helping a group decide its direction and take responsibility together for following through.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Help a team agree on what matters most and return to its purpose when the work slows down. <a href="#administration">Administration</a> can help organize the work that follows.</dd>
+                        <dt>Scripture</dt><dd>Romans 12:8 calls for diligence in leading. Mark 10:42–45 frames responsibility in terms of service.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="apostleship" tabindex="-1">
+                    <h3>Apostleship</h3>
+                    <p>Pioneering and sending in the inventory means being sent to help begin or strengthen a community of faith in a new setting.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Join a team sent to start a ministry and help people in the new community take responsibility for its work.</dd>
+                        <dt>Scripture</dt><dd>1 Corinthians 12:28 and Ephesians 4:11 name apostles. Acts 13:1–3 describes a community sending people into new work.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="shepherding" tabindex="-1">
+                    <h3>Shepherding</h3>
+                    <p>Providing ongoing personal and spiritual care that helps people grow in faith.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Stay in touch with someone through a change in their life and help them find a practice or a trusted person who can support their growth.</dd>
+                        <dt>Scripture</dt><dd>Ephesians 4:11 names shepherds alongside teachers. 1 Peter 5:2–3 describes willing care and leading by example.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="teaching" tabindex="-1">
+                    <h3>Teaching</h3>
+                    <p>Helping people understand Scripture or the Christian faith and put what they learn into practice.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Walk someone through a passage and try another example if the first explanation leaves them confused.</dd>
+                        <dt>Scripture</dt><dd>Romans 12:7 and 1 Corinthians 14:26 identify teaching as a contribution to the community. Ephesians 4:11 names teachers.</dd>
+                    </dl>
+                </article>
+            </section>
+
+            <section class="category">
+                <h2>Care, Support and Provision</h2>
+                <article class="gift" id="service-and-helps" tabindex="-1">
+                    <h3>Service and Helps</h3>
+                    <p>Taking on practical work that meets a need or coming alongside someone so they can do their part.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Prepare a shared space for a group or take on a task that frees someone else to give their attention where it is needed.</dd>
+                        <dt>Scripture</dt><dd>Romans 12:7 names service, and 1 Corinthians 12:28 names forms of help.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="giving" tabindex="-1">
+                    <h3>Giving</h3>
+                    <p>Sharing money, supplies, or other resources to meet needs and sustain the work of others.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Set aside some of what you have or share equipment when it can meet a need someone has named.</dd>
+                        <dt>Scripture</dt><dd>Romans 12:8 calls for generosity in giving. Acts 11:29 describes people giving according to their means to provide relief.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="mercy" tabindex="-1">
+                    <h3>Mercy</h3>
+                    <p>Acting with compassion toward someone who is suffering, overlooked, or vulnerable.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Ask a person going through a hard time what would help, offer concrete care, and check back as their needs change.</dd>
+                        <dt>Scripture</dt><dd>Romans 12:8 names showing mercy. The Good Samaritan in Luke 10:25–37 illustrates compassion in action.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="hospitality" tabindex="-1">
+                    <h3>Hospitality</h3>
+                    <p>Making room for people and helping them participate, especially newcomers and people easily overlooked.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Help a newcomer get settled or change how a group meets so someone who has been left out can take part.</dd>
+                        <dt>Scripture</dt><dd>Romans 12:13 and 1 Peter 4:9 call the whole community to practice hospitality.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="intercession" tabindex="-1">
+                    <h3>Intercession</h3>
+                    <p>Bringing the needs of particular people or communities before God in sustained prayer.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Return regularly to prayer for someone who has shared a need and follow what is happening over time.</dd>
+                        <dt>Scripture</dt><dd>Colossians 4:12 describes Epaphras praying continually for others. James 5:16 calls believers to pray for one another.</dd>
+                    </dl>
+                </article>
+            </section>
+
+            <section class="category">
+                <h2>Empowerment and Manifestation</h2>
+                <article class="gift" id="faith" tabindex="-1">
+                    <h3>Faith</h3>
+                    <p>Trusting God in a particular situation of uncertainty and helping others act with that trust.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Share why you trust God when a group is unsure what will happen, then take a faithful step alongside them.</dd>
+                        <dt>Scripture</dt><dd>1 Corinthians 12:9 names faith among the gifts of the Spirit. 1 Corinthians 13:2 places even extraordinary faith in the context of love.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="healing" tabindex="-1">
+                    <h3>Healing</h3>
+                    <p>Taking part in prayer for healing and reflecting with others on reports of restoration and the circumstances around them.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Pray with someone who is ill or injured, then listen to how they describe what they experienced.</dd>
+                        <dt>Scripture</dt><dd>1 Corinthians 12:9, 28–30 speaks of gifts of healings. Acts 3:1–10 describes a particular healing.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="powerful-deeds" tabindex="-1">
+                    <h3>Powerful Deeds</h3>
+                    <p>Taking part in an event people understood as an extraordinary working of God and reflecting carefully on what happened. Earlier SHAPE materials called this family <em>Miracles</em>.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>Pray with others in a situation that seems beyond what people can do and listen to how those involved describe what followed.</dd>
+                        <dt>Scripture</dt><dd>1 Corinthians 12:10 names workings of powers, which also appear in 1 Corinthians 12:28–29.</dd>
+                    </dl>
+                </article>
+                <article class="gift" id="tongues-and-interpretation" tabindex="-1">
+                    <h3>Tongues and Interpretation</h3>
+                    <p>Speaking in tongues means speaking, praying, or worshiping in a language unknown to the speaker. Interpretation conveys what was spoken so those gathered can understand and respond.</p>
+                    <dl>
+                        <dt>In practice</dt><dd>In a gathering where someone speaks in tongues, someone offers an interpretation so the group can understand what was shared.</dd>
+                        <dt>Scripture</dt><dd>1 Corinthians 12:10 names the two expressions. 1 Corinthians 14:5, 13–19, 26–28 describes their place in gathered worship. Acts 2 offers another account of speaking in tongues.</dd>
+                    </dl>
+                </article>
+            </section>
+
+            <p class="credits">Adapted from the <cite>SHAPE Preliminary Spiritual Gifts Inventory</cite> and earlier SHAPE gift descriptions.</p>
+        </div>
+    </main>
+</body>
+</html>
