@@ -3,13 +3,14 @@ import pilot from "./pilot-results.js";
 
 // All dimensions are in points from the upper left. Both print and capture use this layout.
 const { questionOrder, questionText, itemTypes, legacyChoices: choices } = pilot;
-const counts = [11, 12, 11, 12, 11, 12, 11, 12];
+const counts = Array(8).fill(11);
+const rowsTop = 120;
 if (new Set(questionOrder).size !== itemTypes.size || counts.reduce((a, b) => a + b) !== questionOrder.length) {
     throw new Error("Check the inventory order and paper page breaks.");
 }
 let index = 0;
 export const layout = {
-    width: 612, height: 792, inset: 33, marker: 15,
+    width: 612, height: 792, inset: 33, marker: 15, rowsTop,
     barcode: { x: 370, y: 33, step: 6, length: 32 },
     columns: [64, 206, 276, 341, 423, 502], radius: 5.6,
     // The printed form and its scanner barcodes still use the original answer codes.
@@ -19,7 +20,7 @@ export const layout = {
         rows: Array.from({ length: count }, (_, row) => {
             const id = questionOrder[index++];
             if (!questionText[id] || choices[itemTypes.get(id)]?.length !== 6) throw new Error("Invalid item " + id);
-            const bottom = 112 + 624 * (row + 1) / count;
+            const bottom = rowsTop + (736 - rowsTop) * (row + 1) / count;
             return { number: index, key: "q" + id, type: itemTypes.get(id), text: questionText[id], y: bottom - 14 };
         })
     }))

@@ -47,7 +47,7 @@ for (const page of layout.pages) {
     assert.equal(result.number, page.number);
     for (const row of result.rows) scanned.set(row.key, pilot.upgradeV2Answer(row.value));
 }
-assert.equal(scanned.size, 92);
+assert.equal(scanned.size, 88);
 assert.deepEqual(scanned, manual);
 assert.deepEqual(pilot.calculateCategories(scanned), pilot.calculateCategories(manual));
 const first = render(1);
@@ -61,4 +61,4 @@ for (let y = 48; y < 84; y++) noCode.fill(255, y*w+720, y*w+1130);
 assert.throws(() => readPage(noCode, w, h, layout), /Page code/);
 first.fill(255, 0, 90*w);
 assert.throws(() => readPage(first, w, h, layout), /corners/);
-console.log("Passed all 8 rendered pages, 92 answer mappings, scoring, ambiguous marks, missing code and cropped corners.");
+console.log(`Passed all ${layout.pages.length} rendered pages, ${scanned.size} answer mappings, scoring, ambiguous marks, missing code and cropped corners.`);

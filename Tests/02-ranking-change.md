@@ -4,7 +4,7 @@ Use different response patterns across the five categories. Compare a gift with 
 
 **Passed.** Teaching has five experience points and ranks ahead of Leadership, which has eight. Mercy leads this mock at 93.75.
 
-92 of 92 questions answered. 23 of 23 gifts scored. Scores are out of 100. Ratings are out of 4.
+88 of 88 questions answered. 22 of 22 gifts scored. Scores are out of 100. Ratings are out of 4.
 
 | Category | Average / 100 | Gifts included |
 | --- | ---: | ---: |
@@ -12,7 +12,7 @@ Use different response patterns across the five categories. Compare a gift with 
 | Communication and Expression | 63.6 | 5 / 5 |
 | Coordination and Direction | 61.3 | 5 / 5 |
 | Care, Support and Provision | 79.5 | 5 / 5 |
-| Empowerment and Manifestation | 32.3 | 4 / 4 |
+| Empowerment and Manifestation | 32.3 | 3 / 3 |
 
 | Rank | Gift | Evidence score | Experience 1 | Experience 2 | Interest | Feedback |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
@@ -37,5 +37,4 @@ Use different response patterns across the five categories. Compare a gift with 
 | 17 | Shepherding | 56.25 | 3 | 3 | 2 | 2 |
 | 20 | Faith | 32.34 | 1 | 2 | 2 | 1 |
 | 20 | Healing | 32.34 | 1 | 2 | 2 | 1 |
-| 20 | Powerful Deeds | 32.34 | 1 | 2 | 2 | 1 |
 | 20 | Tongues and Interpretation | 32.34 | 1 | 2 | 2 | 1 |

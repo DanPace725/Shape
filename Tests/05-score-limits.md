@@ -4,7 +4,7 @@ Fill every question. Check both ends of the scale and compare the effect of one 
 
 **Passed.** A full category can average 100. A category with all zeros has no average. Faith displays 5.23 and Healing displays 5.08, with Faith ranked higher.
 
-92 of 92 questions answered. 23 of 23 gifts scored. Scores are out of 100. Ratings are out of 4.
+88 of 88 questions answered. 22 of 22 gifts scored. Scores are out of 100. Ratings are out of 4.
 
 | Category | Average / 100 | Gifts included |
 | --- | ---: | ---: |
@@ -12,7 +12,7 @@ Fill every question. Check both ends of the scale and compare the effect of one 
 | Communication and Expression | 21.3 | 5 / 5 |
 | Coordination and Direction | 45.0 | 5 / 5 |
 | Care, Support and Provision | Unavailable | 0 / 5 |
-| Empowerment and Manifestation | 5.2 | 2 / 4 |
+| Empowerment and Manifestation | 5.2 | 2 / 3 |
 
 | Rank | Gift | Evidence score | Experience 1 | Experience 2 | Interest | Feedback |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
@@ -36,6 +36,5 @@ Fill every question. Check both ends of the scale and compare the effect of one 
 | 17 | Hospitality | 0 | 0 | 0 | 0 | 0 |
 | 17 | Intercession | 0 | 0 | 0 | 0 | 0 |
 | 17 | Mercy | 0 | 0 | 0 | 0 | 0 |
-| 17 | Powerful Deeds | 0 | 0 | 0 | 0 | 0 |
 | 17 | Service and Helps | 0 | 0 | 0 | 0 | 0 |
 | 17 | Tongues and Interpretation | 0 | 0 | 0 | 0 | 0 |

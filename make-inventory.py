@@ -53,13 +53,15 @@ for page in layout["pages"]:
     label(579, 68, f'Questions {rows[0]["number"]}–{rows[-1]["number"]}', 10, sans, muted, True)
     rule(75, "#B28B4E", 1.35)
     instructions = [
-        "Think about the past year for experiences and feedback. For interest, think about what you’d like to do now.",
-        "Fill one circle completely in dark ink or leave the row blank. Choose Unsure if you had too little opportunity or feedback."
+        "Think about the past year for experiences and feedback. Rate your interest based on how you feel now.",
+        "Choose Unsure if you had too little opportunity or feedback. Leave the row blank to skip a question.",
+        "Fill in one circle completely with dark ink so the app can read your answer when you upload a photo."
     ]
     for n, line in enumerate(instructions):
-        assert c.stringWidth(line, sans, 10) < w - 66
-        label(33, 90 + 13*n, line, 10)
-    rule(112, green, 1)
+        font = bold if n == 2 else sans
+        assert c.stringWidth(line, font, 10) < w - 66
+        label(33, 88 + 12*n, line, 10, font)
+    rule(layout["rowsTop"], green, 1)
     for row in rows:
         y = row["y"]
         lines = simpleSplit(row["text"], sans, 11.3, 519)

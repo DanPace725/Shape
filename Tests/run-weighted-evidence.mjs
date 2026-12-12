@@ -50,7 +50,7 @@ const mocks = [
         },
         scores: { "Wisdom": null, "Knowledge": 71.25, "Discernment": null, "Teaching": null, "Giving": null, "Faith": 0, "Healing": 40 },
         averages: { "Perception and Understanding": 71.25, "Care, Support and Provision": null, "Empowerment and Manifestation": 40 },
-        note: "Faith keeps its score of zero in the rankings. Healing’s 40 is the only positive score in its category, so the category average is 40 with 1 of 4 gifts included."
+        note: "Faith keeps its score of zero in the rankings. Healing’s 40 is the only positive score in its category, so the category average is 40 with 1 of 3 gifts included."
     },
     {
         file: "04-exact-ties",
@@ -75,7 +75,7 @@ const mocks = [
             "Faith": [0, 0, 0, 1],
             "Healing": [0, 0, 1, 0]
         },
-        scores: { "Wisdom": 100, "Faith": 5.234375, "Healing": 5.078125, "Powerful Deeds": 0 },
+        scores: { "Wisdom": 100, "Faith": 5.234375, "Healing": 5.078125, "Tongues and Interpretation": 0 },
         averages: { "Perception and Understanding": 100, "Care, Support and Provision": null, "Empowerment and Manifestation": 5.15625 },
         note: "A full category can average 100. A category with all zeros has no average. Faith displays 5.23 and Healing displays 5.08, with Faith ranked higher."
     }
@@ -107,7 +107,7 @@ function runMock(mock) {
     for (const [name, expected] of Object.entries(mock.averages ?? {})) {
         assert.equal(categories.find(category => category.name === name).average, expected, name);
     }
-    assert.equal(ranked.length, 23);
+    assert.equal(ranked.length, 22);
 
     const scored = ranked.filter(gift => gift.score !== null);
     const text = [
@@ -117,7 +117,7 @@ function runMock(mock) {
         "",
         `**Passed.** ${mock.note}`,
         "",
-        `${answers.size} of 92 questions answered. ${scored.length} of 23 gifts scored. Scores are out of 100. Ratings are out of 4.`,
+        `${answers.size} of ${pilot.questionOrder.length} questions answered. ${scored.length} of ${ranked.length} gifts scored. Scores are out of 100. Ratings are out of 4.`,
         "",
         "| Category | Average / 100 | Gifts included |",
         "| --- | ---: | ---: |",
@@ -157,13 +157,14 @@ const currentCategories = pilot.calculateCategories(teaching, 2);
 const savedCategories = structuredClone(currentCategories);
 const [, savedCommunication, savedCoordination] = savedCategories;
 savedCommunication.families.push(savedCoordination.families.pop());
+savedCategories.at(-1).families.push({ name: "Powerful Deeds", score: 100 });
 savedCommunication.average = 100;
 savedCoordination.average = null;
 assert.deepEqual(pilot.regroupSavedCategories(savedCategories, 2), currentCategories);
 assert.equal(currentCategories[1].average, null);
 assert.equal(currentCategories[2].average, 100);
 assert.equal(currentCategories[2].includedCount, 1);
-assert.deepEqual(currentCategories.map(category => category.families.length), [4, 5, 5, 5, 4]);
+assert.deepEqual(currentCategories.map(category => category.families.length), [4, 5, 5, 5, 3]);
 
 const wisdom = pilot.groups[0].families[0];
 const wisdomItems = [...wisdom.frequency, wisdom.interest, wisdom.feedback];
@@ -205,7 +206,7 @@ const v3 = calculateMock({
         "Dreams and Visions": [0, 0, 0, 0],
         "Faith": [5, 5, 5, null],
         "Healing": [1, 1, 1, 1],
-        "Powerful Deeds": [0, 0, 1, 0]
+        "Tongues and Interpretation": [0, 0, 1, 0]
     }
 }, 3);
 const [perception, , , care, empowerment] = v3.categories;
@@ -214,9 +215,9 @@ assert.equal(perception.average, (76.8 + 76.8 + 63.75) / 3);
 assert.deepEqual(perception.coverage, { assessableCount: 11, itemCount: 16 });
 assert.equal(care.average, null);
 assert.equal(empowerment.includedCount, 2);
-assert.deepEqual(empowerment.coverage, { assessableCount: 8, itemCount: 16 });
+assert.deepEqual(empowerment.coverage, { assessableCount: 8, itemCount: 12 });
 assert.deepEqual(v3.ranked.slice(0, 5).map(({ name, rank }) => [name, rank]), [
-    ["Knowledge", 1], ["Wisdom", 1], ["Discernment", 3], ["Healing", 4], ["Powerful Deeds", 5]
+    ["Knowledge", 1], ["Wisdom", 1], ["Discernment", 3], ["Healing", 4], ["Tongues and Interpretation", 5]
 ]);
 assert.equal(v3.ranked.find(gift => gift.name === "Discernment").feedback, "Unsure or no feedback");
 assert.equal(v3.ranked.find(gift => gift.name === "Healing").feedback, "1 / 5");
@@ -248,7 +249,7 @@ const overview = [
     "",
     "| Mock assessment | Answers | Gifts scored | Check |",
     "| --- | ---: | ---: | --- |",
-    ...report.map(({ mock, answered, scored }) => `| [${mock.title}](${mock.file}.md) | ${answered} / 92 | ${scored.length} / 23 | Passed |`),
+    ...report.map(({ mock, answered, scored }) => `| [${mock.title}](${mock.file}.md) | ${answered} / ${pilot.questionOrder.length} | ${scored.length} / ${pilot.groups.flatMap(group => group.families).length} | Passed |`),
     "",
     "The reports above verify version 2, including all 625 complete response combinations. The runner also verifies version 3 against all 1,296 complete response combinations and checks skipped and unsure answers, coverage, category averages, ties, and ranking. The weights are provisional. Scores describe current evidence reported by the participant and can guide discussion.",
     "",
