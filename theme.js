@@ -2,6 +2,7 @@
     "use strict";
 
     const root = document.documentElement;
+    if (location.pathname === "/paper") root.dataset.view = "paper";
     const storageKey = "shape-color-theme";
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
     let preference;

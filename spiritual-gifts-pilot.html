@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SHAPE Spiritual Gifts Inventory | Full Pilot</title>
+    <meta name="theme-color" content="#173d30">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/assets/shape-180.png">
+    <link rel="icon" href="/assets/shape-192.png">
     <link rel="stylesheet" href="theme.css">
     <script src="theme.js"></script>
     <style>
@@ -53,30 +57,6 @@
         h2 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.2rem); line-height: 1.2; }
         .intro p:last-child { max-width: 62ch; margin: 0; color: var(--hero-muted); }
         main { padding-block: 1.5rem 4rem; }
-
-        .paper {
-            padding: 0.85rem 1rem;
-            margin-bottom: 1rem;
-            border: 1px solid var(--border);
-            border-radius: 0.6rem;
-            background: var(--surface);
-        }
-        .paper summary { cursor: pointer; color: var(--forest); font-weight: 700; }
-        .paper p { font-size: 0.93rem; margin: 0.65rem 0; color: var(--muted); }
-        .paper-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
-        .paper-actions a { font-weight: 600; }
-        .paper details { padding-block: 0.7rem; border-top: 1px solid var(--border); }
-        .paper-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 0; flex-wrap: wrap; }
-        .paper-row + .paper-row { border-top: 1px solid var(--border); }
-        .paper-row label { font-weight: 600; color: var(--forest); flex: 1 1 20rem; }
-        .paper-marks { display: flex; flex-wrap: wrap; width: 100%; }
-        .paper-marks canvas { width: 50%; min-width: 0; height: auto; flex: 1 1 17rem; }
-        .paper-row select {
-            max-width: 100%; font: inherit; font-size: 0.9rem; padding: 0.5rem;
-            color: var(--ink); background: var(--field); border: 1px solid var(--control-border); border-radius: 0.35rem;
-        }
-        .paper-row select:invalid { border: 2px solid var(--focus); }
-        .paper .primary:disabled { cursor: default; }
 
         .progress-panel {
             position: sticky;
@@ -380,53 +360,86 @@
             .choice:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
         }
     </style>
+    <link rel="stylesheet" href="app.css">
 </head>
 <body>
     <div class="site-brand">
         <div class="wrap">
             <span class="wordmark">SHAPE</span>
-            <div class="site-links">
-                <a href="gift-guide.html" target="_blank" rel="noopener" aria-label="Gift guide (opens in a new tab)">Gift guide</a>
-                <button class="secondary" id="open-profile" type="button" hidden>Profile</button>
-                <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" hidden>Dark mode</button>
-            </div>
+            <nav class="site-links" aria-label="Main">
+                <a class="paper-view" href="/" data-route>← Inventory</a>
+                <a class="digital-view guide-link" href="gift-guide.html" target="_blank" rel="noopener">Gift guide</a>
+                <button class="secondary digital-view" id="open-profile" type="button" hidden>Profile</button>
+                <details id="app-menu">
+                    <summary>Menu</summary>
+                    <div class="menu-items">
+                        <a class="digital-view" href="/paper" data-route>Paper inventory</a>
+                        <a class="paper-view" href="/" data-route>Digital inventory</a>
+                        <a href="gift-guide.html" target="_blank" rel="noopener">Gift guide</a>
+                        <button id="install-open" type="button" hidden>Install SHAPE</button>
+                        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" hidden>Dark mode</button>
+                    </div>
+                </details>
+            </nav>
         </div>
     </div>
 
-    <header class="intro">
+    <div id="offline" role="status" hidden>Offline · Connect to use your profile.</div>
+    <header class="intro digital-view">
         <div class="wrap">
             <p class="edition">Full pilot</p>
-            <h1>Spiritual Gifts Inventory</h1>
+            <h1 tabindex="-1">Spiritual Gifts Inventory</h1>
             <p>Reflect on ways you’ve contributed and gifts you’d like to explore. Choose one answer per question or leave it blank. When you finish, select <strong>Show my results</strong> to see your responses by gift family.</p>
         </div>
     </header>
 
+    <header class="intro paper-view">
+        <div class="wrap">
+            <p class="edition">Spiritual Gifts Inventory</p>
+            <h1 tabindex="-1">Paper inventory</h1>
+            <p>Print a copy or bring your answers into SHAPE. Photos stay on this device.</p>
+        </div>
+    </header>
     <main class="wrap">
         <noscript><p>Enable JavaScript to complete this inventory and see your results.</p></noscript>
 
-        <details class="paper" id="paper" hidden>
-            <summary>Print the inventory or scan completed pages</summary>
-            <p>Print single-sided on US Letter paper. Fill one circle per question in dark ink or leave it blank. Photograph one flat page at a time in even light, with all four black squares in view.</p>
-            <div class="paper-actions">
-                <a href="output/pdf/SHAPE-inventory.pdf" download="SHAPE-inventory.pdf">Download blank PDF</a>
-                <button class="secondary" type="button" id="paper-camera">Take a photo</button>
-                <input type="file" id="camera-file" accept="image/*" capture="environment" hidden>
-                <button class="secondary" type="button" id="paper-upload">Choose photos</button>
-                <input type="file" id="paper-files" accept="image/*" multiple hidden>
-            </div>
-            <p>Use one person’s pages per import. Photos are read on this device. You can check and correct each answer before applying it.</p>
-            <div role="status" id="paper-status"></div>
-            <div id="paper-review" hidden>
-                <p id="paper-count"></p>
-                <div id="paper-pages"></div>
-                <p>Check the marks against the selections. Resolve any unclear marks, or choose “Blank” to skip a question. Applying replaces answers on the scanned pages only.</p>
-                <div class="paper-actions">
-                    <button class="primary" type="button" id="paper-apply">Apply and show my results</button>
-                    <button class="secondary" type="button" id="paper-reset">Discard scans</button>
+        <div class="paper-view" id="paper">
+            <section class="print-copy">
+                <div>
+                    <h2>Print a copy</h2>
+                    <p>8 pages · US Letter · Single-sided</p>
                 </div>
-            </div>
-        </details>
+                <a class="secondary" href="output/pdf/SHAPE-inventory.pdf" download="SHAPE-inventory.pdf">Download blank PDF</a>
+            </section>
+            <section class="scan-sheets">
+                <h2>Scan completed pages</h2>
+                <p>Use one person’s pages in any order. Lay each page flat and include all four black squares in the photo.</p>
+                <div class="capture-actions">
+                    <button class="primary" type="button" id="paper-camera" disabled>Take a photo</button>
+                    <input type="file" id="camera-file" accept="image/*" capture="environment" hidden>
+                    <button class="secondary" type="button" id="paper-upload" disabled>Choose photos</button>
+                    <input type="file" id="paper-files" accept="image/*" multiple hidden>
+                </div>
+                <p role="status" id="paper-status"></p>
+                <div id="paper-review" hidden>
+                    <div class="review-heading">
+                        <h2>Review answers</h2>
+                        <button class="text-button" type="button" id="paper-reset">Discard scans</button>
+                    </div>
+                    <p id="paper-count" aria-live="polite"></p>
+                    <div id="paper-index" aria-label="Scanned pages" role="group"></div>
+                    <p id="review-hint">Select a scanned page to check answers. Choose Blank to skip a question. Scans clear when you close or reload this tab.</p>
+                    <div id="paper-pages"></div>
+                    <div class="review-actions">
+                        <button class="text-button" id="paper-back" type="button" hidden>Back to pages</button>
+                        <button class="primary" type="button" id="paper-check" hidden>Check unclear marks</button>
+                        <button class="primary" type="button" id="paper-apply">Apply and show my results</button>
+                    </div>
+                </div>
+            </section>
+        </div>
 
+        <div class="digital-view">
         <form id="inventory" autocomplete="off" hidden>
             <div class="progress-panel">
                 <div class="progress-meter">
@@ -489,8 +502,16 @@
             <p class="results-intro">Choose a few gifts to explore in your group. If you share a story, talk about what happened, how it affected others, and what you’re still wondering about.</p>
             <a href="#questionnaire">Back to questions</a>
         </section>
+        </div>
     </main>
 
+    <dialog class="profile-dialog" id="install-dialog" aria-labelledby="install-title">
+        <h2 id="install-title">Install SHAPE</h2>
+        <p>On iPhone or iPad, open SHAPE in Safari, tap Share, then choose <strong>Add to Home Screen</strong>.</p>
+        <p>On Android or desktop, look for <strong>Install app</strong> or <strong>Add to Home screen</strong> in your browser’s menu.</p>
+        <p id="offline-ready" role="status"></p>
+        <form method="dialog"><button class="secondary">Close</button></form>
+    </dialog>
     <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="profile-heading">
         <header>
             <h2 id="profile-heading">Your profile</h2>

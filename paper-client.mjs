@@ -9,7 +9,26 @@ const apply = byId("paper-apply");
 const reset = byId("paper-reset");
 const camera = byId("paper-camera");
 const upload = byId("paper-upload");
+const check = byId("paper-check");
+const back = byId("paper-back");
+const pageButtons = new Map();
+let selectedPage;
 let reading = false;
+
+for (const { number } of layout.pages) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.append(String(number), document.createElement("small"));
+    button.onclick = () => {
+        selectedPage = number;
+        update();
+        const heading = pages.get(number).section.querySelector(".page-heading");
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView({ block: "start" });
+    };
+    pageButtons.set(number, button);
+    byId("paper-index").append(button);
+}
 
 async function scan(file) {
     let image;
@@ -55,18 +74,28 @@ function preview(sample, row, start, end) {
 
 function update() {
     review.hidden = !pages.size;
+    back.hidden = !selectedPage;
     let unresolved = 0, answered = 0;
-    for (const { rows, summary, number } of pages.values()) {
+    for (const [number, button] of pageButtons) {
+        const page = pages.get(number);
+        const rows = page?.rows ?? [];
         const count = rows.filter(row => row.value === null).length;
         unresolved += count;
         answered += rows.filter(row => row.value).length;
-        summary.textContent = "Page " + number + " · Questions " + rows[0].number + "–" + rows.at(-1).number +
-            (count ? " · " + count + " to check" : "");
+        const label = !page ? "Missing" : count ? count + " to check" : "Scanned";
+        button.lastElementChild.textContent = label;
+        button.disabled = !page;
+        button.setAttribute("aria-label", "Page " + number + ", " + label);
+        button.setAttribute("aria-pressed", String(number === selectedPage));
+        button.toggleAttribute("data-unclear", count > 0);
+        if (page) page.section.hidden = number !== selectedPage;
     }
-    const missing = layout.pages.map(p => p.number).filter(n => !pages.has(n));
     byId("paper-count").textContent = pages.size + " of " + layout.pages.length + " pages · " + answered +
-        " answered" + (missing.length ? " · Missing pages " + missing.join(", ") : "") +
-        (unresolved ? " · " + unresolved + " unclear" : "");
+        " answered" + (unresolved ? " · " + unresolved + " unclear" : "") +
+        (!unresolved && !answered && pages.size ? ". Add an answer to see results." : "");
+    check.hidden = unresolved === 0;
+    check.textContent = "Check unclear marks (" + unresolved + ")";
+    apply.hidden = unresolved > 0;
     apply.disabled = reading || unresolved > 0 || !answered;
     reset.disabled = upload.disabled = camera.disabled = reading;
     for (const button of byId("paper-pages").querySelectorAll("button")) button.disabled = reading;
@@ -74,10 +103,15 @@ function update() {
 
 function addPage({ number, rows, sample }) {
     if (pages.has(number)) throw new Error("Page " + number + " is already here. Remove it first to replace it.");
-    const section = document.createElement("details");
-    section.open = !pages.size || rows.some(row => row.value === null);
-    const summary = document.createElement("summary");
-    section.append(summary);
+    const section = document.createElement("section");
+    section.dataset.page = number;
+    const header = document.createElement("div");
+    header.className = "page-heading";
+    header.tabIndex = -1;
+    const title = document.createElement("h3");
+    title.textContent = "Page " + number + " · Questions " + rows[0].number + "–" + rows.at(-1).number;
+    header.append(title);
+    section.append(header);
     for (const row of rows) {
         const container = document.createElement("div");
         container.className = "paper-row";
@@ -103,16 +137,18 @@ function addPage({ number, rows, sample }) {
         section.append(container);
     }
     const remove = document.createElement("button");
-    remove.className = "secondary";
+    remove.className = "text-button";
     remove.textContent = "Remove page " + number;
     remove.onclick = () => {
         pages.delete(number);
         section.remove();
+        selectedPage = undefined;
         status.textContent = "";
         update();
+        camera.focus();
     };
-    section.append(remove);
-    pages.set(number, { rows, summary, number, section });
+    header.append(remove);
+    pages.set(number, { rows, number, section });
     const next = layout.pages.find(p => p.number > number && pages.has(p.number));
     byId("paper-pages").insertBefore(section, pages.get(next?.number)?.section ?? null);
 }
@@ -127,18 +163,21 @@ async function importPhotos(input) {
     for (const [i, file] of files.entries()) {
         status.textContent = "Reading photo " + (i+1) + " of " + files.length + "…";
         try {
-            addPage(await scan(file));
+            const page = await scan(file);
+            addPage(page);
+            update();
         } catch (error) {
             errors.push("Photo " + (i+1) + " — " + error.message);
         }
     }
-    status.textContent = errors.join(" ");
+    status.textContent = errors.join("\n");
     reading = false;
     update();
 }
 
 function discard() {
     pages.clear();
+    selectedPage = undefined;
     byId("paper-pages").replaceChildren();
     status.textContent = "";
     update();
@@ -148,7 +187,23 @@ for (const [button, input] of [[camera, byId("camera-file")], [upload, byId("pap
     button.onclick = () => input.click();
     input.onchange = () => importPhotos(input);
 }
-reset.onclick = discard;
+check.onclick = () => {
+    const pending = byId("paper-pages").querySelector("select:invalid");
+    if (!pending) return;
+    selectedPage = Number(pending.closest("section").dataset.page);
+    update();
+    pending.focus({ preventScroll: true });
+    pending.scrollIntoView({ block: "center" });
+};
+back.onclick = () => {
+    pageButtons.get(selectedPage).focus({ preventScroll: true });
+    byId("paper-index").scrollIntoView({ block: "center" });
+};
+reset.onclick = () => {
+    if (!confirm("Discard all scanned pages and corrections?")) return;
+    discard();
+    camera.focus();
+};
 apply.onclick = () => {
     const rows = [...pages.values()].flatMap(p => p.rows);
     const current = window.shapeInventory.answers();
@@ -159,8 +214,7 @@ apply.onclick = () => {
     if (changes) warnings.push("Existing answers to replace or clear: " + changes + ".");
     if (kept) warnings.push("Answers kept from other pages: " + kept + ". Check that these are for the same person.");
     if (warnings.length && !confirm(warnings.join("\n") + "\nApply these answers?")) return;
-    window.shapeInventory.applyPaper(rows);
+    byId("paper").dispatchEvent(new CustomEvent("paper-applied", { detail: rows }));
     discard();
-    byId("paper").open = false;
 };
-byId("paper").hidden = false;
+update();

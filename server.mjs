@@ -55,7 +55,8 @@ const staticPage = await readFile("dist/index.html", "utf8");
 const inline = staticPage.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 if (!inline) throw new Error("Build the pilot before starting the server.");
 const scriptHash = createHash("sha256").update(inline).digest("base64");
-const revalidate = new Set(["/", "/index.html", "/spiritual-gifts-pilot.html", "/gift-guide.html", "/pilot-results.js", "/theme.css", "/theme.js"]);
+const revalidate = new Set(["/", "/paper", "/index.html", "/spiritual-gifts-pilot.html", "/gift-guide.html",
+    "/pilot-results.js", "/theme.css", "/theme.js", "/app.css", "/sw.js", "/manifest.webmanifest"]);
 
 app.use(async (c, next) => {
     if (revalidate.has(c.req.path)) c.header("Cache-Control", "no-cache");
@@ -170,6 +171,10 @@ app.post("/api/profile/results", async c => {
 
 app.get("/healthz", c => c.text("ok"));
 app.get("/", serveStatic({ path: "./dist/index.html" }));
+app.get("/paper", serveStatic({ path: "./dist/index.html" }));
+app.get("/sw.js", serveStatic({ path: "./dist/sw.js" }));
+app.get("/app.css", serveStatic({ path: "./dist/app.css" }));
+app.get("/manifest.webmanifest", serveStatic({ path: "./dist/manifest.webmanifest" }));
 app.get("/index.html", serveStatic({ path: "./dist/index.html" }));
 app.get("/spiritual-gifts-pilot.html", serveStatic({ path: "./dist/spiritual-gifts-pilot.html" }));
 app.get("/gift-guide.html", serveStatic({ path: "./dist/gift-guide.html" }));

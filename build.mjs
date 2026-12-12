@@ -14,7 +14,7 @@ const source = (await readFile("spiritual-gifts-pilot.html", "utf8")).replace(/\
 const pilotScript = (await readFile("pilot-results.js", "utf8")).replace(/\r\n/g, "\n");
 const pilotHash = createHash("sha256").update(pilotScript).digest("hex").slice(0, 12);
 const { metafile } = await build({
-    entryPoints: ["profile-client.mjs", "paper-client.mjs"],
+    entryPoints: ["profile-client.mjs", "app-client.mjs"],
     define: { PAPER_LAYOUT: JSON.stringify(layout) },
     entryNames: "[name]-[hash]",
     metafile: true,
@@ -27,21 +27,37 @@ const { metafile } = await build({
     target: "es2022"
 });
 const profileEntry = Object.keys(metafile.outputs).find(path => metafile.outputs[path].entryPoint === "profile-client.mjs");
-const paperEntry = Object.keys(metafile.outputs).find(path => metafile.outputs[path].entryPoint === "paper-client.mjs");
-if (!paperEntry) throw new Error("The paper entry point is missing from the build.");
+const appEntry = Object.keys(metafile.outputs).find(path => metafile.outputs[path].entryPoint === "app-client.mjs");
+if (!appEntry) throw new Error("The app entry point is missing from the build.");
 if (!profileEntry) throw new Error("The profile entry point is missing from the build.");
 const page = source
     .replace('href="output/pdf/SHAPE-inventory.pdf"', `href="/assets/${paperFile}"`)
-    .replace("</body>", `    <script type="module" src="/assets/${basename(paperEntry)}"></script>\n</body>`)
+    .replace("</body>", `    <script type="module" src="/assets/${basename(appEntry)}"></script>\n</body>`)
     .replace('src="pilot-results.js"', `src="/pilot-results.js?v=${pilotHash}"`)
     .replace("</body>", `    <script type="module" src="/assets/${basename(profileEntry)}"></script>\n</body>`);
 
+const staticFiles = ["gift-guide.html", "theme.css", "theme.js", "app.css", "manifest.webmanifest"];
+const icons = ["shape-180.png", "shape-192.png", "shape-512.png"];
 await Promise.all([
     writeFile("dist/assets/" + paperFile, inventoryPdf),
     writeFile("dist/index.html", page),
     writeFile("dist/spiritual-gifts-pilot.html", page),
     writeFile("dist/pilot-results.js", pilotScript),
-    copyFile("gift-guide.html", "dist/gift-guide.html"),
-    copyFile("theme.css", "dist/theme.css"),
-    copyFile("theme.js", "dist/theme.js")
+    ...staticFiles.map(file => copyFile(file, "dist/" + file)),
+    ...icons.map(file => copyFile("icons/" + file, "dist/assets/" + file))
 ]);
+
+// Use only this build's outputs, even when dist contains older hashed bundles.
+const assets = [
+    "/", ...staticFiles.map(file => "/" + file), "/pilot-results.js?v=" + pilotHash,
+    ...[paperFile, ...icons, ...Object.keys(metafile.outputs).map(path => basename(path))]
+        .map(file => "/assets/" + file)
+];
+const worker = await readFile("sw.js", "utf8");
+const hash = createHash("sha256").update(worker).update(JSON.stringify(assets));
+for (const asset of assets) {
+    const path = asset === "/" ? "/index.html" : asset.split("?")[0];
+    hash.update(await readFile("dist" + path));
+}
+const cacheName = "shape-public-" + hash.digest("hex").slice(0, 16);
+await writeFile("dist/sw.js", `const CACHE_NAME = "${cacheName}";\nconst ASSETS = ${JSON.stringify(assets)};\n${worker}`);

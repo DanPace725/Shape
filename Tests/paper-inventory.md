@@ -1,6 +1,10 @@
 # Paper inventory
 
-The Railway build serves the PDF and reader from the **Print the inventory or scan completed pages** panel. The phone camera button requests a still image on supported devices. File selection supports multiple photos. Scanning runs in the browser. Only reviewed answers enter the regular inventory, and the existing draft and profile controls still govern saving.
+Open **Menu → Paper inventory** or visit `/paper` for the PDF and scanner. The phone camera button requests a still image on supported devices. File selection supports multiple photos. Scans and corrections stay in memory while you switch views in the same tab. Closing or reloading the tab clears them. Applying the reviewed pages transfers the answers to the regular inventory.
+
+## Testing the installed app
+
+Open **Menu → Install SHAPE** while online. After the service worker finishes installing, close and reopen the app in airplane mode. Check the questions, gift guide, blank PDF, scanner, scoring and result download. Reconnect to sign in or save to a profile. The service worker precaches the public files from one build and lets API requests go directly to the network. Close all tabs and installed windows for that site to activate a waiting update.
 
 ## Updating the inventory
 
