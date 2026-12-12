@@ -374,7 +374,7 @@
         }
 
         @media (max-width: 28rem) {
-            .progress-panel { padding: 0.55rem 0.65rem; gap: 0.4rem 0.5rem; }
+            .progress-panel { grid-template-columns: minmax(min-content, 1fr) auto; padding: 0.55rem 0.65rem; gap: 0.4rem 0.5rem; }
             .progress-meter { flex-direction: column; align-items: stretch; gap: 0.32rem; }
             .progress-meter progress { flex: none; }
             .progress-panel label { font-size: 0.75rem; }
@@ -391,22 +391,28 @@
         <div class="wrap">
             <span class="wordmark">SHAPE</span>
             <nav class="site-links" aria-label="Main">
-                <a class="paper-view" href="/" data-route>← Inventory</a>
+                <a class="paper-view" href="/" data-route aria-label="Back to inventory">← <span class="wide-label">Inventory</span><span class="short-label">Back</span></a>
                 <a class="digital-view guide-link" href="/gift-guide.html" data-route>Gift Guide</a>
-                <a class="guide-view" href="/" data-route data-guide-back>← Back to inventory</a>
-                <button class="secondary digital-view" id="open-profile" type="button" hidden>Profile</button>
+                <a class="guide-view" href="/" data-route data-guide-back aria-label="Back to inventory">← Back<span class="wide-label"> to inventory</span></a>
                 <details id="app-menu">
                     <summary>Menu</summary>
                     <div class="menu-items">
-                        <a class="digital-view" href="/paper" data-route>Paper inventory</a>
+                        <a href="/paper" data-route>Upload results</a>
                         <a class="paper-view" href="/" data-route>Digital inventory</a>
                         <a class="inventory-route" href="/gift-guide.html" data-route>Gift Guide</a>
+                        <button id="refresh-app" type="button">Refresh app</button>
                         <button id="install-open" type="button" hidden>Install SHAPE</button>
                         <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" hidden>
                             Dark mode <span class="theme-track" aria-hidden="true"></span>
                         </button>
                     </div>
                 </details>
+                <button class="secondary" id="open-profile" type="button" aria-label="Profile" title="Profile" aria-haspopup="dialog" hidden>
+                    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="7.5" r="4.25"/>
+                        <path d="M3.5 20a8.5 7 0 0 1 17 0Z"/>
+                    </svg>
+                </button>
             </nav>
         </div>
     </div>
@@ -414,7 +420,15 @@
     <div id="offline" role="status" hidden>Offline · Connect to use your profile.</div>
     <header class="intro digital-view">
         <div class="wrap">
-            <p class="edition">Full pilot</p>
+            <div class="inventory-heading">
+                <p class="edition">Full pilot</p>
+                <a href="output/pdf/SHAPE-inventory.pdf" download="SHAPE-inventory.pdf" title="Blank inventory · 8 pages · US Letter · Single-sided">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+                    </svg>
+                    Download PDF
+                </a>
+            </div>
             <h1 tabindex="-1">Spiritual Gifts Inventory</h1>
             <p>Reflect on ways you’ve contributed and gifts you’d like to explore. Choose one answer per question or leave it blank. When you finish, select <strong>Show my results</strong> to see your responses by gift family.</p>
         </div>
@@ -423,21 +437,14 @@
     <header class="intro paper-view">
         <div class="wrap">
             <p class="edition">Spiritual Gifts Inventory</p>
-            <h1 tabindex="-1">Paper inventory</h1>
-            <p>Print a copy or bring your answers into SHAPE. Photos stay on this device.</p>
+            <h1 tabindex="-1">Upload results</h1>
+            <p>Take or choose photos of your completed inventory, then review your answers. Photos stay on this device.</p>
         </div>
     </header>
     <main class="wrap inventory-route">
         <noscript><p>Enable JavaScript to complete this inventory and see your results.</p></noscript>
 
         <div class="paper-view" id="paper">
-            <section class="print-copy">
-                <div>
-                    <h2>Print a copy</h2>
-                    <p>88 questions · 8 pages · US Letter · Single-sided</p>
-                </div>
-                <a class="secondary" href="output/pdf/SHAPE-inventory.pdf" download="SHAPE-inventory.pdf">Download blank PDF</a>
-            </section>
             <section class="scan-sheets">
                 <h2>Scan completed pages</h2>
                 <p>Use one person’s pages from the 88-question inventory in any order. Lay each page flat and include all four black squares in the photo.</p>

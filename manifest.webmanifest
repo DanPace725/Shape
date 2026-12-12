@@ -14,7 +14,7 @@
         { "src": "/assets/shape-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
     ],
     "shortcuts": [
-        { "name": "Paper inventory", "url": "/paper" },
+        { "name": "Upload results", "url": "/paper" },
         { "name": "Gift Guide", "url": "/gift-guide.html" }
     ]
 }

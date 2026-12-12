@@ -7,7 +7,7 @@ const headings = {
     paper: document.querySelector(".paper-view h1"),
     guide: document.querySelector(".guide-view h1")
 };
-const titles = { inventory: inventoryTitle, paper: "Paper inventory | SHAPE", guide: "Gift Guide | SHAPE" };
+const titles = { inventory: inventoryTitle, paper: "Upload results | SHAPE", guide: "Gift Guide | SHAPE" };
 const positions = { paper: 0, inventory: 0 };
 const returnFocus = {};
 const scrollTopButton = byId("scroll-top");
@@ -99,6 +99,9 @@ document.addEventListener("click", event => {
     else goTo(link.href);
 });
 window.addEventListener("popstate", () => renderView());
+byId("view-saved").addEventListener("click", () => {
+    if (view !== "inventory") goTo("/");
+}, { capture: true });
 byId("paper").addEventListener("paper-applied", event => {
     goTo("/");
     window.shapeInventory.applyPaper(event.detail);
@@ -150,9 +153,15 @@ install.onclick = async () => {
     byId("install-dialog").showModal();
 };
 
+byId("refresh-app").onclick = () => {
+    if ((!byId("paper-review").hidden || Object.keys(window.shapeInventory.answers()).length) &&
+        !confirm("Refreshing clears scanned pages and unsaved answers. Refresh anyway?")) return;
+    location.reload();
+};
+
 if ("serviceWorker" in navigator) {
     offlineReady.textContent = "Preparing offline access…";
-    navigator.serviceWorker.register("/sw.js")
+    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
         .then(() => navigator.serviceWorker.ready)
         .then(() => {
             offlineReady.textContent = "The inventory, paper scanner and Gift Guide are ready offline.";

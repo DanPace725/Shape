@@ -1,10 +1,12 @@
 # Paper inventory
 
-Open **Menu → Paper inventory** or visit `/paper` for the PDF and scanner. The phone camera button requests a still image on supported devices. File selection supports multiple photos. Scans and corrections stay in memory while you switch views in the same tab. Closing or reloading the tab clears them. Applying the reviewed pages transfers the answers to the regular inventory.
+Select **Download PDF** above the inventory title to print the blank sheets. Open **Menu → Upload results** or visit `/paper` for the scanner. The phone camera button requests a still image on supported devices. File selection supports multiple photos. Scans and corrections stay in memory while you switch views in the same tab. Closing or reloading the tab clears them. Applying the reviewed pages transfers the answers to the regular inventory.
 
 ## Testing the installed app
 
-Open **Menu → Install SHAPE** while online. After the service worker finishes installing, close and reopen the app in airplane mode. Check the questions, gift guide, blank PDF, scanner, scoring and result download. Reconnect to sign in or save to a profile. The service worker precaches the public files from one build and lets API requests go directly to the network. Close all tabs and installed windows for that site to activate a waiting update.
+Open **Menu → Install SHAPE** while online. After the service worker finishes installing, close and reopen the app in airplane mode. Check the questions, gift guide, blank PDF, scanner, scoring and result download. Reconnect to sign in or save to a profile.
+
+Keep a second tab open across a deployment. Pull down to refresh the first tab or choose **Menu → Refresh app**. Check that the updated page loads and the second tab keeps its answers. Once the new offline files are ready, check that the updated inventory also loads in airplane mode. API requests always go to the network.
 
 ## Updating the inventory
 

@@ -13,7 +13,8 @@ const paperFile = "SHAPE-inventory-" + layout.revision + ".pdf";
 const source = (await readFile("spiritual-gifts-pilot.html", "utf8")).replace(/\r\n/g, "\n");
 const guide = (await readFile("gift-guide.html", "utf8")).replace(/\r\n/g, "\n");
 const pilotScript = (await readFile("pilot-results.js", "utf8")).replace(/\r\n/g, "\n");
-const pilotHash = createHash("sha256").update(pilotScript).digest("hex").slice(0, 12);
+const revision = data => createHash("sha256").update(data).digest("hex").slice(0, 12);
+const pilotHash = revision(pilotScript);
 const { metafile } = await build({
     entryPoints: ["profile-client.mjs", "app-client.mjs"],
     define: { PAPER_LAYOUT: JSON.stringify(layout) },
@@ -31,7 +32,7 @@ const profileEntry = Object.keys(metafile.outputs).find(path => metafile.outputs
 const appEntry = Object.keys(metafile.outputs).find(path => metafile.outputs[path].entryPoint === "app-client.mjs");
 if (!appEntry) throw new Error("The app entry point is missing from the build.");
 if (!profileEntry) throw new Error("The profile entry point is missing from the build.");
-const page = source
+let page = source
     .replace("    <!-- Gift Guide view -->", () => guide.trimEnd())
     .replace('href="output/pdf/SHAPE-inventory.pdf"', `href="/assets/${paperFile}"`)
     .replace("</body>", `    <script type="module" src="/assets/${basename(appEntry)}"></script>\n</body>`)
@@ -39,6 +40,13 @@ const page = source
     .replace("</body>", `    <script type="module" src="/assets/${basename(profileEntry)}"></script>\n</body>`);
 
 const staticFiles = ["theme.css", "theme.js", "app.css", "manifest.webmanifest"];
+// A new document can load while the previous offline cache still controls the tab.
+const staticUrls = await Promise.all(staticFiles.map(async file =>
+    "/" + file + "?v=" + revision(await readFile(file))
+));
+staticFiles.forEach((file, index) => {
+    page = page.replace('="' + file + '"', '="' + staticUrls[index] + '"');
+});
 const icons = ["shape-180.png", "shape-192.png", "shape-512.png"];
 await Promise.all([
     writeFile("dist/assets/" + paperFile, inventoryPdf),
@@ -52,7 +60,7 @@ await Promise.all([
 
 // Use only this build's outputs, even when dist contains older hashed bundles.
 const assets = [
-    "/", ...staticFiles.map(file => "/" + file), "/pilot-results.js?v=" + pilotHash,
+    "/", ...staticUrls, "/pilot-results.js?v=" + pilotHash,
     ...[paperFile, ...icons, ...Object.keys(metafile.outputs).map(path => basename(path))]
         .map(file => "/assets/" + file)
 ];
