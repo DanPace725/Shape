@@ -113,12 +113,13 @@ export async function generateResultsPdf({ categories, version = pilot.scoringVe
     write(grouped, "Gifts included", 340, 281, 11, bold, green);
     write(grouped, "Average / " + maxScore, 440, 281, 11, bold, green);
     categories.forEach((category, i) => {
-        const y = 251 - i * 28;
+        const y = 251 - i * 40;
         write(grouped, i + 1, 57, y, 11, bold, green);
         write(grouped, category.name, 98, y, 11, bold);
         write(grouped, category.includedCount + " of " + category.families.length, 340, y, 11);
         write(grouped, category.average === null ? "Unavailable" : category.average.toFixed(1), 440, y, 11);
-        rule(grouped, y - 10);
+        write(grouped, category.families.map(gift => gift.name).join(", "), 98, y - 14, 9, regular, muted);
+        rule(grouped, y - 23);
     });
     return document.save();
 }
