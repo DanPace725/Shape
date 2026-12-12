@@ -40,7 +40,7 @@ export async function generateResultsPdf({ categories, version = pilot.scoringVe
         write(page, "SHAPE Spiritual Gifts Inventory", left, 739, 11, bold, green);
         write(page, title, left, 704, 27, bold);
         rule(page, 54);
-        write(page, "SHAPE Pilot  |  Inventory results", left, 36, 9, regular, muted);
+        write(page, "SHAPE  |  Inventory results", left, 36, 9, regular, muted);
         write(page, number + " / 2", 540, 36, 9, regular, muted);
         return page;
     }
