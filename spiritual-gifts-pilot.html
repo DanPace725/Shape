@@ -58,9 +58,10 @@
             position: sticky;
             z-index: 1;
             top: 0;
-            display: flex;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
             align-items: center;
-            gap: 1rem;
+            gap: 0.45rem 0.85rem;
             padding: 0.75rem 1rem;
             margin-bottom: 1.5rem;
             border: 1px solid var(--border);
@@ -68,6 +69,7 @@
             background: var(--surface);
         }
 
+        .progress-meter { display: flex; align-items: center; gap: 0.7rem; }
         .progress-panel label {
             font-size: 0.86rem;
             font-weight: 700;
@@ -92,8 +94,27 @@
         progress::-webkit-progress-value { background: var(--green); }
         progress::-moz-progress-bar { background: var(--green); }
 
+        .progress-panel .save-draft { padding: 0.42rem 0.65rem; font-size: 0.87rem; }
+        .draft-feedback {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.3rem 0.85rem;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+        .draft-feedback button {
+            padding: 0;
+            border: 0;
+            color: var(--green);
+            background: transparent;
+            text-decoration: underline;
+            text-underline-offset: 0.18em;
+        }
+
         .section-heading { padding: 0 0 0.8rem; }
-        #questionnaire { scroll-margin-top: 3.75rem; }
+        #questionnaire, .question-card { scroll-margin-top: calc(var(--progress-panel-height, 3.75rem) + 0.75rem); }
         .section-heading p, .results-intro { margin: 0.4rem 0 0; color: var(--muted); }
 
         .question-card {
@@ -324,6 +345,13 @@
             .result-group tbody th { background: var(--surface); }
         }
 
+        @media (max-width: 28rem) {
+            .progress-panel { padding: 0.55rem 0.65rem; gap: 0.4rem 0.5rem; }
+            .progress-meter { flex-direction: column; align-items: stretch; gap: 0.32rem; }
+            .progress-meter progress { flex: none; }
+            .progress-panel label { font-size: 0.75rem; }
+        }
+
         @media (forced-colors: active) {
             .choice:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
         }
@@ -354,8 +382,16 @@
 
         <form id="inventory" autocomplete="off" hidden>
             <div class="progress-panel">
-                <label id="progress-label" for="progress"></label>
-                <progress id="progress" value="0"></progress>
+                <div class="progress-meter">
+                    <label id="progress-label" for="progress"></label>
+                    <progress id="progress" value="0"></progress>
+                </div>
+                <button class="secondary save-draft" id="save-draft" type="button">Save and continue later</button>
+                <div class="draft-feedback" id="draft-feedback" hidden>
+                    <span id="draft-status" role="status"></span>
+                    <button id="resume-draft" type="button" hidden>Go to first unanswered</button>
+                    <button id="remove-draft" type="button" hidden>Remove saved draft</button>
+                </div>
             </div>
 
             <section aria-labelledby="questionnaire">
@@ -568,8 +604,14 @@
         const { choices, itemTypes, scoringVersion, scoreLimit, formatScore, formatExperience, calculateCategories, rankResults } = window.ShapePilot;
 
         const form = document.querySelector("#inventory");
+        const progressPanel = document.querySelector(".progress-panel");
         const progress = document.querySelector("#progress");
         const progressLabel = document.querySelector("#progress-label");
+        const saveDraft = document.querySelector("#save-draft");
+        const draftFeedback = document.querySelector("#draft-feedback");
+        const draftStatus = document.querySelector("#draft-status");
+        const resumeDraft = document.querySelector("#resume-draft");
+        const removeDraft = document.querySelector("#remove-draft");
         const results = document.querySelector("#results");
         const resultsHeading = document.querySelector("#results-heading");
         const resultTabs = [...document.querySelectorAll(".result-tabs [role='tab']")];
@@ -592,6 +634,29 @@
         let savedAt = null;
         let resultVersion = scoringVersion;
 
+        const draftKey = "shape-inventory-draft-v1";
+        const savedDraft = readDraft();
+
+        function readDraft() {
+            try {
+                const value = JSON.parse(localStorage.getItem(draftKey));
+                return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function showDraftStatus(message) {
+            draftFeedback.hidden = false;
+            draftStatus.textContent = message;
+        }
+
+        function answerChanged() {
+            resumeDraft.hidden = true;
+            if (!removeDraft.hidden) showDraftStatus("Save again to keep your latest changes.");
+            refresh();
+        }
+
         for (const [index, item] of questionOrder.entries()) {
             const questionNumber = index + 1;
             const type = itemTypes.get(item);
@@ -610,12 +675,14 @@
                 choice.querySelector("span").textContent = label;
                 input.name = "q" + item;
                 input.value = value;
+                input.checked = savedDraft?.[input.name] === value;
                 options.append(choice);
             }
+            clear.hidden = !field.querySelector("input:checked");
 
             field.addEventListener("change", () => {
                 clear.hidden = false;
-                refresh();
+                answerChanged();
             });
 
             clear.addEventListener("click", () => {
@@ -623,7 +690,7 @@
                 selected.checked = false;
                 clear.hidden = true;
                 selected.focus();
-                refresh();
+                answerChanged();
             });
 
             questions.append(question);
@@ -810,6 +877,12 @@
         new ResizeObserver(drawCategoryRadar).observe(radar);
         new MutationObserver(drawCategoryRadar).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 
+        function updateProgressOffset() {
+            form.style.setProperty("--progress-panel-height", progressPanel.offsetHeight + "px");
+        }
+
+        new ResizeObserver(updateProgressOffset).observe(progressPanel);
+
         function refresh() {
             const answers = new FormData(form);
             const answered = Array.from(answers.keys()).length;
@@ -846,6 +919,41 @@
             openResults(calculateCategories(new FormData(form)));
         });
 
+        saveDraft.addEventListener("click", () => {
+            const answers = new FormData(form);
+            if (answers.keys().next().done) {
+                showDraftStatus("Answer at least one question to save a draft.");
+                return;
+            }
+            try {
+                localStorage.setItem(draftKey, JSON.stringify(Object.fromEntries(answers)));
+                removeDraft.hidden = false;
+                showDraftStatus("Draft saved. Return in this browser to continue.");
+            } catch {
+                showDraftStatus("This browser couldn’t save your draft. You can keep answering on this page.");
+            }
+        });
+
+        resumeDraft.addEventListener("click", () => {
+            const question = questions.querySelector(".question-card:not(:has(input:checked))");
+            if (!question) return;
+            updateProgressOffset();
+            question.scrollIntoView({ block: "start" });
+            question.querySelector("input").focus({ preventScroll: true });
+        });
+
+        removeDraft.addEventListener("click", () => {
+            try {
+                localStorage.removeItem(draftKey);
+                saveDraft.focus();
+                resumeDraft.hidden = true;
+                removeDraft.hidden = true;
+                showDraftStatus("Saved draft removed from this browser.");
+            } catch {
+                showDraftStatus("This browser couldn’t remove your saved draft. Please try again.");
+            }
+        });
+
         window.shapeInventory = {
             answers: () => Object.fromEntries(new FormData(form)),
             visibleResult: () => ({ categories: categoryResults, updatedAt: savedAt, version: resultVersion }),
@@ -863,6 +971,11 @@
         progress.max = questionOrder.length;
         form.hidden = false;
         refresh();
+        if (savedDraft && progress.value > 0) {
+            resumeDraft.hidden = progress.value === progress.max;
+            removeDraft.hidden = false;
+            showDraftStatus("Draft restored from this browser.");
+        }
     </script>
 </body>
 </html>

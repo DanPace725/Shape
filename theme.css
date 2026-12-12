@@ -28,25 +28,29 @@
 
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --ink: #e4ece6;
-    --muted: #afc2b4;
-    --green: #a6d7bc;
-    --forest: #d1ead9;
-    --paper: #121a16;
-    --surface: #1b2721;
-    --border: #35483e;
-    --selection: #2d4337;
+    --ink: #e6ecf7;
+    --muted: #b4bed1;
+    --green: #a9c8ff;
+    --forest: #e0eaff;
+    --paper: #181a20;
+    --surface: #1d2432;
+    --border: #39465c;
+    --selection: #293e60;
     --focus: #e5bd78;
-    --progress-track: #34473d;
-    --choice-hover: #26382f;
-    --control-border: #708c7d;
-    --field: #141f19;
-    --on-accent: #15291e;
+    --progress-track: #34435c;
+    --choice-hover: #25334a;
+    --control-border: #7387a7;
+    --field: #141c2b;
+    --on-accent: #11213d;
     --backdrop: rgb(0 0 0 / 64%);
-    --chart-grid: #60786a;
-    --chart-fill: rgb(166 215 188 / 20%);
-    --hero: linear-gradient(115deg, #111e18, #1b382b);
-    --hero-border: #a88d57;
+    --chart-grid: #667a9a;
+    --chart-fill: rgb(169 200 255 / 20%);
+    --hero: linear-gradient(115deg, #22242b, #142c50);
+    --hero-ink: #f1f5fc;
+    --hero-muted: #d0dbef;
+    --hero-border: #506b9b;
+    background-image: linear-gradient(145deg, #1a1b20, #101e36);
+    background-attachment: fixed;
 }
 
 :focus-visible {
