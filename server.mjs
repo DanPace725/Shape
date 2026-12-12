@@ -55,8 +55,10 @@ const staticPage = await readFile("dist/index.html", "utf8");
 const inline = staticPage.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 if (!inline) throw new Error("Build the pilot before starting the server.");
 const scriptHash = createHash("sha256").update(inline).digest("base64");
+const revalidate = new Set(["/", "/index.html", "/spiritual-gifts-pilot.html", "/pilot-results.js"]);
 
 app.use(async (c, next) => {
+    if (revalidate.has(c.req.path)) c.header("Cache-Control", "no-cache");
     c.header("X-Content-Type-Options", "nosniff");
     c.header("Referrer-Policy", "same-origin");
     c.header("Content-Security-Policy", [
