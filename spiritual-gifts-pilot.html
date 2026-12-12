@@ -211,6 +211,8 @@
         .profile-dialog::backdrop { background: var(--backdrop); }
         .profile-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
         .profile-field { display: grid; gap: 0.3rem; margin-top: 0.85rem; font-weight: 600; }
+        .participant { max-width: 26rem; margin: 0 0 1.25rem; }
+        .participant span { color: var(--muted); font-weight: 400; }
         .profile-field input {
             min-width: 0;
             padding: 0.58rem 0.65rem;
@@ -242,6 +244,7 @@
         .password-reveal[aria-pressed="true"] [data-slash] { visibility: visible; }
         #profile-email-label { overflow-wrap: anywhere; font-weight: 600; }
         .results { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); scroll-margin-top: 1rem; }
+        .results h2 { overflow-wrap: anywhere; }
         .results h2:focus { outline: none; }
         .breakdown-toggle {
             display: inline-flex;
@@ -435,11 +438,16 @@
         <div class="wrap">
             <p class="edition">Spiritual Gifts Inventory</p>
             <h1 tabindex="-1">Upload results</h1>
-            <p>Take or choose photos of your completed inventory, then review your answers. Photos stay on this device.</p>
+            <p>Take or choose photos of your completed inventory, then review your answers. Photos stay on this device. Enter your name below if you want it on your results. The scanner only reads answer circles.</p>
         </div>
     </header>
     <main class="wrap inventory-route">
         <noscript><p>Enable JavaScript to complete this inventory and see your results.</p></noscript>
+
+        <div class="profile-field participant">
+            <label for="participant-name">Your name <span>(optional)</span></label>
+            <input id="participant-name" type="text" autocomplete="name" maxlength="80" dir="auto">
+        </div>
 
         <div class="paper-view" id="paper">
             <section class="scan-sheets">
@@ -508,7 +516,7 @@
                     <button class="secondary" id="save-results" type="button">Save to profile</button>
                     <button class="secondary" id="download-results" type="button">Download PDF</button>
                 </div>
-                <p class="results-intro" id="save-results-note">Saving keeps your answers and latest results in your profile.</p>
+                <p class="results-intro" id="save-results-note">Saving keeps your name, answers and latest results in your profile.</p>
             </div>
             <p class="action-status" id="results-status" role="status"></p>
             <div class="result-tabs" role="tablist" aria-label="Result views">
@@ -618,6 +626,7 @@
         } = window.ShapePilot;
 
         const form = document.querySelector("#inventory");
+        const nameInput = document.querySelector("#participant-name");
         const progressPanel = document.querySelector(".progress-panel");
         const progress = document.querySelector("#progress");
         const progressLabel = document.querySelector("#progress-label");
@@ -648,12 +657,21 @@
         const legacyScoreNote = document.querySelector("#legacy-score-note");
         const resultsStatus = document.querySelector("#results-status");
         let categoryResults = [];
+        let resultName = "";
         let savedAt = null;
         let resultVersion = scoringVersion;
 
         const draftKey = "shape-inventory-draft-v3";
         const legacyDraftKey = "shape-inventory-draft-v1";
+        const nameKey = "shape-participant-name";
         const savedDraft = readDraft();
+        if (typeof savedDraft?.participantName === "string") {
+            nameInput.value = savedDraft.participantName;
+        } else if (!savedDraft) {
+            try {
+                nameInput.value = sessionStorage.getItem(nameKey) ?? "";
+            } catch { /* Storage is optional. */ }
+        }
 
         function readDraft() {
             try {
@@ -673,11 +691,38 @@
             draftStatus.textContent = message;
         }
 
-        function answerChanged() {
+        function markDraftChanged() {
             resumeDraft.hidden = true;
             if (!removeDraft.hidden) showDraftStatus("Save again to keep your latest changes.");
+        }
+
+        function answerChanged() {
+            markDraftChanged();
             refresh();
         }
+
+        function setResultName(name) {
+            resultName = name;
+            resultsHeading.textContent = name ? "Results for " + name : "Your results";
+        }
+
+        function rememberName(name) {
+            try {
+                if (name) sessionStorage.setItem(nameKey, name);
+                else sessionStorage.removeItem(nameKey);
+            } catch { /* Results still work without browser storage. */ }
+        }
+
+        nameInput.addEventListener("input", () => {
+            markDraftChanged();
+            if (!results.hidden && !savedAt) {
+                setResultName(nameInput.value.trim());
+                rememberName(resultName);
+                resultsStatus.textContent = "";
+            } else {
+                rememberName("");
+            }
+        });
 
         for (const [index, item] of questionOrder.entries()) {
             const questionNumber = index + 1;
@@ -930,8 +975,10 @@
             }
         }
 
-        function openResults(categories, timestamp = null, version = scoringVersion) {
+        function openResults(categories, timestamp = null, version = scoringVersion, participantName = "") {
             savedAt = timestamp;
+            setResultName(savedAt ? participantName : nameInput.value.trim());
+            if (!savedAt) rememberName(resultName);
             resultVersion = version;
             showScoreBreakdown.checked = false;
             const showCoverage = version >= 3;
@@ -968,7 +1015,9 @@
                 return;
             }
             try {
-                localStorage.setItem(draftKey, JSON.stringify(Object.fromEntries(answers)));
+                localStorage.setItem(draftKey, JSON.stringify({
+                    ...Object.fromEntries(answers), participantName: nameInput.value.trim()
+                }));
                 removeDraft.hidden = false;
                 showDraftStatus("Draft saved. Return in this browser to continue.");
             } catch {
@@ -988,6 +1037,7 @@
             try {
                 localStorage.removeItem(legacyDraftKey);
                 localStorage.removeItem(draftKey);
+                rememberName("");
                 saveDraft.focus();
                 resumeDraft.hidden = true;
                 removeDraft.hidden = true;
@@ -1008,11 +1058,12 @@
                 form.requestSubmit();
             },
             answers: () => Object.fromEntries(new FormData(form)),
-            visibleResult: () => ({ categories: categoryResults, updatedAt: savedAt, version: resultVersion }),
-            showSaved: result => openResults(result.categories, result.updatedAt, result.version),
+            visibleResult: () => ({ categories: categoryResults, updatedAt: savedAt, version: resultVersion, participantName: resultName }),
+            showSaved: result => openResults(result.categories, result.updatedAt, result.version, result.participantName),
             hideSaved: () => {
                 if (!savedAt) return;
                 savedAt = null;
+                setResultName("");
                 categoryResults = [];
                 results.hidden = true;
                 rankedResults.replaceChildren();

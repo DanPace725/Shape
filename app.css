@@ -323,13 +323,12 @@ h1:focus, .page-heading:focus { outline: none; }
 
 @media (max-width: 40rem) {
     .intro { padding-block: 1.75rem 1.6rem; }
-    #inventory { margin-top: -1.5rem; }
+    .participant { margin-bottom: 1rem; }
     .result-group .rank-column { width: 2.9rem; }
     /* The progress bar becomes a full-width toolbar under the app bar. */
     .progress-panel {
         margin-inline: -1rem;
         border-inline: 0;
-        border-top: 0;
         border-radius: 0;
         padding-inline: 1rem;
     }

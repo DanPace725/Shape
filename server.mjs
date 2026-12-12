@@ -123,7 +123,9 @@ app.use("/api/profile/*", async (c, next) => {
     await next();
 });
 
-const resultColumns = 'version, categories, updated_at AS "updatedAt"';
+// The saved response holds the optional name alongside the q-fields. Older rows have no name.
+const resultColumns = `version, categories, updated_at AS "updatedAt",
+    COALESCE(answers->>'participantName', '') AS "participantName"`;
 
 app.get("/api/profile/results", async c => {
     const userId = c.get("userId");
@@ -137,11 +139,15 @@ app.get("/api/profile/results", async c => {
 });
 
 async function saveProfileResult(c, version, choices) {
-    let values;
+    let submission;
     try {
-        values = (await c.req.json())?.answers;
+        submission = await c.req.json();
     } catch {
         return c.json({ error: "The results could not be read." }, 400);
+    }
+    const { answers: values, participantName = "" } = submission ?? {};
+    if (typeof participantName !== "string" || participantName.length > 80 || /[\u0000-\u001f]/.test(participantName)) {
+        return c.json({ error: "Enter a name of up to 80 characters." }, 400);
     }
     if (!values || typeof values !== "object" || Array.isArray(values)) {
         return c.json({ error: "The results could not be read." }, 400);
@@ -165,7 +171,8 @@ async function saveProfileResult(c, version, choices) {
              answers = EXCLUDED.answers, updated_at = now()
          WHERE shape_results.version <= EXCLUDED.version
          RETURNING ${resultColumns}`,
-        [userId, version, JSON.stringify(categories), JSON.stringify(Object.fromEntries(answers))]
+        [userId, version, JSON.stringify(categories),
+            JSON.stringify({ ...Object.fromEntries(answers), participantName: participantName.trim() })]
     ));
     if (!rows.length) {
         return c.json({ error: "Close and reopen the inventory to save with the latest scoring." }, 409);

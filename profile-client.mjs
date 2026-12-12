@@ -19,7 +19,7 @@ const pdfButton = byId("download-results");
 const resultsStatus = byId("results-status");
 
 let creating = false;
-let pendingAnswers = null;
+let pendingSubmission = null;
 let savedResult = null;
 let visit = 0;
 let authClient;
@@ -32,11 +32,11 @@ async function getAuth() {
     return authClient;
 }
 
-async function getResult(answers) {
-    const response = await fetch(answers ? "/api/profile/results/v3" : "/api/profile/results", answers ? {
+async function getResult(submission) {
+    const response = await fetch(submission ? "/api/profile/results/v3" : "/api/profile/results", submission ? {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers })
+        body: JSON.stringify(submission)
     } : undefined);
     const data = await response.json();
     if (!response.ok) {
@@ -67,7 +67,7 @@ function showSignIn() {
     setMode(false);
     account.hidden = true;
     form.hidden = false;
-    profileStatus.textContent = pendingAnswers ? "Sign in or create an account to save your results." : "";
+    profileStatus.textContent = pendingSubmission ? "Sign in or create an account to save your results." : "";
     email.focus();
 }
 
@@ -104,16 +104,16 @@ async function showAccount(user, currentVisit) {
     }
 }
 
-async function saveResults(answers) {
+async function saveResults(submission) {
     resultsStatus.textContent = "Saving your results…";
     saveButton.disabled = true;
     try {
-        await getResult(answers);
+        await getResult(submission);
         resultsStatus.textContent = "Results saved to your profile.";
     } catch (error) {
         if (error.status === 401) {
             resultsStatus.textContent = "";
-            await openProfile(answers);
+            await openProfile(submission);
         } else {
             resultsStatus.textContent = "Your results couldn’t be saved. Please try again.";
         }
@@ -122,15 +122,15 @@ async function saveResults(answers) {
     }
 }
 
-async function openProfile(answers = null) {
-    pendingAnswers = answers;
+async function openProfile(submission = null) {
+    pendingSubmission = submission;
     const currentVisit = ++visit;
     heading.textContent = "Your profile";
     form.hidden = true;
     account.hidden = true;
     profileStatus.textContent = "Opening your profile…";
     if (!dialog.open) dialog.showModal();
-    if (answers) {
+    if (submission) {
         showSignIn();
         return;
     }
@@ -169,10 +169,10 @@ form.addEventListener("submit", async event => {
             return;
         }
         password.value = "";
-        if (pendingAnswers) {
-            const answers = pendingAnswers;
+        if (pendingSubmission) {
+            const submission = pendingSubmission;
             dialog.close();
-            await saveResults(answers);
+            await saveResults(submission);
         } else {
             await showAccount(data.user, currentVisit);
         }
@@ -212,7 +212,7 @@ signOut.addEventListener("click", async () => {
 dialog.addEventListener("close", () => {
     if (dialog.open) return;
     visit += 1;
-    pendingAnswers = null;
+    pendingSubmission = null;
     savedResult = null;
     password.value = "";
     setPasswordVisibility(false);
@@ -221,7 +221,9 @@ dialog.addEventListener("close", () => {
 passwordReveal.addEventListener("click", () => setPasswordVisibility(password.type === "password"));
 passwordReveal.hidden = false;
 profileButton.addEventListener("click", () => openProfile());
-saveButton.addEventListener("click", () => saveResults(inventory.answers()));
+saveButton.addEventListener("click", () => saveResults({
+    answers: inventory.answers(), participantName: inventory.visibleResult().participantName
+}));
 viewSaved.addEventListener("click", () => {
     if (!savedResult) return;
     dialog.close();

@@ -3,14 +3,31 @@ import json
 import subprocess
 from pathlib import Path
 
-from reportlab.lib.colors import HexColor, black, transparent
+from reportlab.lib.colors import HexColor, black, transparent, white
 from reportlab.lib.utils import simpleSplit
 from reportlab.pdfbase.acroform import AcroForm
+from reportlab.pdfbase.pdfdoc import PDFArray, PDFDictionary, PDFString
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.pdfgen.pathobject import PDFPathObject
 
 
 class InventoryForm(AcroForm):
+    def name_field(self, x, y, width):
+        # One logical field with a widget on each page, so a typed name prints on all eight.
+        self.textfield(name="participantName", tooltip="Your name (optional)", maxlen=80,
+                       x=x, y=y, width=width, height=18, fillColor=white,
+                       borderWidth=0, textColor=black)
+        widget_ref = self.fields.pop()
+        widget = self.canv._doc.idToObject[widget_ref.name].dict
+        field = {key: widget.pop(key) for key in ("T", "TU", "FT", "Ff", "V", "DV", "DA", "MaxLen")}
+        if not hasattr(self, "name_widgets"):
+            field["DA"] = PDFString("/Helv 0 Tf 0 g")  # Auto-size long names.
+            self.name_widgets = PDFArray([])
+            self.name_ref = self.getRef(PDFDictionary(dict(field, Kids=self.name_widgets)))
+            self.fields.append(self.name_ref)
+        widget["Parent"] = self.name_ref
+        self.name_widgets.sequence.append(widget_ref)
+
     # The page already draws the scanner rims. Only paint a selected dot,
     # leaving the rest of the larger touch target transparent.
     def checkboxAP(self, key, value, *, size, textColor, **kwargs):
@@ -66,6 +83,11 @@ for page in layout["pages"]:
         if bit == "1":
             c.rect(bar["x"] + i*bar["step"], h-bar["y"]-5, bar["step"], 10, stroke=0, fill=1)
     label(52, 37, "S H A P E", 11, bold, forest)
+    label(120, 37, "Name", 10, bold, green)
+    form.name_field(152, h-39, 202)
+    c.setStrokeColor(HexColor(muted))
+    c.setLineWidth(0.6)
+    c.line(152, h-40, 354, h-40)
     label(33, 66, "Spiritual Gifts Inventory", 26, serif, forest)
     label(579, 54, f'Page {page["number"]} of {len(layout["pages"])}', 11, bold, green, True)
     label(579, 68, f'Questions {rows[0]["number"]}–{rows[-1]["number"]}', 10, sans, muted, True)

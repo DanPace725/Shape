@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, StandardFonts } from "pdf-lib";
 import { layout } from "../paper-layout.mjs";
 import { readPage } from "../paper-reader.mjs";
 import pilot from "../pilot-results.js";
@@ -39,7 +39,13 @@ function photo(image, turn) {
 // Check both the saved field values and what a printed, completed form would scan as.
 const pdf = await PDFDocument.load(await readFile(inventory));
 const form = pdf.getForm();
-assert.equal(form.getFields().length, pilot.questionOrder.length);
+assert.equal(form.getFields().length, pilot.questionOrder.length + 1);
+const name = form.getTextField("participantName");
+assert.equal(name.isRequired(), false);
+assert.ok(!name.getText());
+assert.deepEqual(name.acroField.getWidgets().map(widget => widget.P()), pdf.getPages().map(page => page.ref));
+name.setText("Jordan Rivera");
+name.updateAppearances(await pdf.embedFont(StandardFonts.Helvetica));
 for (const { rows } of layout.pages) for (const row of rows) {
     const group = form.getRadioGroup(row.key);
     const options = layout.choices[row.type].map(([value]) => value);
@@ -51,6 +57,7 @@ for (const { rows } of layout.pages) for (const row of rows) {
 }
 const filled = await pdf.save({ updateFieldAppearances: false });
 const saved = (await PDFDocument.load(filled)).getForm();
+assert.equal(saved.getTextField("participantName").getText(), "Jordan Rivera");
 const manual = new Map(), scanned = new Map();
 for (const page of layout.pages) {
     const printed = readPage(render(page.number, filled), w, h, layout);

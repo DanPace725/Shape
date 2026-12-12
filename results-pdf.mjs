@@ -17,7 +17,7 @@ function formatExportTimestamp(date) {
     return day + " " + time;
 }
 
-export async function generateResultsPdf({ categories, version = pilot.scoringVersion }, exportedAt = new Date()) {
+export async function generateResultsPdf({ categories, version = pilot.scoringVersion, participantName = "" }, exportedAt = new Date()) {
     const weighted = version !== 1;
     const showCoverage = version >= 3;
     const maxScore = pilot.scoreLimit(version);
@@ -26,6 +26,23 @@ export async function generateResultsPdf({ categories, version = pilot.scoringVe
     document.setCreationDate(exportedAt);
     const regular = await document.embedFont(StandardFonts.Helvetica);
     const bold = await document.embedFont(StandardFonts.HelveticaBold);
+
+    const name = participantName.trim().normalize();
+    const nameWidth = right - 250;
+    // Standard PDF Helvetica only covers WinAnsi. Use the browser's fonts for other scripts.
+    const supported = new Set(bold.getCharacterSet());
+    let nameImage;
+    if (Array.from(name).some(char => !supported.has(char.codePointAt(0)))) {
+        const canvas = window.document.createElement("canvas");
+        const context = canvas.getContext("2d");
+        context.font = "bold 48px sans-serif";
+        canvas.width = Math.ceil(context.measureText(name).width) + 12;
+        canvas.height = 80;
+        context.font = "bold 48px sans-serif";
+        context.fillStyle = "#173026";
+        context.fillText(name, 6, 56);
+        nameImage = await document.embedPng(canvas.toDataURL());
+    }
 
     function write(page, value, x, y, size = 11, font = regular, color = ink) {
         page.drawText(String(value), { x, y, size, font, color });
@@ -38,6 +55,16 @@ export async function generateResultsPdf({ categories, version = pilot.scoringVe
     function addPage(title, number) {
         const page = document.addPage(pageSize);
         write(page, "SHAPE Spiritual Gifts Inventory", left, 739, 11, bold, green);
+        if (nameImage) {
+            const { width, height } = nameImage.scaleToFit(nameWidth, 20);
+            page.drawImage(nameImage, { x: right - width, y: 744 - height / 2, width, height });
+        } else if (name) {
+            const size = Math.min(12, nameWidth / bold.widthOfTextAtSize(name, 1));
+            write(page, name, right - bold.widthOfTextAtSize(name, size), 739, size, bold);
+        } else {
+            write(page, "Name", 330, 739, 10, bold, green);
+            page.drawLine({ start: { x: 365, y: 737 }, end: { x: right, y: 737 }, color: muted, thickness: 0.6 });
+        }
         write(page, title, left, 704, 27, bold);
         rule(page, 54);
         write(page, "SHAPE  |  Inventory results", left, 36, 9, regular, muted);

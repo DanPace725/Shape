@@ -1,6 +1,8 @@
 # Paper inventory
 
-Select **Download fillable PDF** above the inventory title. Open it in a PDF reader that supports forms, select one circle per question and save a copy. Reopen it to check that the answers were saved. You can also print the same file blank or completed.
+Select **Download fillable PDF** below the introduction. Open it in a PDF reader that supports forms, type a name on one page, select one circle per question and save a copy. Reopen it to check that the name appears on all eight pages and the answers were saved. You can also print the file blank and write a name on each page.
+
+Enter the name separately in the app on the inventory or upload page. The scanner reads only marked circles. Check that the name leaves the answer count unchanged and appears above the results and on both pages of the downloaded results PDF. Save a draft and verify the name after reloading. Save results to a profile, change the name on the main page and confirm that **View saved results** still shows the original name.
 
 Open **Menu → Upload results** or visit `/paper` for the photo scanner. It accepts photos of printed pages, not PDF files. The phone camera button requests a still image on supported devices. File selection supports multiple photos. Scans and corrections stay in memory while you switch views in the same tab. Closing or reloading the tab clears them. Applying the reviewed pages transfers the answers to the regular inventory.
 
