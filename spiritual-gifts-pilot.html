@@ -39,6 +39,7 @@
             min-height: 3.75rem;
             display: flex;
             align-items: center;
+            justify-content: space-between;
         }
 
         .wordmark { color: var(--forest); font-weight: 800; letter-spacing: 0.16em; }
@@ -173,6 +174,41 @@
         }
 
         .primary:hover { background: var(--forest); }
+        .secondary {
+            padding: 0.55rem 0.8rem;
+            color: var(--forest);
+            background: var(--surface);
+            border: 1px solid #9ab0a2;
+            border-radius: 0.42rem;
+            font-weight: 600;
+        }
+        .secondary:hover { background: var(--selection); }
+        button:disabled { cursor: wait; opacity: 0.65; }
+        .profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-top: 0.85rem; }
+        .action-status { margin: 0.5rem 0 0; color: var(--muted); }
+        .action-status:empty { margin: 0; }
+        .profile-dialog {
+            width: min(calc(100vw - 2rem), 28rem);
+            padding: 1.35rem;
+            color: var(--ink);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0.65rem;
+        }
+        .profile-dialog::backdrop { background: rgb(18 44 34 / 48%); }
+        .profile-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+        .profile-field { display: grid; gap: 0.3rem; margin-top: 0.85rem; font-weight: 600; }
+        .profile-field input {
+            min-width: 0;
+            padding: 0.58rem 0.65rem;
+            color: var(--ink);
+            background: white;
+            border: 1px solid #9ab0a2;
+            border-radius: 0.4rem;
+            font: inherit;
+            font-weight: 400;
+        }
+        #profile-email-label { overflow-wrap: anywhere; font-weight: 600; }
         .results { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); scroll-margin-top: 1rem; }
         .results h2:focus { outline: none; }
 
@@ -295,6 +331,7 @@
     <div class="site-brand">
         <div class="wrap">
             <span class="wordmark">SHAPE</span>
+            <button class="secondary" id="open-profile" type="button" hidden>Profile</button>
         </div>
     </div>
 
@@ -330,8 +367,14 @@
 
         <section class="results" id="results" aria-labelledby="results-heading" hidden>
             <h2 id="results-heading" tabindex="-1">Your results</h2>
+            <p id="saved-result-date" class="results-intro" hidden></p>
             <p class="results-intro">Choose a few possibilities to explore in your group. If you share a story, talk about what happened, how it affected others, and what you’re still wondering about.</p>
             <p class="results-intro">Each score adds your two frequency ratings for that gift, from 0 to 8. A skipped or <strong>Unsure</strong> frequency answer leaves the score incomplete. Interest and feedback are each rated from 0 to 4 and shown separately.</p>
+            <div class="profile-actions" id="result-actions" hidden>
+                <button class="secondary" id="save-results" type="button">Save to profile</button>
+                <button class="secondary" id="download-results" type="button">Download PDF</button>
+            </div>
+            <p class="action-status" id="results-status" role="status"></p>
             <div class="result-tabs" role="tablist" aria-label="Result views">
                 <button id="ranked-tab" type="button" role="tab" aria-selected="true" aria-controls="ranked-results">Ranked gifts</button>
                 <button id="category-tab" type="button" role="tab" aria-selected="false" aria-controls="category-results" tabindex="-1">Gifts by category</button>
@@ -350,6 +393,34 @@
             <a href="#questionnaire">Back to questions</a>
         </section>
     </main>
+
+    <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="profile-heading">
+        <header>
+            <h2 id="profile-heading">Your profile</h2>
+            <form method="dialog"><button class="secondary">Close</button></form>
+        </header>
+        <p class="action-status" id="profile-status" role="status"></p>
+        <form id="profile-auth" hidden>
+            <label class="profile-field" for="account-email">Email
+                <input id="account-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            </label>
+            <label class="profile-field" for="account-password">Password
+                <input id="account-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+            </label>
+            <div class="profile-actions">
+                <button class="primary" type="submit" id="submit-auth">Sign in</button>
+                <button class="secondary" type="button" id="switch-auth">Create an account</button>
+            </div>
+        </form>
+        <div id="profile-account" hidden>
+            <p id="profile-email-label"></p>
+            <p id="profile-saved-label"></p>
+            <div class="profile-actions">
+                <button class="primary" id="view-saved" type="button" hidden>View saved results</button>
+                <button class="secondary" id="sign-out" type="button">Sign out</button>
+            </div>
+        </div>
+    </dialog>
 
     <template id="question-template">
         <div class="question-card">
@@ -371,6 +442,7 @@
         </label>
     </template>
 
+    <script src="pilot-results.js"></script>
     <script>
         // Item IDs match the original paper scoring key. questionOrder sets the digital sequence.
         const questionText = {
@@ -479,81 +551,7 @@
             50, 70, 68, 80, 52, 54, 53, 87
         ];
 
-        const groups = [
-            {
-                name: "Perception and Understanding",
-                families: [
-                    { name: "Wisdom", frequency: [5, 20], interest: 39, feedback: 71 },
-                    { name: "Knowledge", frequency: [35, 47], interest: 21, feedback: 72 },
-                    { name: "Discernment", frequency: [10, 25], interest: 51, feedback: 73 },
-                    { name: "Dreams and Visions", frequency: [60, 63], interest: 64, feedback: 74 }
-                ]
-            },
-            {
-                name: "Communication and Expression",
-                families: [
-                    { name: "Prophecy", frequency: [55, 61], interest: 62, feedback: 75 },
-                    { name: "Teaching", frequency: [31, 37], interest: 18, feedback: 76 },
-                    { name: "Encouragement", frequency: [16, 41], interest: 45, feedback: 77 },
-                    { name: "Evangelism", frequency: [19, 26], interest: 9, feedback: 78 },
-                    { name: "Creative Communication", frequency: [8, 14], interest: 3, feedback: 79 },
-                    { name: "Craftsmanship", frequency: [4, 17], interest: 30, feedback: 80 }
-                ]
-            },
-            {
-                name: "Coordination and Direction",
-                families: [
-                    { name: "Administration", frequency: [11, 44], interest: 27, feedback: 81 },
-                    { name: "Leadership", frequency: [7, 50], interest: 33, feedback: 82 },
-                    { name: "Apostleship", detail: "Pioneering and sending", frequency: [2, 22], interest: 15, feedback: 83 },
-                    { name: "Shepherding", frequency: [46, 52], interest: 36, feedback: 84 }
-                ]
-            },
-            {
-                name: "Care, Support and Provision",
-                families: [
-                    { name: "Service and Helps", frequency: [28, 34], interest: 6, feedback: 85 },
-                    { name: "Giving", frequency: [32, 49], interest: 24, feedback: 86 },
-                    { name: "Mercy", frequency: [13, 43], interest: 54, feedback: 87 },
-                    { name: "Hospitality", frequency: [23, 53], interest: 48, feedback: 88 },
-                    { name: "Intercession", frequency: [29, 40], interest: 12, feedback: 89 }
-                ]
-            },
-            {
-                name: "Empowerment and Manifestation",
-                families: [
-                    { name: "Faith", frequency: [1, 38], interest: 42, feedback: 90 },
-                    { name: "Healing", frequency: [65, 66], interest: 67, feedback: 58 },
-                    { name: "Powerful Deeds", frequency: [57, 68], interest: 69, feedback: 91 },
-                    {
-                        name: "Tongues and Interpretation",
-                        frequency: [59, 56], interest: 70, feedback: 92,
-                        frequencyLabels: { 59: "Speaking in Tongues", 56: "Interpretation of Tongues" }
-                    }
-                ]
-            }
-        ];
-
-        const choices = {
-            frequency: [
-                ["unsure", "Unsure"],
-                ["0", "Never"],
-                ["1", "Rarely"],
-                ["2", "Sometimes"],
-                ["3", "Often"],
-                ["4", "Very often"]
-            ],
-            interest: [
-                ["unsure", "Unsure"],
-                ["0", "Not at all"],
-                ["1", "A little"],
-                ["2", "Somewhat"],
-                ["3", "Quite a bit"],
-                ["4", "Very much"]
-            ]
-        };
-        const maxRating = 4;
-        const maxScore = 2 * maxRating;
+        const { choices, itemTypes, maxScore, calculateCategories, rankResults } = window.ShapePilot;
 
         const form = document.querySelector("#inventory");
         const progress = document.querySelector("#progress");
@@ -569,16 +567,11 @@
         const questionTemplate = document.querySelector("#question-template");
         const choiceTemplate = document.querySelector("#choice-template");
         const questions = document.querySelector("#questions");
+        const savedResultDate = document.querySelector("#saved-result-date");
+        const saveResults = document.querySelector("#save-results");
+        const resultsStatus = document.querySelector("#results-status");
         let categoryResults = [];
-
-        const itemTypes = new Map();
-        for (const { families } of groups) {
-            for (const family of families) {
-                for (const item of family.frequency) itemTypes.set(item, "frequency");
-                itemTypes.set(family.interest, "interest");
-                itemTypes.set(family.feedback, "frequency");
-            }
-        }
+        let savedAt = null;
 
         for (const [index, item] of questionOrder.entries()) {
             const questionNumber = index + 1;
@@ -617,40 +610,6 @@
             questions.append(question);
         }
 
-        function answerLabel(type, value) {
-            return choices[type].find(([code]) => code === value)?.[1] ?? "Skipped";
-        }
-
-        function average(values) {
-            return values.reduce((sum, value) => sum + value, 0) / values.length;
-        }
-
-        function numericRating(value) {
-            if (!value) return null;
-            const rating = Number(value);
-            return Number.isInteger(rating) && rating >= 0 && rating <= maxRating ? rating : null;
-        }
-
-        function displayRating(type, value) {
-            const rating = numericRating(value);
-            return rating === null ? answerLabel(type, value) : rating + " / " + maxRating;
-        }
-
-        function scoreFamily(family, answers) {
-            const [first, second] = family.frequency.map(item => numericRating(answers.get("q" + item)));
-            const score = first === null || second === null ? null : first + second;
-            const interest = displayRating("interest", answers.get("q" + family.interest));
-            const feedback = displayRating("frequency", answers.get("q" + family.feedback));
-            const details = family.detail ? [family.detail] : [];
-            if (family.frequencyLabels) {
-                for (const item of family.frequency) {
-                    const answer = answerLabel("frequency", answers.get("q" + item));
-                    details.push(family.frequencyLabels[item] + " — " + answer);
-                }
-            }
-            return { name: family.name, score, interest, feedback, details };
-        }
-
         function resultTable(families, category) {
             const ranked = !category;
             const rankHeader = ranked ? '<th class="rank-column" scope="col">Rank</th>' : "";
@@ -677,24 +636,12 @@
         }
 
         function renderResults(answers) {
-            categoryResults = groups.map(({ name, families }) => {
-                const results = families.map(family => scoreFamily(family, answers));
-                const scores = results.map(family => family.score).filter(score => score !== null);
-                return { name, families: results, average: scores.length ? average(scores) : null };
-            });
+            renderCategories(calculateCategories(answers));
+        }
 
-            const sorted = categoryResults.flatMap(category => category.families).sort((left, right) =>
-                (right.score ?? -1) - (left.score ?? -1) || left.name.localeCompare(right.name)
-            );
-            let rank = 0;
-            let previousScore = null;
-            const ranked = sorted.map((family, index) => {
-                if (family.score === null) return family;
-                if (family.score !== previousScore) rank = index + 1;
-                previousScore = family.score;
-                return { ...family, rank };
-            });
-
+        function renderCategories(categories) {
+            categoryResults = categories;
+            const ranked = rankResults(categories);
             rankedResults.innerHTML = resultTable(ranked);
             resultGroups.innerHTML = categoryResults.map(category => resultTable(category.families, category)).join("");
             radar.hidden = categoryResults.every(category => category.average === null);
@@ -830,17 +777,43 @@
             progress.value = answered;
             progressLabel.textContent = answered + " of " + progress.max + " answered";
 
-            if (!results.hidden) renderResults(answers);
+            if (!results.hidden && !savedAt) {
+                resultsStatus.textContent = "";
+                renderResults(answers);
+            }
+        }
+
+        function openResults(categories, timestamp = null) {
+            savedAt = timestamp;
+            savedResultDate.hidden = !savedAt;
+            savedResultDate.textContent = savedAt ? "Saved " + new Date(savedAt).toLocaleString() : "";
+            saveResults.hidden = Boolean(savedAt);
+            resultsStatus.textContent = "";
+            results.hidden = false;
+            selectResultTab(resultTabs[0]);
+            renderCategories(categories);
+            resultsHeading.focus({ preventScroll: true });
+            results.scrollIntoView({ block: "start" });
         }
 
         form.addEventListener("submit", event => {
             event.preventDefault();
-            results.hidden = false;
-            selectResultTab(resultTabs[0]);
-            renderResults(new FormData(form));
-            resultsHeading.focus({ preventScroll: true });
-            results.scrollIntoView({ block: "start" });
+            openResults(calculateCategories(new FormData(form)));
         });
+
+        window.shapeInventory = {
+            answers: () => Object.fromEntries(new FormData(form)),
+            visibleResult: () => ({ categories: categoryResults, updatedAt: savedAt }),
+            showSaved: result => openResults(result.categories, result.updatedAt),
+            hideSaved: () => {
+                if (!savedAt) return;
+                savedAt = null;
+                categoryResults = [];
+                results.hidden = true;
+                rankedResults.replaceChildren();
+                resultGroups.replaceChildren();
+            }
+        };
 
         progress.max = questionOrder.length;
         form.hidden = false;

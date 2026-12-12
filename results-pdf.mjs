@@ -1,0 +1,114 @@
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import pilot from "./pilot-results.js";
+
+const pageSize = [612, 792];
+const left = 48;
+const right = 564;
+const ink = rgb(0.09, 0.19, 0.15);
+const green = rgb(0.12, 0.34, 0.25);
+const muted = rgb(0.29, 0.37, 0.33);
+const line = rgb(0.77, 0.84, 0.80);
+const pale = rgb(0.94, 0.97, 0.95);
+
+export async function generateResultsPdf({ categories, updatedAt }) {
+    const document = await PDFDocument.create();
+    document.setTitle("SHAPE Spiritual Gifts Inventory Results");
+    const regular = await document.embedFont(StandardFonts.Helvetica);
+    const bold = await document.embedFont(StandardFonts.HelveticaBold);
+
+    function write(page, value, x, y, size = 11, font = regular, color = ink) {
+        page.drawText(String(value), { x, y, size, font, color });
+    }
+
+    function rule(page, y) {
+        page.drawLine({ start: { x: left, y }, end: { x: right, y }, color: line, thickness: 0.6 });
+    }
+
+    function addPage(title, number) {
+        const page = document.addPage(pageSize);
+        write(page, "SHAPE Spiritual Gifts Inventory", left, 739, 11, bold, green);
+        write(page, title, left, 704, 27, bold);
+        rule(page, 54);
+        write(page, "SHAPE Pilot  |  Inventory results", left, 36, 9, regular, muted);
+        write(page, number + " / 2", 540, 36, 9, regular, muted);
+        return page;
+    }
+
+    const ranked = addPage("Ranked gifts", 1);
+    const date = new Date(updatedAt ?? Date.now()).toLocaleDateString("en-US", { dateStyle: "long" });
+    write(ranked, (updatedAt ? "Results saved " : "Exported ") + date, left, 679, 10, regular, muted);
+    write(ranked, "Each score adds two frequency ratings. Interest and feedback are shown separately.", left, 658, 10);
+    write(ranked, "A skipped or unsure frequency answer leaves the score incomplete.", left, 643, 10);
+
+    const columns = [56, 98, 317, 412, 490];
+    ranked.drawRectangle({ x: left, y: 605, width: right - left, height: 25, color: pale });
+    ["Rank", "Gift", "Score / 8", "Interest / 4", "Feedback / 4"].forEach((label, i) => {
+        write(ranked, label, columns[i], 614, 10, bold, green);
+    });
+    const families = pilot.rankResults(categories);
+    families.forEach((family, i) => {
+        const y = 588 - i * 20;
+        const values = [family.rank ?? "-", family.name, family.score ?? "Incomplete", family.interest.replace(" / 4", ""), family.feedback.replace(" / 4", "")];
+        values.forEach((value, j) => write(ranked, value, columns[j], y, 10, j === 1 ? bold : regular));
+        rule(ranked, y - 7);
+    });
+    const details = families.flatMap(family => family.details).filter(detail => detail.includes(" — "));
+    details.forEach((detail, i) => write(ranked, detail.replace(" — ", " - "), left, 113 - i * 15, 10, regular, muted));
+
+    const grouped = addPage("Gifts by category", 2);
+    write(grouped, "Category averages use completed gift scores, on a scale from 0 to 8.", left, 679, 10);
+
+    const center = { x: 304, y: 486 };
+    const radius = 133;
+    function point(index, value) {
+        const angle = Math.PI / 2 - index * 2 * Math.PI / categories.length;
+        return { x: center.x + Math.cos(angle) * radius * value / 8, y: center.y + Math.sin(angle) * radius * value / 8 };
+    }
+    [2, 4, 6, 8].forEach(value => {
+        categories.forEach((_, index) => grouped.drawLine({
+            start: point(index, value), end: point((index + 1) % categories.length, value), color: line, thickness: 0.65
+        }));
+        const tick = point(0, value);
+        write(grouped, value, tick.x + 6, tick.y - 9, 8, regular, muted);
+    });
+    categories.forEach((category, i) => {
+        grouped.drawLine({ start: center, end: point(i, 8), color: line, thickness: 0.65 });
+        const label = String(i + 1);
+        const tip = point(i, 9.25);
+        write(grouped, label, tip.x - bold.widthOfTextAtSize(label, 11) / 2, tip.y - 4, 11, bold, green);
+        if (category.average === null) return;
+        const current = point(i, category.average);
+        grouped.drawCircle({ ...current, size: 3.1, color: green });
+        const next = categories[(i + 1) % categories.length];
+        if (next.average !== null) {
+            grouped.drawLine({ start: current, end: point(i + 1, next.average), color: green, thickness: 1.75 });
+        }
+    });
+    if (categories.every(category => category.average === null)) {
+        write(grouped, "Complete a gift score to plot a category average.", left, 324, 10, regular, muted);
+    }
+
+    grouped.drawRectangle({ x: left, y: 271, width: right - left, height: 28, color: pale });
+    write(grouped, "Category", 98, 281, 11, bold, green);
+    write(grouped, "Average / 8", 440, 281, 11, bold, green);
+    categories.forEach((category, i) => {
+        const y = 251 - i * 28;
+        write(grouped, i + 1, 57, y, 11, bold, green);
+        write(grouped, category.name, 98, y, 11, bold);
+        write(grouped, category.average === null ? "Incomplete" : category.average.toFixed(1), 440, y, 11);
+        rule(grouped, y - 10);
+    });
+    return document.save();
+}
+
+export async function downloadResultsPdf(result) {
+    const bytes = await generateResultsPdf(result);
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    const link = window.document.createElement("a");
+    link.href = url;
+    link.download = "shape-results.pdf";
+    window.document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
