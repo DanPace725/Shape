@@ -6,6 +6,8 @@ const heading = byId("profile-heading");
 const profileStatus = byId("profile-status");
 const form = byId("profile-auth");
 const email = byId("account-email");
+const code = byId("account-code");
+const recover = byId("recover-password");
 const password = byId("account-password");
 const passwordReveal = byId("password-reveal");
 const submit = byId("submit-auth");
@@ -18,7 +20,13 @@ const saveButton = byId("save-results");
 const pdfButton = byId("download-results");
 const resultsStatus = byId("results-status");
 
-let creating = false;
+const modes = {
+    signIn: ["Sign in to your profile", "Sign in", "Signing in…"],
+    create: ["Create your profile", "Create account", "Creating your profile…"],
+    request: ["Forgot your password?", "Send code", "Requesting a code…"],
+    reset: ["Reset your password", "Reset password", "Resetting your password…"]
+};
+let mode = "signIn";
 let pendingSubmission = null;
 let savedResult = null;
 let visit = 0;
@@ -47,35 +55,53 @@ async function getResult(submission) {
     return data.result;
 }
 
-function setMode(createAccount) {
-    creating = createAccount;
+function setMode(next, message = "") {
+    mode = next;
+    const resetting = mode === "reset";
+    const requesting = mode === "request";
+    const newPassword = mode === "create" || resetting;
+    password.value = "";
+    code.value = "";
     setPasswordVisibility(false);
-    heading.textContent = creating ? "Create your profile" : "Sign in to your profile";
-    submit.textContent = creating ? "Create account" : "Sign in";
-    switchMode.textContent = creating ? "Use an existing account" : "Create an account";
-    password.autocomplete = creating ? "new-password" : "current-password";
-    password.minLength = creating ? 8 : 0;
+    [heading.textContent, submit.textContent] = modes[mode];
+    profileStatus.textContent = message;
+    switchMode.textContent = mode === "signIn" ? "Create an account" : "Back to sign in";
+    recover.hidden = mode === "create" || requesting;
+    recover.textContent = resetting ? "Request another code" : "Forgot password?";
+    email.readOnly = resetting;
+    byId("code-field").hidden = code.disabled = !resetting;
+    byId("account-password-field").hidden = password.disabled = requesting;
+    byId("account-password-label").textContent = resetting ? "New password" : "Password";
+    password.autocomplete = newPassword ? "new-password" : "current-password";
+    password.minLength = newPassword ? 8 : 0;
+    if (resetting) code.focus();
+    else if (email.value && !requesting) password.focus();
+    else email.focus();
 }
 
 function setPasswordVisibility(visible) {
     password.type = visible ? "text" : "password";
     passwordReveal.setAttribute("aria-pressed", String(visible));
     passwordReveal.title = visible ? "Hide password" : "Show password";
+    passwordReveal.setAttribute("aria-label", passwordReveal.title);
 }
 
 function showSignIn() {
-    setMode(false);
     account.hidden = true;
     form.hidden = false;
-    profileStatus.textContent = pendingSubmission ? "Sign in or create an account to save your results." : "";
-    email.focus();
+    setMode("signIn", pendingSubmission ? "Sign in or create an account to save your results." : "");
 }
 
 function showAuthError(error) {
     if (error?.status === 429) {
         profileStatus.textContent = "There have been too many attempts. Wait a few minutes before trying again.";
+    } else if (mode === "request") {
+        profileStatus.textContent = "We couldn’t request a code. Check the email address and try again.";
+    } else if (mode === "reset" && error?.status >= 400 && error.status < 500) {
+        profileStatus.textContent = "Check the code and use at least 8 characters for your password. If the code expired, request another.";
+        code.select();
     } else if (!error || (error.status >= 400 && error.status < 500)) {
-        profileStatus.textContent = creating
+        profileStatus.textContent = mode === "create"
             ? "Your profile couldn’t be created. Check the email and use a password with at least 8 characters. If you already have a profile, sign in."
             : "Sign-in failed. Check your email and password and try again.";
     } else {
@@ -149,21 +175,47 @@ async function openProfile(submission = null) {
     }
 }
 
+function setBusy(busy) {
+    submit.disabled = switchMode.disabled = recover.disabled = busy;
+    email.readOnly = busy || mode === "reset";
+    code.readOnly = password.readOnly = busy;
+}
+
 form.addEventListener("submit", async event => {
     event.preventDefault();
+    if (submit.disabled) return;
     const currentVisit = visit;
-    submit.disabled = true;
-    switchMode.disabled = true;
-    profileStatus.textContent = creating ? "Creating your profile…" : "Signing in…";
+    setBusy(true);
+    profileStatus.textContent = modes[mode][2];
     try {
-        const credentials = { email: email.value.trim(), password: password.value };
+        const address = email.value.trim();
         const auth = await getAuth();
         if (currentVisit !== visit || !dialog.open) return;
-        const request = creating
+        if (mode === "request" || mode === "reset") {
+            const requesting = mode === "request";
+            const { data, error } = requesting
+                ? await auth.emailOtp.requestPasswordReset({ email: address })
+                : await auth.emailOtp.resetPassword({ email: address, otp: code.value, password: password.value });
+            if (currentVisit !== visit || !dialog.open) return;
+            if (error || !data?.success) {
+                showAuthError(error ?? new Error());
+                return;
+            }
+            if (requesting) {
+                setMode("reset", "If you have a profile, check your email for a code. Choose a password with at least 8 characters.");
+            } else {
+                setMode("signIn", pendingSubmission
+                    ? "Password reset. Sign in with your new password to save your results."
+                    : "Password reset. Sign in with your new password.");
+            }
+            return;
+        }
+        const credentials = { email: address, password: password.value };
+        const request = mode === "create"
             ? auth.signUp.email({ ...credentials, name: "SHAPE participant" })
             : auth.signIn.email(credentials);
         const { data, error } = await request;
-        if (currentVisit !== visit) return;
+        if (currentVisit !== visit || !dialog.open) return;
         if (error || !data?.user) {
             showAuthError(error);
             return;
@@ -179,15 +231,17 @@ form.addEventListener("submit", async event => {
     } catch (error) {
         if (currentVisit === visit) showAuthError(error);
     } finally {
-        submit.disabled = false;
-        switchMode.disabled = false;
+        if (currentVisit === visit) setBusy(false);
     }
 });
 
 switchMode.addEventListener("click", () => {
-    password.value = "";
-    profileStatus.textContent = creating ? "" : "Use at least 8 characters for your password.";
-    setMode(!creating);
+    if (mode === "signIn") setMode("create", "Use at least 8 characters for your password.");
+    else showSignIn();
+});
+
+recover.addEventListener("click", () => {
+    setMode("request", "Enter your profile email and we’ll send you a 6-digit code.");
 });
 
 signOut.addEventListener("click", async () => {
@@ -214,6 +268,8 @@ dialog.addEventListener("close", () => {
     visit += 1;
     pendingSubmission = null;
     savedResult = null;
+    setBusy(false);
+    code.value = "";
     password.value = "";
     setPasswordVisibility(false);
 });

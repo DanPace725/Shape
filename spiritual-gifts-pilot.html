@@ -198,6 +198,7 @@
         .secondary:hover { background: var(--selection); }
         button:disabled { cursor: wait; opacity: 0.65; }
         .profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-top: 0.85rem; }
+        #recover-password { flex-basis: 100%; min-height: 2.75rem; text-align: start; }
         .action-status { margin: 0.5rem 0 0; color: var(--muted); }
         .action-status:empty { margin: 0; }
         .profile-dialog {
@@ -569,8 +570,12 @@
             <label class="profile-field" for="account-email">Email
                 <input id="account-email" name="email" type="email" autocomplete="email" maxlength="254" required>
             </label>
-            <div class="profile-field">
-                <label for="account-password">Password</label>
+            <label class="profile-field" id="code-field" for="account-code" hidden>6-digit code
+                <input id="account-code" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code"
+                    pattern="[0-9]{6}" maxlength="6" required disabled>
+            </label>
+            <div class="profile-field" id="account-password-field">
+                <label id="account-password-label" for="account-password">Password</label>
                 <div class="password-field">
                     <input id="account-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
                     <button class="password-reveal" id="password-reveal" type="button" aria-label="Show password"
@@ -586,6 +591,7 @@
             <div class="profile-actions">
                 <button class="primary" type="submit" id="submit-auth">Sign in</button>
                 <button class="secondary" type="button" id="switch-auth">Create an account</button>
+                <button class="text-button" type="button" id="recover-password">Forgot password?</button>
             </div>
         </form>
         <div id="profile-account" hidden>

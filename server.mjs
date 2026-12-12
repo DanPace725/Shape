@@ -87,6 +87,8 @@ const authRoutes = new Map([
     ["get-session", "GET"],
     ["sign-in/email", "POST"],
     ["sign-up/email", "POST"],
+    ["email-otp/request-password-reset", "POST"],
+    ["email-otp/reset-password", "POST"],
     ["sign-out", "POST"]
 ]);
 app.on(["GET", "POST"], "/api/auth/*", async c => {
