@@ -1,7 +1,7 @@
 // The build supplies CACHE_NAME and ASSETS for this release. Keep each
 // document with its own scripts and CSP until its tabs have closed.
 const publicAssets = new Set(ASSETS.map(path => new URL(path, self.location.origin).href));
-const inventoryRoutes = new Set(["/", "/index.html", "/spiritual-gifts-pilot.html", "/paper"]);
+const appRoutes = new Set(["/", "/index.html", "/spiritual-gifts-pilot.html", "/paper", "/gift-guide.html"]);
 
 self.addEventListener("install", event => {
     event.waitUntil((async () => {
@@ -24,9 +24,10 @@ self.addEventListener("fetch", event => {
     if (request.method !== "GET" || request.headers.has("range")) return;
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
-    if (request.mode === "navigate" && inventoryRoutes.has(url.pathname)) {
+    if (request.mode === "navigate" && appRoutes.has(url.pathname)) {
         url.pathname = "/";
         url.search = "";
+        url.hash = "";
     }
     // Only intercept the exact public files from the current build.
     if (!publicAssets.has(url.href)) return;

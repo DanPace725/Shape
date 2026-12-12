@@ -2,7 +2,7 @@
     "id": "/",
     "name": "SHAPE Spiritual Gifts Inventory",
     "short_name": "SHAPE",
-    "description": "Reflect on your spiritual gifts, review results and explore the gift guide.",
+    "description": "Reflect on your spiritual gifts, review results and explore the Gift Guide.",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
@@ -15,6 +15,6 @@
     ],
     "shortcuts": [
         { "name": "Paper inventory", "url": "/paper" },
-        { "name": "Gift guide", "url": "/gift-guide.html" }
+        { "name": "Gift Guide", "url": "/gift-guide.html" }
     ]
 }

@@ -1,111 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spiritual Gifts Guide | SHAPE</title>
-    <link rel="stylesheet" href="theme.css">
-    <script src="theme.js"></script>
-    <style>
-        :root { font-family: "Segoe UI", system-ui, sans-serif; }
-
-        *, *::before, *::after { box-sizing: border-box; }
-        body { margin: 0; line-height: 1.6; }
-        a { color: var(--green); text-underline-offset: 0.18em; }
-        .wrap { width: min(calc(100% - 2rem), 62rem); margin-inline: auto; }
-
-        .site-header { position: sticky; top: 0; z-index: 1; background: var(--surface); }
-        .site-header .wrap {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 0.35rem 0.6rem;
-            min-height: 3.75rem;
-            padding-block: 0.35rem;
-        }
-        .wordmark { color: var(--forest); font-weight: 800; letter-spacing: 0.16em; }
-        .site-links { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(0.45rem, 2vw, 1rem); }
-        .intro {
-            padding-block: clamp(2rem, 5vw, 3.25rem);
-            color: var(--hero-ink);
-            background: var(--hero);
-            border-bottom: 4px solid var(--hero-border);
-        }
-
-        h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.15; }
-        h1 { margin: 0; font-size: clamp(2.25rem, 6vw, 3.75rem); }
-        .intro p { max-width: 57ch; margin: 0.55rem 0 0; color: var(--hero-muted); }
-
-        .guide { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); padding-block: 2rem 3.5rem; }
-        .index {
-            position: sticky;
-            top: 4.75rem;
-            align-self: start;
-            max-height: calc(100vh - 5.75rem);
-            overflow: auto;
-            padding: 0.95rem 1rem;
-            scroll-margin-top: 4.75rem;
-            border: 1px solid var(--border);
-            border-radius: 0.6rem;
-            background: var(--surface);
-        }
-
-        .index h2 { margin: 0 0 0.55rem; color: var(--forest); font-size: 1.35rem; }
-        .index details { border-top: 1px solid var(--border); }
-        .index summary { padding: 0.52rem 0; color: var(--forest); font-weight: 600; cursor: pointer; }
-        .index ul { margin: 0 0 0.55rem; padding-left: 1.35rem; }
-        .index li { margin-block: 0.2rem; }
-
-        .category + .category { margin-top: 2.25rem; }
-        .category h2 { margin: 0 0 0.85rem; color: var(--forest); font-size: clamp(1.65rem, 4vw, 2.15rem); }
-        .gift {
-            margin-bottom: 0.65rem;
-            padding: 1rem clamp(1rem, 3vw, 1.35rem);
-            scroll-margin-top: 4.75rem;
-            border: 1px solid var(--border);
-            border-radius: 0.55rem;
-            background: var(--surface);
-        }
-
-        .gift:target { border-color: var(--green); background: var(--selection); }
-        .gift h3 { margin: 0 0 0.25rem; color: var(--forest); font-size: 1.16rem; }
-        .gift p { margin: 0; }
-        .gift dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.85rem; margin: 0.6rem 0 0; font-size: 0.94rem; }
-        .gift dt { color: var(--forest); font-weight: 600; }
-        .gift dd { margin: 0; }
-        .credits { margin-top: 1.4rem; color: var(--muted); font-size: 0.88rem; }
-
-        @media (max-width: 43rem) {
-            .guide { grid-template-columns: minmax(0, 1fr); }
-            .index { position: static; max-height: none; overflow: visible; }
-        }
-
-        @media (max-width: 22.5rem) {
-            .gift, .index { scroll-margin-top: 6.5rem; }
-        }
-    </style>
-</head>
-<body>
-    <header class="site-header">
+    <header class="intro guide-view">
         <div class="wrap">
-            <span class="wordmark">SHAPE</span>
-            <nav class="site-links" aria-label="Guide navigation">
-                <a href="#gift-index">Gift index</a>
-                <a href="spiritual-gifts-pilot.html">Inventory</a>
-                <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" hidden>Dark mode</button>
-            </nav>
-        </div>
-    </header>
-    <div class="intro">
-        <div class="wrap">
-            <h1>Spiritual Gifts Guide</h1>
+            <h1 tabindex="-1">Gift Guide</h1>
             <p>Explore what each gift family can look like in practice and the Bible passages that inform it.</p>
         </div>
-    </div>
+    </header>
 
-    <main class="wrap guide">
-        <nav class="index" id="gift-index" aria-labelledby="index-heading">
+    <main class="wrap guide guide-view">
+        <nav class="index" id="gift-index" aria-labelledby="index-heading" tabindex="-1">
             <h2 id="index-heading">Browse gift families</h2>
             <details>
                 <summary>Perception and Understanding</summary>
@@ -365,5 +266,3 @@
             <p class="credits">Adapted from the <cite>SHAPE Preliminary Spiritual Gifts Inventory</cite> and earlier SHAPE gift descriptions.</p>
         </div>
     </main>
-</body>
-</html>

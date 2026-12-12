@@ -60,18 +60,40 @@
 
 .theme-toggle[hidden] { display: none; }
 .theme-toggle {
-    min-height: 2.25rem;
-    padding: 0.32rem 0.55rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+}
+.theme-track {
+    display: grid;
+    position: relative;
+    align-items: center;
+    flex: none;
+    width: 2.4rem;
+    height: 1.3rem;
     border: 1px solid var(--control-border);
-    border-radius: 0.42rem;
-    color: var(--forest);
-    background: var(--surface);
-    font: inherit;
-    font-size: 0.88rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
+    border-radius: 1rem;
+    background: var(--progress-track);
+}
+.theme-track::after {
+    position: absolute;
+    inset-inline-start: 0.16rem;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    background: var(--forest);
+    content: "";
+}
+.theme-toggle[aria-checked="true"] .theme-track {
+    border-color: var(--green);
+    background: var(--green);
+}
+.theme-toggle[aria-checked="true"] .theme-track::after {
+    inset-inline: auto 0.16rem;
+    background: var(--on-accent);
 }
 
-.theme-toggle:hover, .theme-toggle[aria-pressed="true"] { background: var(--selection); }
-.theme-toggle[aria-pressed="true"] { border-color: var(--green); }
+@media (forced-colors: active) {
+    .theme-track::after { forced-color-adjust: none; background: ButtonText; }
+}

@@ -221,6 +221,25 @@
             font: inherit;
             font-weight: 400;
         }
+        .password-field { position: relative; }
+        .password-field input { width: 100%; min-height: 2.75rem; padding-inline-end: 3rem; }
+        .password-field input::-ms-reveal { display: none; }
+        .password-reveal {
+            position: absolute;
+            inset-block: 0;
+            inset-inline-end: 1px;
+            display: grid;
+            place-items: center;
+            width: 2.75rem;
+            padding: 0;
+            border: 0;
+            border-radius: 0.4rem;
+            color: var(--forest);
+            background: transparent;
+        }
+        .password-reveal:hover { background: var(--selection); }
+        .password-reveal [data-slash] { visibility: hidden; }
+        .password-reveal[aria-pressed="true"] [data-slash] { visibility: visible; }
         #profile-email-label { overflow-wrap: anywhere; font-weight: 600; }
         .results { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); scroll-margin-top: 1rem; }
         .results h2:focus { outline: none; }
@@ -277,8 +296,7 @@
             margin-inline: auto;
         }
 
-        .result-scroll-hint { display: none; }
-        .result-group { margin-bottom: 1rem; overflow-x: auto; }
+        .result-group { margin-bottom: 1rem; }
         .result-group table {
             width: 100%;
             border-spacing: 0;
@@ -287,8 +305,6 @@
             background: var(--surface);
             border-radius: 0.5rem;
         }
-
-        .results:has(#show-score-breakdown:checked) .result-group table { min-width: 34rem; }
 
         .result-group caption {
             padding-bottom: 0.35rem;
@@ -318,6 +334,7 @@
         .result-group thead th:last-child { border-top-right-radius: 0.45rem; }
         .result-group .rank-column { width: 3.6rem; }
         .result-group .score-column { width: 8rem; }
+        .result-group .coverage-column { width: 5.5rem; }
         .results:has(#show-score-breakdown:checked) .gift-column { width: 32%; }
         .results:has(#show-score-breakdown:checked) .score-column { width: 6rem; }
         .result-group td { font-variant-numeric: tabular-nums; }
@@ -325,28 +342,35 @@
         .result-group tbody td, .result-group tbody th { border-top: 1px solid var(--border); }
         .result-group tbody th { font-weight: 600; }
         .result-group small { display: block; color: var(--muted); font-size: 0.85em; font-weight: 400; }
+        .result-group .mobile-breakdown { display: none; }
 
         @media (max-width: 40rem) {
             .wrap { width: calc(100% - 2rem); }
             .question-card { padding: 0.9rem; }
             .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             .choice { font-size: 0.8rem; }
-            .result-group th, .result-group td { padding-inline: 0.3rem; font-size: 0.86rem; }
-            .result-group .rank-column { width: 2.75rem; }
-            .result-group .score-column { width: 6.75rem; }
-            .category-caption { max-width: calc(100vw - 2rem); }
-        }
-
-        @media (max-width: 36rem) {
-            .result-scroll-hint { display: block; margin: 0 0 0.5rem; color: var(--muted); font-size: 0.85rem; }
-            .results:has(#show-score-breakdown:checked) .result-group .gift-column,
-            .results:has(#show-score-breakdown:checked) .result-group tbody th {
-                position: sticky;
-                left: 0;
-                z-index: 1;
-                box-shadow: 1px 0 var(--border);
+            .result-group th, .result-group td { padding-inline: 0.45rem; font-size: 0.86rem; }
+            .result-group .rank-column { width: 2.5rem; }
+            .result-group .score-column,
+            .results:has(#show-score-breakdown:checked) .score-column { width: 5.5rem; }
+            .result-group .coverage-column { width: 4.6rem; }
+            .results:has(#show-score-breakdown:checked) .gift-column { width: auto; }
+            .result-group .desktop-breakdown { display: none; }
+            .results:has(#show-score-breakdown:checked) .mobile-breakdown { display: table-row; }
+            .result-group .mobile-breakdown td {
+                padding: 0.6rem;
+                border-top: 0;
+                background: var(--choice-hover);
             }
-            .result-group tbody th { background: var(--surface); }
+            .mobile-breakdown dl {
+                display: grid;
+                grid-auto-columns: minmax(0, 1fr);
+                grid-auto-flow: column;
+                gap: 0.6rem;
+                margin: 0;
+            }
+            .mobile-breakdown dt { color: var(--forest); font-weight: 700; }
+            .mobile-breakdown dd { margin: 0.15rem 0 0; }
         }
 
         @media (max-width: 28rem) {
@@ -368,16 +392,19 @@
             <span class="wordmark">SHAPE</span>
             <nav class="site-links" aria-label="Main">
                 <a class="paper-view" href="/" data-route>← Inventory</a>
-                <a class="digital-view guide-link" href="gift-guide.html" target="_blank" rel="noopener">Gift guide</a>
+                <a class="digital-view guide-link" href="/gift-guide.html" data-route>Gift Guide</a>
+                <a class="guide-view" href="/" data-route data-guide-back>← Back to inventory</a>
                 <button class="secondary digital-view" id="open-profile" type="button" hidden>Profile</button>
                 <details id="app-menu">
                     <summary>Menu</summary>
                     <div class="menu-items">
                         <a class="digital-view" href="/paper" data-route>Paper inventory</a>
                         <a class="paper-view" href="/" data-route>Digital inventory</a>
-                        <a href="gift-guide.html" target="_blank" rel="noopener">Gift guide</a>
+                        <a class="inventory-route" href="/gift-guide.html" data-route>Gift Guide</a>
                         <button id="install-open" type="button" hidden>Install SHAPE</button>
-                        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" hidden>Dark mode</button>
+                        <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" hidden>
+                            Dark mode <span class="theme-track" aria-hidden="true"></span>
+                        </button>
                     </div>
                 </details>
             </nav>
@@ -400,7 +427,7 @@
             <p>Print a copy or bring your answers into SHAPE. Photos stay on this device.</p>
         </div>
     </header>
-    <main class="wrap">
+    <main class="wrap inventory-route">
         <noscript><p>Enable JavaScript to complete this inventory and see your results.</p></noscript>
 
         <div class="paper-view" id="paper">
@@ -490,7 +517,6 @@
                 <p class="results-intro" id="weighted-score-note">Experience is the sum of two ratings (up to 8 points). The composite score combines that total with interest and feedback. Lower interest and feedback ratings reduce the score, with feedback having the larger effect. Each gift needs all four ratings to receive a score.</p>
                 <p class="results-intro" id="legacy-score-note" hidden>This saved result uses Experience as its score. Interest and feedback are shown alongside it.</p>
             </div>
-            <p class="result-scroll-hint breakdown-only">Scroll the tables sideways to see all columns.</p>
             <div id="ranked-results" role="tabpanel" aria-labelledby="ranked-tab" tabindex="0"></div>
             <div id="category-results" role="tabpanel" aria-labelledby="category-tab" tabindex="0" hidden>
                 <figure class="category-chart">
@@ -506,6 +532,13 @@
         </section>
         </div>
     </main>
+
+    <!-- Gift Guide view -->
+    <button class="scroll-top" id="scroll-top" type="button" aria-label="Scroll to top" hidden>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 19V5m-6 6 6-6 6 6"/>
+        </svg>
+    </button>
 
     <dialog class="profile-dialog" id="install-dialog" aria-labelledby="install-title">
         <h2 id="install-title">Install SHAPE</h2>
@@ -524,9 +557,20 @@
             <label class="profile-field" for="account-email">Email
                 <input id="account-email" name="email" type="email" autocomplete="email" maxlength="254" required>
             </label>
-            <label class="profile-field" for="account-password">Password
-                <input id="account-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
-            </label>
+            <div class="profile-field">
+                <label for="account-password">Password</label>
+                <div class="password-field">
+                    <input id="account-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+                    <button class="password-reveal" id="password-reveal" type="button" aria-label="Show password"
+                        aria-controls="account-password" aria-pressed="false" title="Show password" hidden>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/>
+                            <circle cx="12" cy="12" r="2.75"/>
+                            <path data-slash d="M4 4l16 16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
             <div class="profile-actions">
                 <button class="primary" type="submit" id="submit-auth">Sign in</button>
                 <button class="secondary" type="button" id="switch-auth">Create an account</button>
@@ -676,8 +720,9 @@
             const showCoverage = resultVersion >= 3;
             const maxScore = scoreLimit(resultVersion);
             const rankHeader = ranked ? '<th class="rank-column" scope="col">Rank</th>' : "";
-            const experienceHeader = weighted ? '<th class="breakdown-only" scope="col">Experience</th>' : "";
-            const coverageHeader = showCoverage ? '<th scope="col">Coverage</th>' : "";
+            const experienceHeader = weighted ? '<th class="breakdown-only desktop-breakdown" scope="col">Experience</th>' : "";
+            const coverageHeader = showCoverage ? '<th class="coverage-column" scope="col">Coverage</th>' : "";
+            const summaryColumns = 2 + Number(ranked) + Number(showCoverage);
             let caption = "";
             if (category) {
                 const average = category.average === null ? "Average unavailable" : "Average " + category.average.toFixed(1) + " / " + maxScore;
@@ -690,26 +735,31 @@
             const rows = families.map(family => {
                 const rank = ranked ? `<td>${family.rank ?? "—"}</td>` : "";
                 const giftId = family.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-                const giftLink = `<a href="gift-guide.html#${giftId}" target="_blank" rel="noopener"
-                    aria-label="${family.name} (opens gift guide in a new tab)">${family.name}</a>`;
+                const giftLink = `<a href="/gift-guide.html#${giftId}" data-route>${family.name}</a>`;
                 const details = family.details.map(detail =>
                     `<small${detail.includes(" — ") ? ' class="breakdown-only"' : ""}>${detail}</small>`
                 ).join("");
                 const scoreLabel = formatFamilyScore(family, resultVersion);
                 const score = family.score === null || (showCoverage && family.score === 0) ? scoreLabel : scoreLabel + " / " + maxScore;
                 const coverage = showCoverage ? `<td>${formatCoverage(family.coverage)}</td>` : "";
-                const experience = !weighted ? "" : `<td class="breakdown-only">${showCoverage
+                const metrics = [];
+                if (weighted) metrics.push(["Experience", showCoverage
                     ? family.experience.map((answer, index) => `<div>${index + 1}. ${answer}</div>`).join("")
-                    : formatExperience(family.experience)}</td>`;
+                    : formatExperience(family.experience)]);
+                metrics.push(["Interest", family.interest], ["Feedback", family.feedback]);
+                const desktop = metrics.map(([, rating]) => `<td class="breakdown-only desktop-breakdown">${rating}</td>`).join("");
+                const mobile = metrics.map(([label, rating]) => `<div><dt>${label}</dt><dd>${rating}</dd></div>`).join("");
                 return `<tr>${rank}<th scope="row">${giftLink}${details}</th><td class="composite-score">${score}</td>
-                    ${coverage}${experience}<td class="breakdown-only">${family.interest}</td><td class="breakdown-only">${family.feedback}</td></tr>`;
+                    ${coverage}${desktop}</tr><tr class="breakdown-only mobile-breakdown"><td colspan="${summaryColumns}">
+                    <dl aria-label="${family.name} score breakdown">${mobile}</dl></td></tr>`;
             }).join("");
 
             const label = ranked ? "Ranked gift results" : category.name + " results";
-            return `<div class="result-group" role="region" aria-label="${label}" tabindex="0"><table>${caption}
+            return `<div class="result-group" role="region" aria-label="${label}"><table>${caption}
                 <thead><tr>${rankHeader}<th class="gift-column" scope="col">Gift family</th>
                 <th class="score-column" scope="col">${weighted ? "Composite score" : "Score"}</th>${coverageHeader}${experienceHeader}
-                <th class="breakdown-only" scope="col">Interest</th><th class="breakdown-only" scope="col">Feedback</th></tr></thead>
+                <th class="breakdown-only desktop-breakdown" scope="col">Interest</th>
+                <th class="breakdown-only desktop-breakdown" scope="col">Feedback</th></tr></thead>
                 <tbody>${rows}</tbody></table></div>`;
         }
 

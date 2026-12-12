@@ -1,4 +1,7 @@
-html[data-view="paper"] .digital-view, html:not([data-view="paper"]) .paper-view { display: none; }
+html:is([data-view="paper"], [data-view="guide"]) .digital-view,
+html:not([data-view="paper"]) .paper-view,
+html:not([data-view="guide"]) .guide-view,
+html[data-view="guide"] .inventory-route { display: none; }
 h1:focus, .page-heading:focus { outline: none; }
 .site-links { font-size: 0.94rem; }
 .site-links > button, #app-menu summary { min-height: 2.75rem; }
@@ -48,10 +51,55 @@ h1:focus, .page-heading:focus { outline: none; }
     background: transparent;
     border: 0;
 }
-#app-menu[open] summary, .menu-items :is(a, button):hover, .menu-items [aria-pressed="true"] {
-    background: var(--selection);
+#app-menu[open] summary, .menu-items :is(a, button):hover { background: var(--selection); }
+.scroll-top { display: none; }
+
+html[data-view="guide"] .site-brand {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    border-bottom: 1px solid var(--border);
 }
-.menu-items [aria-pressed="true"]::after { content: "✓"; float: right; }
+.guide {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    padding-block: 2rem 3.5rem;
+}
+.guide .index {
+    position: sticky;
+    top: 4.75rem;
+    align-self: start;
+    max-height: calc(100vh - 5.75rem);
+    overflow: auto;
+    padding: 0.95rem 1rem;
+    scroll-margin-top: 4.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    background: var(--surface);
+}
+.guide .index h2 { margin: 0 0 0.55rem; color: var(--forest); font-size: 1.35rem; }
+.guide .index details { border-top: 1px solid var(--border); }
+.guide .index summary { padding: 0.52rem 0; color: var(--forest); font-weight: 600; cursor: pointer; }
+.guide .index ul { margin: 0 0 0.55rem; padding-left: 1.35rem; }
+.guide .index li { margin-block: 0.2rem; }
+.guide .category + .category { margin-top: 2.25rem; }
+.guide .category h2 { margin: 0 0 0.85rem; color: var(--forest); }
+.guide .gift {
+    margin-bottom: 0.65rem;
+    padding: 1rem clamp(1rem, 3vw, 1.35rem);
+    scroll-margin-top: 4.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.55rem;
+    background: var(--surface);
+}
+.guide .gift[data-current-gift] { border-color: var(--green); background: var(--selection); }
+.guide .gift h3 { margin: 0 0 0.25rem; color: var(--forest); font-size: 1.16rem; }
+.guide .gift p { margin: 0; }
+.guide .gift dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.85rem; margin: 0.6rem 0 0; font-size: 0.94rem; }
+.guide .gift dt { color: var(--forest); font-weight: 600; }
+.guide .gift dd { margin: 0; }
+.guide .credits { margin-top: 1.4rem; color: var(--muted); font-size: 0.88rem; }
 #offline { background: var(--selection); padding: 0.5rem; font-size: 0.9rem; text-align: center; }
 #install-dialog form { text-align: right; }
 #install-dialog p:empty, #paper-status:empty { display: none; }
@@ -151,12 +199,39 @@ h1:focus, .page-heading:focus { outline: none; }
     text-align: right;
 }
 @media (max-width: 42rem) {
+    .guide { grid-template-columns: minmax(0, 1fr); }
+    .guide .index { position: static; max-height: none; overflow: visible; }
+    .scroll-top {
+        position: fixed;
+        z-index: 4;
+        inset-inline-end: calc(0.85rem + env(safe-area-inset-right));
+        bottom: calc(0.85rem + env(safe-area-inset-bottom));
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        color: var(--forest);
+        background: var(--surface);
+        background: color-mix(in srgb, var(--surface) 82%, transparent);
+        backdrop-filter: blur(6px);
+        border: 1px solid var(--control-border);
+        border-radius: 50%;
+        box-shadow: 0 2px 8px rgb(0 0 0 / 16%);
+    }
+    .scroll-top:hover, .scroll-top:focus-visible { background: var(--surface); }
+    html[data-view="paper"]:has(#paper-review:not([hidden])) .scroll-top {
+        bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
     #paper-index { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .paper-row select { width: 100%; order: 1; }
     .capture-actions button, .print-copy a { flex: 1 1 auto; }
     .review-actions { gap: 0.75rem; font-size: 0.94rem; }
     .review-actions .primary { flex: 1; padding-inline: 0.5rem; }
     .review-actions .text-button { max-width: 6rem; }
+}
+@media (max-width: 22.5rem) {
+    .guide .gift, .guide .index { scroll-margin-top: 6.5rem; }
 }
 @media (max-width: 30rem) {
     .guide-link { display: none; }

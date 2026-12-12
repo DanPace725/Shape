@@ -2,9 +2,24 @@ const byId = id => document.getElementById(id);
 const menu = byId("app-menu");
 const menuToggle = menu.querySelector("summary");
 const inventoryTitle = document.title;
+const headings = {
+    inventory: document.querySelector(".digital-view h1"),
+    paper: document.querySelector(".paper-view h1"),
+    guide: document.querySelector(".guide-view h1")
+};
+const titles = { inventory: inventoryTitle, paper: "Paper inventory | SHAPE", guide: "Gift Guide | SHAPE" };
 const positions = { paper: 0, inventory: 0 };
-const currentView = () => location.pathname === "/paper" ? "paper" : "inventory";
-let view = currentView();
+const returnFocus = {};
+const scrollTopButton = byId("scroll-top");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let activeGift;
+let view;
+
+function routeView(path) {
+    if (path === "/paper") return "paper";
+    if (path === "/gift-guide.html") return "guide";
+    return "inventory";
+}
 
 function closeMenu() {
     menu.open = false;
@@ -18,46 +33,86 @@ document.addEventListener("keydown", event => {
     if (event.key === "Escape" && menu.open) closeMenu();
 });
 menu.addEventListener("click", event => {
-    if (event.target.closest(".menu-items button, .menu-items a")) closeMenu();
+    if (event.target.closest(".menu-items button:not(.theme-toggle), .menu-items a")) closeMenu();
 });
 
-function renderView(initial = false) {
-    const next = currentView();
-    if (!initial && view === next) return;
-    positions[view] = window.scrollY;
+function renderGuide() {
+    activeGift?.removeAttribute("data-current-gift");
+    activeGift = document.getElementById(location.hash.slice(1));
+    if (activeGift?.matches(".guide .gift")) {
+        activeGift.setAttribute("data-current-gift", "");
+        activeGift.focus({ preventScroll: true });
+        activeGift.scrollIntoView({ block: "start" });
+    } else if (activeGift?.matches(".guide .index")) {
+        activeGift.focus({ preventScroll: true });
+        activeGift.scrollIntoView({ block: "start" });
+    } else {
+        headings.guide.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+    }
+}
+
+function renderView() {
+    const next = routeView(location.pathname);
+    const previous = view;
+    const changed = next !== previous;
+    if (changed && previous && previous !== "guide") positions[previous] = window.scrollY;
     view = next;
     document.documentElement.dataset.view = view;
-    document.title = view === "paper" ? "Paper inventory | SHAPE" : inventoryTitle;
-    if (view === "paper") {
+    document.title = titles[view];
+    if (changed && view === "paper") {
         import("./paper-client.mjs").catch(() => {
             byId("paper-status").textContent = "The scanner couldn’t load. Reconnect and try again.";
         });
     }
-    if (!initial) {
+    if (view === "guide") {
+        renderGuide();
+    } else if (changed && previous) {
         menu.open = false;
-        document.querySelector(view === "paper" ? ".paper-view h1" : ".digital-view h1").focus({ preventScroll: true });
+        const target = returnFocus[view];
+        (target?.getClientRects().length ? target : headings[view]).focus({ preventScroll: true });
         window.scrollTo(0, positions[view]);
     }
+    updateScrollTop();
 }
 
 function goTo(path) {
-    history.pushState(null, "", path);
+    const url = new URL(path, location.href);
+    const next = routeView(url.pathname);
+    let state = null;
+    if (view !== next) returnFocus[view] = document.activeElement;
+    if (next === "guide") {
+        const previousDepth = history.state?.guideDepth;
+        if (view !== "guide") state = { guideDepth: 1 };
+        else if (previousDepth) state = { guideDepth: previousDepth + 1 };
+    }
+    if (url.href !== location.href) history.pushState(state, "", url);
     renderView();
 }
 
-for (const link of document.querySelectorAll("[data-route]")) {
-    link.addEventListener("click", event => {
-        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        goTo(link.pathname);
-    });
-}
+document.addEventListener("click", event => {
+    const link = event.target.closest("a[data-route], .guide a[href^='#']");
+    if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const depth = history.state?.guideDepth;
+    if (link.hasAttribute("data-guide-back") && depth) history.go(-depth);
+    else goTo(link.href);
+});
 window.addEventListener("popstate", () => renderView());
 byId("paper").addEventListener("paper-applied", event => {
     goTo("/");
     window.shapeInventory.applyPaper(event.detail);
 });
-renderView(true);
+renderView();
+
+function updateScrollTop() {
+    scrollTopButton.hidden = window.scrollY < 400;
+}
+window.addEventListener("scroll", updateScrollTop, { passive: true });
+scrollTopButton.addEventListener("click", () => {
+    headings[view].focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+});
 
 function updateConnection() {
     byId("offline").hidden = navigator.onLine;
@@ -100,7 +155,7 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js")
         .then(() => navigator.serviceWorker.ready)
         .then(() => {
-            offlineReady.textContent = "The inventory, paper scanner and gift guide are ready offline.";
+            offlineReady.textContent = "The inventory, paper scanner and Gift Guide are ready offline.";
         })
         .catch(() => {
             offlineReady.textContent = "Offline access is unavailable. Reconnect and reload to try again.";

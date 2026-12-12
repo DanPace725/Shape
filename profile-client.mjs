@@ -7,6 +7,7 @@ const profileStatus = byId("profile-status");
 const form = byId("profile-auth");
 const email = byId("account-email");
 const password = byId("account-password");
+const passwordReveal = byId("password-reveal");
 const submit = byId("submit-auth");
 const switchMode = byId("switch-auth");
 const account = byId("profile-account");
@@ -48,11 +49,18 @@ async function getResult(answers) {
 
 function setMode(createAccount) {
     creating = createAccount;
+    setPasswordVisibility(false);
     heading.textContent = creating ? "Create your profile" : "Sign in to your profile";
     submit.textContent = creating ? "Create account" : "Sign in";
     switchMode.textContent = creating ? "Use an existing account" : "Create an account";
     password.autocomplete = creating ? "new-password" : "current-password";
     password.minLength = creating ? 8 : 0;
+}
+
+function setPasswordVisibility(visible) {
+    password.type = visible ? "text" : "password";
+    passwordReveal.setAttribute("aria-pressed", String(visible));
+    passwordReveal.title = visible ? "Hide password" : "Show password";
 }
 
 function showSignIn() {
@@ -207,8 +215,11 @@ dialog.addEventListener("close", () => {
     pendingAnswers = null;
     savedResult = null;
     password.value = "";
+    setPasswordVisibility(false);
 });
 
+passwordReveal.addEventListener("click", () => setPasswordVisibility(password.type === "password"));
+passwordReveal.hidden = false;
 profileButton.addEventListener("click", () => openProfile());
 saveButton.addEventListener("click", () => saveResults(inventory.answers()));
 viewSaved.addEventListener("click", () => {

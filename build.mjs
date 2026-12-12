@@ -11,6 +11,7 @@ if (!inventoryPdf.includes("/Subject (" + layout.revision + ")")) {
 }
 const paperFile = "SHAPE-inventory-" + layout.revision + ".pdf";
 const source = (await readFile("spiritual-gifts-pilot.html", "utf8")).replace(/\r\n/g, "\n");
+const guide = (await readFile("gift-guide.html", "utf8")).replace(/\r\n/g, "\n");
 const pilotScript = (await readFile("pilot-results.js", "utf8")).replace(/\r\n/g, "\n");
 const pilotHash = createHash("sha256").update(pilotScript).digest("hex").slice(0, 12);
 const { metafile } = await build({
@@ -31,17 +32,19 @@ const appEntry = Object.keys(metafile.outputs).find(path => metafile.outputs[pat
 if (!appEntry) throw new Error("The app entry point is missing from the build.");
 if (!profileEntry) throw new Error("The profile entry point is missing from the build.");
 const page = source
+    .replace("    <!-- Gift Guide view -->", () => guide.trimEnd())
     .replace('href="output/pdf/SHAPE-inventory.pdf"', `href="/assets/${paperFile}"`)
     .replace("</body>", `    <script type="module" src="/assets/${basename(appEntry)}"></script>\n</body>`)
     .replace('src="pilot-results.js"', `src="/pilot-results.js?v=${pilotHash}"`)
     .replace("</body>", `    <script type="module" src="/assets/${basename(profileEntry)}"></script>\n</body>`);
 
-const staticFiles = ["gift-guide.html", "theme.css", "theme.js", "app.css", "manifest.webmanifest"];
+const staticFiles = ["theme.css", "theme.js", "app.css", "manifest.webmanifest"];
 const icons = ["shape-180.png", "shape-192.png", "shape-512.png"];
 await Promise.all([
     writeFile("dist/assets/" + paperFile, inventoryPdf),
     writeFile("dist/index.html", page),
     writeFile("dist/spiritual-gifts-pilot.html", page),
+    writeFile("dist/gift-guide.html", page),
     writeFile("dist/pilot-results.js", pilotScript),
     ...staticFiles.map(file => copyFile(file, "dist/" + file)),
     ...icons.map(file => copyFile("icons/" + file, "dist/assets/" + file))
