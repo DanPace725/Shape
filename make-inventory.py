@@ -3,7 +3,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from reportlab.lib.colors import HexColor, transparent
+from reportlab.lib.colors import HexColor, black, transparent
 from reportlab.lib.utils import simpleSplit
 from reportlab.pdfbase.acroform import AcroForm
 from reportlab.pdfgen.canvas import Canvas
@@ -17,7 +17,8 @@ class InventoryForm(AcroForm):
         stream = "q Q"
         if value != "Off":
             dot = PDFPathObject()
-            dot.circle(size/2, size/2, layout["radius"] - 1.2)
+            # Lower the mark slightly inside the fixed scanner rim (PDF y increases up).
+            dot.circle(size/2, size/2 - 0.35, layout["radius"] - 1.2)
             stream = f"q {self.streamFillColor(textColor)} {dot.getCode()} f Q"
         return self.makeStream(size, size, stream)
 
@@ -99,7 +100,7 @@ for page in layout["pages"]:
                 name=row["key"], value=value, fieldFlags="radio", tooltip=tooltip,
                 x=x-button_size/2, y=h-y-button_size/2, size=button_size,
                 borderColor=transparent, borderWidth=0, fillColor=transparent,
-                textColor=HexColor(forest), annotationFlags="print",
+                textColor=black, annotationFlags="print",
             )
             assert x + 10 + c.stringWidth(option, sans, 9.5) < (columns+[590])[i+1]-8
             label(x+10, y+3.2, option, 9.5, sans, muted)
