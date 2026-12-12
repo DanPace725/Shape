@@ -1,6 +1,8 @@
 # Paper inventory
 
-Select **Download PDF** above the inventory title to print the blank sheets. Open **Menu → Upload results** or visit `/paper` for the scanner. The phone camera button requests a still image on supported devices. File selection supports multiple photos. Scans and corrections stay in memory while you switch views in the same tab. Closing or reloading the tab clears them. Applying the reviewed pages transfers the answers to the regular inventory.
+Select **Download fillable PDF** above the inventory title. Open it in a PDF reader that supports forms, select one circle per question and save a copy. Reopen it to check that the answers were saved. You can also print the same file blank or completed.
+
+Open **Menu → Upload results** or visit `/paper` for the photo scanner. It accepts photos of printed pages, not PDF files. The phone camera button requests a still image on supported devices. File selection supports multiple photos. Scans and corrections stay in memory while you switch views in the same tab. Closing or reloading the tab clears them. Applying the reviewed pages transfers the answers to the regular inventory.
 
 ## Testing the installed app
 

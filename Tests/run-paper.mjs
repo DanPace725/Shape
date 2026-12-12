@@ -1,14 +1,17 @@
 // Requires Poppler's pdftoppm. Exercise the actual PDF, including its printed rims.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { PDFDocument } from "pdf-lib";
 import { layout } from "../paper-layout.mjs";
 import { readPage } from "../paper-reader.mjs";
 import pilot from "../pilot-results.js";
 
 const w = layout.width*2, h = layout.height*2;
-function render(n) {
+const inventory = "output/pdf/SHAPE-inventory.pdf";
+function render(n, input) {
     const bytes = execFileSync("pdftoppm", ["-r", "144", "-gray", "-singlefile", "-f", String(n),
-        "output/pdf/SHAPE-inventory.pdf"], { maxBuffer: 4000000, stdio: ["ignore", "pipe", "ignore"] });
+        input ? "-" : inventory], { input, maxBuffer: 4000000, stdio: ["pipe", "pipe", "ignore"] });
     assert.match(bytes.toString("ascii", 0, 20), /^P5\s+1224\s+1584\s+255\s/);
     return bytes.subarray(-w*h);
 }
@@ -33,8 +36,30 @@ function photo(image, turn) {
     return readPage(result, turn%2 ? height : width, turn%2 ? width : height, layout);
 }
 
+// Check both the saved field values and what a printed, completed form would scan as.
+const pdf = await PDFDocument.load(await readFile(inventory));
+const form = pdf.getForm();
+assert.equal(form.getFields().length, pilot.questionOrder.length);
+for (const { rows } of layout.pages) for (const row of rows) {
+    const group = form.getRadioGroup(row.key);
+    const options = layout.choices[row.type].map(([value]) => value);
+    assert.deepEqual(group.getOptions(), options);
+    assert.equal(group.isRequired(), false);
+    assert.equal(group.getSelected(), undefined);
+    group.select(options[0]);
+    group.select(options[row.number % options.length]);
+}
+const filled = await pdf.save({ updateFieldAppearances: false });
+const saved = (await PDFDocument.load(filled)).getForm();
 const manual = new Map(), scanned = new Map();
 for (const page of layout.pages) {
+    const printed = readPage(render(page.number, filled), w, h, layout);
+    for (const row of printed.rows) {
+        const options = layout.choices[row.type];
+        const expected = options[row.number % options.length][0];
+        assert.equal(saved.getRadioGroup(row.key).getSelected(), expected);
+        assert.equal(row.value, expected);
+    }
     const pixels = render(page.number);
     assert.ok(readPage(pixels, w, h, layout).rows.every(row => row.value === ""));
     for (const row of page.rows) {
@@ -61,4 +86,4 @@ for (let y = 48; y < 84; y++) noCode.fill(255, y*w+720, y*w+1130);
 assert.throws(() => readPage(noCode, w, h, layout), /Page code/);
 first.fill(255, 0, 90*w);
 assert.throws(() => readPage(first, w, h, layout), /corners/);
-console.log(`Passed all ${layout.pages.length} rendered pages, ${scanned.size} answer mappings, scoring, ambiguous marks, missing code and cropped corners.`);
+console.log(`Passed all ${layout.pages.length} blank and filled pages, ${scanned.size} saved answers, scoring, ambiguous marks, missing code and cropped corners.`);

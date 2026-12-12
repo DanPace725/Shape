@@ -9,11 +9,12 @@ const inventoryPdf = await readFile("output/pdf/SHAPE-inventory.pdf");
 if (!inventoryPdf.includes("/Subject (" + layout.revision + ")")) {
     throw new Error("The inventory changed. Run python make-inventory.py and include the updated PDF.");
 }
-const paperFile = "SHAPE-inventory-" + layout.revision + ".pdf";
+// Form changes need a fresh download URL even when the scanner layout stays the same.
+const revision = data => createHash("sha256").update(data).digest("hex").slice(0, 12);
+const paperFile = "SHAPE-inventory-" + revision(inventoryPdf) + ".pdf";
 const source = (await readFile("spiritual-gifts-pilot.html", "utf8")).replace(/\r\n/g, "\n");
 const guide = (await readFile("gift-guide.html", "utf8")).replace(/\r\n/g, "\n");
 const pilotScript = (await readFile("pilot-results.js", "utf8")).replace(/\r\n/g, "\n");
-const revision = data => createHash("sha256").update(data).digest("hex").slice(0, 12);
 const pilotHash = revision(pilotScript);
 const { metafile } = await build({
     entryPoints: ["profile-client.mjs", "app-client.mjs"],

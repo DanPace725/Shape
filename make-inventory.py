@@ -1,11 +1,26 @@
-"""Regenerate the printable inventory with Python, ReportLab and Node."""
+"""Regenerate the fillable and printable inventory with Python, ReportLab and Node."""
 import json
 import subprocess
 from pathlib import Path
 
-from reportlab.lib.colors import HexColor
+from reportlab.lib.colors import HexColor, transparent
 from reportlab.lib.utils import simpleSplit
+from reportlab.pdfbase.acroform import AcroForm
 from reportlab.pdfgen.canvas import Canvas
+from reportlab.pdfgen.pathobject import PDFPathObject
+
+
+class InventoryForm(AcroForm):
+    # The page already draws the scanner rims. Only paint a selected dot,
+    # leaving the rest of the larger touch target transparent.
+    def checkboxAP(self, key, value, *, size, textColor, **kwargs):
+        stream = "q Q"
+        if value != "Off":
+            dot = PDFPathObject()
+            dot.circle(size/2, size/2, layout["radius"] - 1.2)
+            stream = f"q {self.streamFillColor(textColor)} {dot.getCode()} f Q"
+        return self.makeStream(size, size, stream)
+
 
 root = Path(__file__).resolve().parent
 layout = json.loads(subprocess.check_output([
@@ -16,11 +31,14 @@ output = root / "output/pdf/SHAPE-inventory.pdf"
 output.parent.mkdir(parents=True, exist_ok=True)
 w, h = layout["width"], layout["height"]
 c = Canvas(str(output), pagesize=(w, h), invariant=True)
+form = InventoryForm(c)
+c.setCatalogEntry("AcroForm", form)
 c.setTitle("SHAPE | Spiritual Gifts Inventory")
 c.setAuthor("SHAPE")
 c.setSubject(layout["revision"])
 forest, ink, green, muted = "#173D30", "#202B24", "#285541", "#44594E"
 bold, sans, serif = "Helvetica-Bold", "Helvetica", "Times-Roman"
+button_size = 20
 
 
 def label(x, y, value, size, font=sans, color=ink, right=False):
@@ -55,7 +73,7 @@ for page in layout["pages"]:
     instructions = [
         "Think about the past year for experiences and feedback. Rate your interest based on how you feel now.",
         "Choose Unsure if you had too little opportunity or feedback. Leave the row blank to skip a question.",
-        "Fill in one circle completely with dark ink so the app can read your answer when you upload a photo."
+        "On a device, select one circle per row and save a copy. On paper, fill each chosen circle with dark ink."
     ]
     for n, line in enumerate(instructions):
         font = bold if n == 2 else sans
@@ -73,9 +91,16 @@ for page in layout["pages"]:
         c.setStrokeColor(HexColor("#384C40"))
         c.setLineWidth(0.9)
         columns = layout["columns"]
-        for i, (_, option) in enumerate(layout["choices"][row["type"]]):
+        tooltip = f'{row["number"]}. {row["text"]}'.replace("’", "'")
+        for i, (value, option) in enumerate(layout["choices"][row["type"]]):
             x = columns[i]
             c.circle(x, h-y, layout["radius"])
+            form.radio(
+                name=row["key"], value=value, fieldFlags="radio", tooltip=tooltip,
+                x=x-button_size/2, y=h-y-button_size/2, size=button_size,
+                borderColor=transparent, borderWidth=0, fillColor=transparent,
+                textColor=HexColor(forest), annotationFlags="print",
+            )
             assert x + 10 + c.stringWidth(option, sans, 9.5) < (columns+[590])[i+1]-8
             label(x+10, y+3.2, option, 9.5, sans, muted)
         rule(y+14)
