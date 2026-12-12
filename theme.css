@@ -15,6 +15,7 @@
     --field: #fff;
     --on-accent: #fff;
     --backdrop: rgb(18 44 34 / 48%);
+    --menu-shadow: 0 0.5rem 1.8rem rgb(8 31 23 / 15%);
     --chart-grid: var(--border);
     --chart-fill: rgb(40 85 65 / 16%);
     --hero: linear-gradient(115deg, #18392e, #235541);
@@ -43,6 +44,7 @@
     --field: #141c2b;
     --on-accent: #11213d;
     --backdrop: rgb(0 0 0 / 64%);
+    --menu-shadow: 0 0.5rem 1.8rem rgb(0 0 0 / 45%);
     --chart-grid: #667a9a;
     --chart-fill: rgb(169 200 255 / 20%);
     --hero: linear-gradient(115deg, #22242b, #142c50);

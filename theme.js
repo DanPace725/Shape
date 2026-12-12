@@ -6,6 +6,9 @@
     if (location.pathname === "/gift-guide.html") root.dataset.view = "guide";
     const storageKey = "shape-color-theme";
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+    // Browser bars (status and navigation) follow the header so they never clash with the theme.
+    const barColors = { light: "#fffefa", dark: "#1d2432" };
+    const barMeta = document.querySelector('meta[name="theme-color"]');
     let preference;
     let toggle;
 
@@ -19,6 +22,7 @@
         const dark = preference === "dark" || (preference !== "light" && prefersDark.matches);
         const theme = dark ? "dark" : "light";
         if (root.dataset.theme !== theme) root.dataset.theme = theme;
+        barMeta?.setAttribute("content", barColors[theme]);
         toggle?.setAttribute("aria-checked", String(dark));
     }
 

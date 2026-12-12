@@ -67,7 +67,7 @@ h1:focus, .page-heading:focus { outline: none; }
     border: 1px solid var(--border);
     border-radius: 0.65rem;
     background: var(--surface);
-    box-shadow: 0 0.5rem 1.8rem rgba(8, 31, 23, 0.15);
+    box-shadow: var(--menu-shadow);
 }
 .menu-items :is(a, button) {
     min-height: 2.8rem;
@@ -82,6 +82,19 @@ h1:focus, .page-heading:focus { outline: none; }
 }
 #app-menu[open] summary, .menu-items :is(a, button):hover { background: var(--selection); }
 .scroll-top { display: none; }
+
+/* Controls with their own pressed and selected states skip the mobile tap flash. */
+.choice, #app-menu summary, .menu-items :is(a, button) { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+    button, summary, .choice, .menu-items a {
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #app-menu[open] .menu-items { animation: pop-in 0.14s ease-out; }
+    dialog[open] { animation: pop-in 0.18s ease-out; }
+    dialog[open]::backdrop { animation: fade-in 0.18s ease-out; }
+}
+@keyframes pop-in { from { opacity: 0; transform: translateY(-0.35rem) scale(0.98); } }
+@keyframes fade-in { from { opacity: 0; } }
 
 html[data-view="guide"] .site-brand {
     position: sticky;
