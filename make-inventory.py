@@ -1,0 +1,84 @@
+"""Regenerate the printable inventory with Python, ReportLab and Node."""
+import json
+import subprocess
+from pathlib import Path
+
+from reportlab.lib.colors import HexColor
+from reportlab.lib.utils import simpleSplit
+from reportlab.pdfgen.canvas import Canvas
+
+root = Path(__file__).resolve().parent
+layout = json.loads(subprocess.check_output([
+    "node", "--input-type=module", "-e",
+    "import {layout} from './paper-layout.mjs'; console.log(JSON.stringify(layout))"
+], cwd=root))
+output = root / "output/pdf/SHAPE-inventory.pdf"
+output.parent.mkdir(parents=True, exist_ok=True)
+w, h = layout["width"], layout["height"]
+c = Canvas(str(output), pagesize=(w, h), invariant=True)
+c.setTitle("SHAPE | Spiritual Gifts Inventory")
+c.setAuthor("SHAPE")
+c.setSubject(layout["revision"])
+forest, ink, green, muted = "#173D30", "#202B24", "#285541", "#44594E"
+bold, sans, serif = "Helvetica-Bold", "Helvetica", "Times-Roman"
+
+
+def label(x, y, value, size, font=sans, color=ink, right=False):
+    c.setFillColor(HexColor(color))
+    c.setFont(font, size)
+    (c.drawRightString if right else c.drawString)(x, h-y, value)
+
+
+def rule(y, color="#BCCBC2", weight=0.55):
+    c.setStrokeColor(HexColor(color))
+    c.setLineWidth(weight)
+    c.line(33, h-y, w-33, h-y)
+
+
+for page in layout["pages"]:
+    rows = page["rows"]
+    inset, side = layout["inset"], layout["marker"]
+    c.setFillColorRGB(0, 0, 0)
+    for x in (inset, w-inset):
+        for y in (inset, h-inset):
+            c.rect(x-side/2, h-y-side/2, side, side, stroke=0, fill=1)
+    bar = layout["barcode"]
+    for i, bit in enumerate(page["code"]):
+        if bit == "1":
+            c.rect(bar["x"] + i*bar["step"], h-bar["y"]-5, bar["step"], 10, stroke=0, fill=1)
+    label(52, 37, "S H A P E", 11, bold, forest)
+    label(121, 37, "FULL PILOT", 9, bold, muted)
+    label(33, 66, "Spiritual Gifts Inventory", 26, serif, forest)
+    label(579, 54, f'Page {page["number"]} of {len(layout["pages"])}', 11, bold, green, True)
+    label(579, 68, f'Questions {rows[0]["number"]}–{rows[-1]["number"]}', 10, sans, muted, True)
+    rule(75, "#B28B4E", 1.35)
+    instructions = [
+        "Think about the past year for experiences and feedback. For interest, think about what you’d like to do now.",
+        "Fill one circle completely in dark ink or leave the row blank. Choose Unsure if you had too little opportunity or feedback."
+    ]
+    for n, line in enumerate(instructions):
+        assert c.stringWidth(line, sans, 10) < w - 66
+        label(33, 90 + 13*n, line, 10)
+    rule(112, green, 1)
+    for row in rows:
+        y = row["y"]
+        lines = simpleSplit(row["text"], sans, 11.3, 519)
+        assert len(lines) <= 2
+        baseline = y - (24 if len(lines) == 2 else 18)
+        label(51, baseline, str(row["number"]) + ".", 11, bold, green, True)
+        for n, line in enumerate(lines):
+            label(59, baseline + n*12.6, line, 11.3)
+        c.setStrokeColor(HexColor("#384C40"))
+        c.setLineWidth(0.9)
+        columns = layout["columns"]
+        for i, (_, option) in enumerate(layout["choices"][row["type"]]):
+            x = columns[i]
+            c.circle(x, h-y, layout["radius"])
+            assert x + 10 + c.stringWidth(option, sans, 9.5) < (columns+[590])[i+1]-8
+            label(x+10, y+3.2, option, 9.5, sans, muted)
+        rule(y+14)
+    label(52, 762, "For scanning, lay each page flat and include all four black squares in the photo.", 9.5, sans, muted)
+    label(560, 762, "shape.didactech.app", 9.5, bold, green, True)
+    c.showPage()
+c.save()
+print(output)

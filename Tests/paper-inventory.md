@@ -1,0 +1,18 @@
+# Paper inventory
+
+The Railway build serves the PDF and reader from the **Print the inventory or scan completed pages** panel. The phone camera button requests a still image on supported devices. File selection supports multiple photos. Scanning runs in the browser. Only reviewed answers enter the regular inventory, and the existing draft and profile controls still govern saving.
+
+## Updating the inventory
+
+1. Edit the common question text, order, choices and scoring definitions in `pilot-results.js`. The printed number is the position in the order. The form key uses the original item ID.
+2. For page breaks or mark positions, edit `paper-layout.mjs`. Coordinates are in points from the top left. Keep the three left answer labels clear of the fourth circle so the mobile preview can split the row.
+3. Run `python make-inventory.py` with ReportLab installed. Include `output/pdf/SHAPE-inventory.pdf` in the same change. The Railway build checks its revision, so Python is only needed for regeneration.
+4. Run `node Tests/run-paper.mjs` with Poppler's `pdftoppm` on PATH. Run `node Tests/run-weighted-evidence.mjs` and `node build.mjs` after installing the locked dependencies.
+
+Page codes identify the layout revision and page number. A revision change requires fresh printouts. Codes do not identify a participant. Keep one person's pages together and start with a fresh form when switching people.
+
+## Before distributing copies
+
+Print a set single-sided at actual size. Test dark ink, a skipped row, Unsure, Never, two marks and a light partial mark. Use phone photos taken under typical room lighting. Check at least one rotated page, an out-of-order batch, a duplicate and a cropped corner. Compare every proposed answer with the sheets before applying. If marks are missed, use a flatter, better-lit photo and correct the selections. Confirm the rankings match the same responses entered manually.
+
+The automated checks cover rendered forms and simulated perspective. Camera optics, shadows, paper curl, print quality and handwriting still need physical testing.
