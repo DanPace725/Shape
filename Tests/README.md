@@ -1,6 +1,6 @@
 # Weighted evidence scoring mock tests
 
-Five synthetic assessments use the same scoring code as the SHAPE app. Each report includes the full set of gift results, the four ratings per gift, and the five category averages.
+Five synthetic assessments use the same scoring code as the SHAPE app. Category averages use scores above zero. Each report shows how many gifts contributed to each category average.
 
 | Mock assessment | Answers | Gifts scored | Check |
 | --- | ---: | ---: | --- |

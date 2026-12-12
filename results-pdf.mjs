@@ -10,11 +10,19 @@ const muted = rgb(0.29, 0.37, 0.33);
 const line = rgb(0.77, 0.84, 0.80);
 const pale = rgb(0.94, 0.97, 0.95);
 
-export async function generateResultsPdf({ categories, updatedAt, version = pilot.scoringVersion }) {
+function formatExportTimestamp(date) {
+    const pad = value => String(value).padStart(2, "0");
+    const day = [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join("-");
+    const time = [date.getHours(), date.getMinutes(), date.getSeconds()].map(pad).join(":");
+    return day + " " + time;
+}
+
+export async function generateResultsPdf({ categories, version = pilot.scoringVersion }, exportedAt = new Date()) {
     const weighted = version !== 1;
     const maxScore = pilot.scoreLimit(version);
     const document = await PDFDocument.create();
     document.setTitle("SHAPE Spiritual Gifts Inventory Results");
+    document.setCreationDate(exportedAt);
     const regular = await document.embedFont(StandardFonts.Helvetica);
     const bold = await document.embedFont(StandardFonts.HelveticaBold);
 
@@ -37,8 +45,7 @@ export async function generateResultsPdf({ categories, updatedAt, version = pilo
     }
 
     const ranked = addPage("Ranked gifts", 1);
-    const date = new Date(updatedAt ?? Date.now()).toLocaleDateString("en-US", { dateStyle: "long" });
-    write(ranked, (updatedAt ? "Results saved " : "Exported ") + date, left, 679, 10, regular, muted);
+    write(ranked, "Exported " + formatExportTimestamp(exportedAt), left, 679, 10, regular, muted);
     if (weighted) {
         write(ranked, "The evidence score combines two experience ratings, interest, and reported feedback.", left, 658, 10);
         write(ranked, "All four ratings are needed. Use the scores as a starting point for group discussion.", left, 643, 10);
@@ -69,7 +76,7 @@ export async function generateResultsPdf({ categories, updatedAt, version = pilo
     details.forEach((detail, i) => write(ranked, detail.replace(" — ", " - "), left, 113 - i * 15, 10, regular, muted));
 
     const grouped = addPage("Gifts by category", 2);
-    write(grouped, "Category averages use completed gift scores, on a scale from 0 to " + maxScore + ".", left, 679, 10);
+    write(grouped, "Each average uses only gift scores above zero. The count shows how many gifts contributed.", left, 679, 10);
 
     const center = { x: 304, y: 486 };
     const radius = 133;
@@ -98,28 +105,33 @@ export async function generateResultsPdf({ categories, updatedAt, version = pilo
         }
     });
     if (categories.every(category => category.average === null)) {
-        write(grouped, "Complete a gift score to plot a category average.", left, 324, 10, regular, muted);
+        write(grouped, "A category appears on the chart once it has a gift score above zero.", left, 324, 10, regular, muted);
     }
 
     grouped.drawRectangle({ x: left, y: 271, width: right - left, height: 28, color: pale });
     write(grouped, "Category", 98, 281, 11, bold, green);
+    write(grouped, "Gifts included", 340, 281, 11, bold, green);
     write(grouped, "Average / " + maxScore, 440, 281, 11, bold, green);
     categories.forEach((category, i) => {
-        const y = 251 - i * 28;
+        const y = 251 - i * 40;
         write(grouped, i + 1, 57, y, 11, bold, green);
         write(grouped, category.name, 98, y, 11, bold);
-        write(grouped, category.average === null ? "Incomplete" : category.average.toFixed(1), 440, y, 11);
-        rule(grouped, y - 10);
+        write(grouped, category.includedCount + " of " + category.families.length, 340, y, 11);
+        write(grouped, category.average === null ? "Unavailable" : category.average.toFixed(1), 440, y, 11);
+        write(grouped, category.families.map(gift => gift.name).join(", "), 98, y - 14, 9, regular, muted);
+        rule(grouped, y - 23);
     });
     return document.save();
 }
 
 export async function downloadResultsPdf(result) {
-    const bytes = await generateResultsPdf(result);
+    const exportedAt = new Date();
+    const timestamp = formatExportTimestamp(exportedAt).replace(" ", "_").replaceAll(":", "-");
+    const bytes = await generateResultsPdf(result, exportedAt);
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
     const link = window.document.createElement("a");
     link.href = url;
-    link.download = "shape-results.pdf";
+    link.download = "shape-results-" + timestamp + ".pdf";
     window.document.body.append(link);
     link.click();
     link.remove();

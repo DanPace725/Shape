@@ -49,8 +49,8 @@ const mocks = [
             "Healing": [4, 4, 0, 0]
         },
         scores: { "Wisdom": null, "Knowledge": 71.25, "Discernment": null, "Teaching": null, "Giving": null, "Faith": 0, "Healing": 40 },
-        averages: { "Perception and Understanding": 71.25, "Care, Support and Provision": null, "Empowerment and Manifestation": 20 },
-        note: "Faith’s zero counts toward its category average. Gifts with any missing rating stay incomplete. A category with no completed gifts has no average."
+        averages: { "Perception and Understanding": 71.25, "Care, Support and Provision": null, "Empowerment and Manifestation": 40 },
+        note: "Faith keeps its score of zero in the rankings. Healing’s 40 is the only positive score in its category, so the category average is 40 with 1 of 4 gifts included."
     },
     {
         file: "04-exact-ties",
@@ -70,14 +70,14 @@ const mocks = [
         file: "05-score-limits",
         title: "Score limits and nearby low scores",
         purpose: "Fill every question. Check both ends of the scale and compare the effect of one point of interest with one point of feedback.",
-        defaults: [[4, 4, 4, 4], [1, 1, 1, 1], [2, 2, 2, 2], [3, 3, 3, 3], [0, 0, 0, 0]],
+        defaults: [[4, 4, 4, 4], [1, 1, 1, 1], [2, 2, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0]],
         ratings: {
             "Faith": [0, 0, 0, 1],
             "Healing": [0, 0, 1, 0]
         },
         scores: { "Wisdom": 100, "Faith": 5.234375, "Healing": 5.078125, "Powerful Deeds": 0 },
-        averages: { "Perception and Understanding": 100, "Empowerment and Manifestation": 2.578125 },
-        note: "A full category can average 100. Faith displays 5.23 and Healing displays 5.08, with Faith ranked higher."
+        averages: { "Perception and Understanding": 100, "Care, Support and Provision": null, "Empowerment and Manifestation": 5.15625 },
+        note: "A full category can average 100. A category with all zeros has no average. Faith displays 5.23 and Healing displays 5.08, with Faith ranked higher."
     }
 ];
 
@@ -115,12 +115,11 @@ function runMock(mock) {
         "",
         `${answers.size} of 92 questions answered. ${scored.length} of 23 gifts scored. Scores are out of 100. Ratings are out of 4.`,
         "",
-        "| Category | Average / 100 | Gifts scored |",
+        "| Category | Average / 100 | Gifts included |",
         "| --- | ---: | ---: |",
         ...categories.map(category => {
-            const count = category.families.filter(gift => gift.score !== null).length;
             const average = category.average === null ? "Unavailable" : category.average.toFixed(1);
-            return `| ${category.name} | ${average} | ${count} / ${category.families.length} |`;
+            return `| ${category.name} | ${average} | ${category.includedCount} / ${category.families.length} |`;
         }),
         "",
         "| Rank | Gift | Evidence score | Experience 1 | Experience 2 | Interest | Feedback |",
@@ -149,11 +148,24 @@ for (let first = 0; first <= 4; first++) {
 }
 assert.equal(pilot.evidenceScore(4, 4, 0, 0, { interestPercent: 0, feedbackPercent: 0 }), 50);
 
+const teaching = new Map([["q31", "4"], ["q37", "4"], ["q18", "4"], ["q76", "4"]]);
+const currentCategories = pilot.calculateCategories(teaching);
+const savedCategories = structuredClone(currentCategories);
+const [, savedCommunication, savedCoordination] = savedCategories;
+savedCommunication.families.push(savedCoordination.families.pop());
+savedCommunication.average = 100;
+savedCoordination.average = null;
+assert.deepEqual(pilot.regroupSavedCategories(savedCategories), currentCategories);
+assert.equal(currentCategories[1].average, null);
+assert.equal(currentCategories[2].average, 100);
+assert.equal(currentCategories[2].includedCount, 1);
+assert.deepEqual(currentCategories.map(category => category.families.length), [4, 5, 5, 5, 4]);
+
 const report = mocks.map(runMock);
 const overview = [
     "# Weighted evidence scoring mock tests",
     "",
-    "Five synthetic assessments use the same scoring code as the SHAPE app. Each report includes the full set of gift results, the four ratings per gift, and the five category averages.",
+    "Five synthetic assessments use the same scoring code as the SHAPE app. Category averages use scores above zero. Each report shows how many gifts contributed to each category average.",
     "",
     "| Mock assessment | Answers | Gifts scored | Check |",
     "| --- | ---: | ---: | --- |",

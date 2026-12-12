@@ -6,11 +6,11 @@ Use different response patterns that arrive at the same composite score, followe
 
 92 of 92 questions answered. 23 of 23 gifts scored. Scores are out of 100. Ratings are out of 4.
 
-| Category | Average / 100 | Gifts scored |
+| Category | Average / 100 | Gifts included |
 | --- | ---: | ---: |
 | Perception and Understanding | 45.0 | 4 / 4 |
-| Communication and Expression | 49.4 | 6 / 6 |
-| Coordination and Direction | 45.0 | 4 / 4 |
+| Communication and Expression | 50.3 | 5 / 5 |
+| Coordination and Direction | 45.0 | 5 / 5 |
 | Care, Support and Provision | 54.0 | 5 / 5 |
 | Empowerment and Manifestation | 45.0 | 4 / 4 |
 

@@ -6,11 +6,11 @@ Compare gifts with identical experience. Swap the interest and feedback ratings 
 
 92 of 92 questions answered. 23 of 23 gifts scored. Scores are out of 100. Ratings are out of 4.
 
-| Category | Average / 100 | Gifts scored |
+| Category | Average / 100 | Gifts included |
 | --- | ---: | ---: |
 | Perception and Understanding | 68.8 | 4 / 4 |
-| Communication and Expression | 45.0 | 6 / 6 |
-| Coordination and Direction | 45.0 | 4 / 4 |
+| Communication and Expression | 45.0 | 5 / 5 |
+| Coordination and Direction | 45.0 | 5 / 5 |
 | Care, Support and Provision | 45.0 | 5 / 5 |
 | Empowerment and Manifestation | 45.0 | 4 / 4 |
 

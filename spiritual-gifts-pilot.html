@@ -389,9 +389,9 @@
             <div id="category-results" role="tabpanel" aria-labelledby="category-tab" tabindex="0" hidden>
                 <figure class="category-chart">
                     <figcaption>Category averages</figcaption>
-                    <p>Averages use completed gift scores.</p>
+                    <p>Each average uses only gift scores above zero. The count shows how many gifts contributed.</p>
                     <canvas id="category-radar" aria-hidden="true" hidden></canvas>
-                    <p id="category-empty" hidden>Complete a gift score to see it on the chart.</p>
+                    <p id="category-empty" hidden>A category appears on the chart once it has a gift score above zero.</p>
                 </figure>
                 <div id="result-groups"></div>
             </div>
@@ -628,7 +628,8 @@
             const experienceHeader = weighted ? '<th scope="col">Experience</th>' : "";
             let caption = "";
             if (category) {
-                const label = category.average === null ? "No complete scores" : "Average " + category.average.toFixed(1) + " / " + maxScore;
+                const average = category.average === null ? "Average unavailable" : "Average " + category.average.toFixed(1) + " / " + maxScore;
+                const label = average + " · " + category.includedCount + " of " + category.families.length + " gifts";
                 caption = `<caption><span class="category-caption"><span>${category.name}</span>
                     <span class="category-average">${label}</span></span></caption>`;
             }
@@ -772,14 +773,15 @@
             const lineHeight = fontSize + 3;
             context.font = "600 " + fontSize + "px Segoe UI, system-ui, sans-serif";
             context.textAlign = "center";
-            context.fillStyle = "#173d30";
             for (const axis of axes) {
                 const lines = axis.name.split(" and ").map((line, index) => index ? "and " + line : line);
+                lines.push(axis.includedCount + " of " + axis.families.length);
                 const anchor = pointAt(axis, radius + (compact ? 34 : 42));
                 const inset = 4 + Math.max(...lines.map(line => context.measureText(line).width)) / 2;
                 const x = Math.max(inset, Math.min(width - inset, anchor.x));
                 const y = anchor.y - (axis.y < 0 && axis.y > -0.6 ? 12 : 0);
                 for (const [index, line] of lines.entries()) {
+                    context.fillStyle = index === lines.length - 1 ? "#566458" : "#173d30";
                     context.fillText(line, x, y + (index - (lines.length - 1) / 2) * lineHeight);
                 }
             }

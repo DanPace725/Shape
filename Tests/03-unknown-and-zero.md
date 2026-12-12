@@ -2,17 +2,17 @@
 
 Leave most questions blank and enter explicit zero or unsure answers where appropriate. Check both the individual scores and the effect on category averages.
 
-**Passed.** Faith’s zero counts toward its category average. Gifts with any missing rating stay incomplete. A category with no completed gifts has no average.
+**Passed.** Faith keeps its score of zero in the rankings. Healing’s 40 is the only positive score in its category, so the category average is 40 with 1 of 4 gifts included.
 
 27 of 92 questions answered. 3 of 23 gifts scored. Scores are out of 100. Ratings are out of 4.
 
-| Category | Average / 100 | Gifts scored |
+| Category | Average / 100 | Gifts included |
 | --- | ---: | ---: |
 | Perception and Understanding | 71.3 | 1 / 4 |
-| Communication and Expression | Unavailable | 0 / 6 |
-| Coordination and Direction | Unavailable | 0 / 4 |
+| Communication and Expression | Unavailable | 0 / 5 |
+| Coordination and Direction | Unavailable | 0 / 5 |
 | Care, Support and Provision | Unavailable | 0 / 5 |
-| Empowerment and Manifestation | 20.0 | 2 / 4 |
+| Empowerment and Manifestation | 40.0 | 1 / 4 |
 
 | Rank | Gift | Evidence score | Experience 1 | Experience 2 | Interest | Feedback |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
