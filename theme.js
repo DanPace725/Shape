@@ -2,7 +2,6 @@
     "use strict";
 
     const root = document.documentElement;
-    if (location.pathname === "/paper") root.dataset.view = "paper";
     if (location.pathname === "/gift-guide.html") root.dataset.view = "guide";
     const storageKey = "shape-color-theme";
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");

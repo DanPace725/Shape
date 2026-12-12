@@ -1,9 +1,23 @@
-html:is([data-view="paper"], [data-view="guide"]) .digital-view,
+html:not([data-view="inventory"]) .digital-view,
 html:not([data-view="paper"]) .paper-view,
 html:not([data-view="guide"]) .guide-view,
-html[data-view="guide"] .inventory-route { display: none; }
+html:not([data-view="login"]) .login-view,
+html:is([data-view="guide"], [data-view="login"]) .inventory-route,
+html:not([data-signed-in]) :is(#app-menu, #open-profile, #offline) { display: none; }
 h1:focus, .page-heading:focus { outline: none; }
 .site-links { position: relative; font-size: 0.94rem; }
+.login-view { max-width: 29rem; padding-block-start: clamp(2.25rem, 8vw, 5rem); }
+.login-view > p { color: var(--muted); }
+.login-view h1 { font-size: clamp(2.25rem, 7vw, 3.6rem); }
+.login-view form {
+    margin-top: 1.4rem;
+    padding: clamp(1rem, 5vw, 1.6rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+.login-view h2 { font-size: 1.6rem; }
+#restore-earlier-draft { grid-column: 1 / -1; justify-self: start; }
 .short-label, html[data-view="paper"] .menu-items a[href="/paper"] { display: none; }
 #open-profile {
     display: grid;
@@ -138,6 +152,11 @@ h1:focus, .page-heading:focus { outline: none; }
 #offline { background: var(--selection); padding: 0.5rem; font-size: 0.9rem; text-align: center; }
 #install-dialog form { text-align: right; }
 #install-dialog p:empty, #paper-status:empty { display: none; }
+.instructions-dialog { width: min(calc(100vw - 2rem), 34rem); }
+.instructions-dialog h3 { margin: 1.15rem 0 0.35rem; font-size: 1rem; }
+.instructions-dialog ol { margin: 0; padding-inline-start: 1.4rem; }
+.instructions-dialog li + li { margin-top: 0.4rem; }
+.instructions-dialog p { margin: 0.65rem 0 0; }
 .intro.paper-view { padding-block: clamp(1.5rem, 4vw, 2.5rem); }
 #paper p { margin: 0.4rem 0 0; color: var(--muted); }
 #paper h2 { color: var(--forest); }

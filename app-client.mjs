@@ -1,13 +1,15 @@
 const byId = id => document.getElementById(id);
+const root = document.documentElement;
 const menu = byId("app-menu");
 const menuToggle = menu.querySelector("summary");
 const inventoryTitle = document.title;
 const headings = {
+    login: document.querySelector(".login-view h1"),
     inventory: document.querySelector(".digital-view h1"),
     paper: document.querySelector(".paper-view h1"),
     guide: document.querySelector(".guide-view h1")
 };
-const titles = { inventory: inventoryTitle, paper: "Upload results | SHAPE", guide: "Gift Guide | SHAPE" };
+const titles = { login: "Welcome to SHAPE", inventory: inventoryTitle, paper: "Upload results | SHAPE", guide: "Gift Guide | SHAPE" };
 const positions = { paper: 0, inventory: 0 };
 const returnFocus = {};
 const scrollTopButton = byId("scroll-top");
@@ -16,8 +18,9 @@ let activeGift;
 let view;
 
 function routeView(path) {
-    if (path === "/paper") return "paper";
     if (path === "/gift-guide.html") return "guide";
+    if (!("signedIn" in root.dataset)) return "login";
+    if (path === "/paper") return "paper";
     return "inventory";
 }
 
@@ -33,7 +36,10 @@ document.addEventListener("keydown", event => {
     if (event.key === "Escape" && menu.open) closeMenu();
 });
 menu.addEventListener("click", event => {
-    if (event.target.closest(".menu-items button:not(.theme-toggle), .menu-items a")) closeMenu();
+    const action = event.target.closest(".menu-items button:not(.theme-toggle), .menu-items a");
+    if (!action) return;
+    closeMenu();
+    if (action.id === "instructions-open") byId("instructions-dialog").showModal();
 });
 
 function renderGuide() {
@@ -56,9 +62,9 @@ function renderView() {
     const next = routeView(location.pathname);
     const previous = view;
     const changed = next !== previous;
-    if (changed && previous && previous !== "guide") positions[previous] = window.scrollY;
+    if (changed && previous && previous in positions) positions[previous] = window.scrollY;
     view = next;
-    document.documentElement.dataset.view = view;
+    root.dataset.view = view;
     document.title = titles[view];
     if (changed && view === "paper") {
         import("./paper-client.mjs").catch(() => {
@@ -71,7 +77,7 @@ function renderView() {
         menu.open = false;
         const target = returnFocus[view];
         (target?.getClientRects().length ? target : headings[view]).focus({ preventScroll: true });
-        window.scrollTo(0, positions[view]);
+        window.scrollTo(0, positions[view] ?? 0);
     }
     updateScrollTop();
 }
@@ -99,6 +105,13 @@ document.addEventListener("click", event => {
     else goTo(link.href);
 });
 window.addEventListener("popstate", () => renderView());
+window.addEventListener("shape-session-change", renderView);
+window.addEventListener("shape-profile-changed", () => {
+    for (const page of Object.keys(positions)) {
+        positions[page] = 0;
+        delete returnFocus[page];
+    }
+});
 byId("view-saved").addEventListener("click", () => {
     if (view !== "inventory") goTo("/");
 }, { capture: true });
@@ -109,7 +122,7 @@ byId("paper").addEventListener("paper-applied", event => {
 renderView();
 
 function updateScrollTop() {
-    scrollTopButton.hidden = window.scrollY < 400;
+    scrollTopButton.hidden = view === "login" || window.scrollY < 400;
 }
 window.addEventListener("scroll", updateScrollTop, { passive: true });
 scrollTopButton.addEventListener("click", () => {
@@ -164,7 +177,7 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
         .then(() => navigator.serviceWorker.ready)
         .then(() => {
-            offlineReady.textContent = "The inventory, paper scanner and Gift Guide are ready offline.";
+            offlineReady.textContent = "You can use the inventory and scanner offline while SHAPE stays open. Connect to sign in when reopening the app.";
         })
         .catch(() => {
             offlineReady.textContent = "Offline access is unavailable. Reconnect and reload to try again.";

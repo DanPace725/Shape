@@ -11,19 +11,33 @@ function field(id) {
         addEventListener(event, handler) { this["on" + event] = handler; },
         setAttribute() {}, focus() {}, select() {},
         showModal() { this.open = true; },
-        close() { this.open = false; this.onclose(); }
+        close() { if (this.open) { this.open = false; this.onclose?.(); } }
     });
     return fields.get(id);
 }
-const result = { answers: [1, 2, 3], participantName: "Example" };
-globalThis.document = { getElementById: field };
+
+const result = { answers: { q1: "4" }, participantName: "Example" };
+const dataset = {};
+const profiles = [];
+globalThis.document = { getElementById: field, documentElement: { dataset } };
 globalThis.location = { origin: "https://shape.example.test" };
-globalThis.window = { shapeInventory: { answers: () => result.answers, visibleResult: () => result } };
+globalThis.window = Object.assign(new EventTarget(), {
+    location: new URL(location.origin),
+    shapeInventory: {
+        answers: () => result.answers,
+        visibleResult: () => result,
+        selectProfile: id => profiles.push(id)
+    }
+});
+Object.defineProperty(globalThis, "navigator", { value: { onLine: true } });
+globalThis.confirm = () => true;
 const requests = [];
 let reply;
+let session = null;
 globalThis.fetch = async (url, init) => {
     const path = new URL(url, location.origin).pathname;
-    requests.push([path, JSON.parse(init.body)]);
+    if (path === "/api/auth/get-session") return Response.json(session && { user: session });
+    requests.push({ path, body: init?.body ? JSON.parse(init.body) : undefined, profile: init?.headers?.["X-SHAPE-Profile"] });
     return reply();
 };
 await import("../profile-client.mjs");
@@ -31,17 +45,20 @@ const email = field("account-email");
 const password = field("account-password");
 const code = field("account-code");
 const recover = field("recover-password");
-const status = field("profile-status");
+const status = field("auth-status");
 const dialog = field("profile-dialog");
+const save = field("save-results");
 async function submit(body, httpStatus = 200) {
     reply = () => Response.json(body, { status: httpStatus });
     await field("profile-auth").onsubmit({ preventDefault() {} });
     assert.equal(field("submit-auth").disabled, false);
 }
 
-reply = () => Response.json({}, { status: 401 });
-await field("save-results").onclick();
-assert.ok(dialog.open);
+assert.equal(field("profile-auth").hidden, false);
+assert.ok(!("signedIn" in dataset));
+await save.onclick();
+assert.equal(requests.length, 0);
+
 field("switch-auth").onclick();
 assert.ok(recover.hidden);
 field("switch-auth").onclick();
@@ -54,7 +71,8 @@ assert.ok(password.disabled && code.disabled);
 await submit({ message: "Too many attempts" }, 429);
 assert.match(status.textContent, /too many attempts/i);
 await submit({ success: true });
-assert.deepEqual(requests.at(-1), ["/api/auth/email-otp/request-password-reset", { email: email.value }]);
+assert.equal(requests.at(-1).path, "/api/auth/email-otp/request-password-reset");
+assert.deepEqual(requests.at(-1).body, { email: email.value });
 assert.ok(email.readOnly && !code.disabled && !password.disabled);
 assert.equal(password.autocomplete, "new-password");
 code.value = "123456";
@@ -68,35 +86,63 @@ await submit({ success: true });
 code.value = "012345";
 password.value = "test-new-password";
 await submit({ success: true });
-assert.deepEqual(requests.at(-1), ["/api/auth/email-otp/reset-password",
-    { email: email.value, otp: "012345", password: "test-new-password" }]);
+assert.equal(requests.at(-1).path, "/api/auth/email-otp/reset-password");
+assert.deepEqual(requests.at(-1).body, { email: email.value, otp: "012345", password: "test-new-password" });
 assert.equal(code.value + password.value, "");
-assert.match(status.textContent, /sign in.*save/i);
+assert.match(status.textContent, /reset.*sign in/i);
 assert.equal(password.autocomplete, "current-password");
 password.value = "test-new-password";
-await submit({ user: { id: "test" } });
-assert.equal(dialog.open, false);
-assert.deepEqual(requests.at(-1), ["/api/profile/results/v3", result]);
-assert.match(field("results-status").textContent, /results saved/i);
+session = { id: "test", email: email.value };
+await submit({ user: session });
+assert.ok("signedIn" in dataset);
+assert.deepEqual(profiles, ["test"]);
 
-// Closing the dialog while waiting for mail must not reopen it or advance a new visit.
 reply = () => Response.json({}, { status: 401 });
-await field("save-results").onclick();
-recover.onclick();
+await save.onclick();
+assert.ok(!("signedIn" in dataset));
+assert.match(status.textContent, /sign in.*save/i);
+password.value = "test-new-password";
+await submit({ user: session });
+assert.deepEqual(requests.at(-1), { path: "/api/profile/results/v3", body: result, profile: "test" });
+assert.match(field("results-status").textContent, /results saved/i);
+assert.deepEqual(profiles, ["test"]);
+
+// A pending result belongs to the profile that answered the inventory.
+reply = () => Response.json({}, { status: 401 });
+await save.onclick();
+session = { id: "other", email: "other@example.test" };
+email.value = session.email;
+password.value = "test-password";
+await submit({ user: session });
+assert.equal(requests.at(-1).path, "/api/auth/sign-in/email");
+assert.deepEqual(profiles, ["test", "other"]);
+
+// A response arriving after the account dialog closes cannot update it.
 const started = Promise.withResolvers();
 const delayed = Promise.withResolvers();
 reply = () => {
     started.resolve();
     return delayed.promise;
 };
-const firstVisit = field("profile-auth").onsubmit({ preventDefault() {} });
+const firstVisit = field("open-profile").onclick();
 await started.promise;
-assert.ok(field("submit-auth").disabled);
+assert.ok(dialog.open);
 dialog.close();
-reply = () => Response.json({}, { status: 401 });
-await field("save-results").onclick();
-delayed.resolve(Response.json({ success: true }));
+delayed.resolve(Response.json({ result: { updatedAt: "2026-12-12" } }));
 await firstVisit;
-assert.ok(dialog.open && code.disabled && !field("submit-auth").disabled);
+assert.ok(!dialog.open && field("view-saved").hidden);
+
+reply = () => Response.json({ success: true });
+await field("sign-out").onclick();
+assert.ok(!("signedIn" in dataset));
+assert.deepEqual(profiles, ["test", "other", null]);
 assert.equal(field("submit-auth").textContent, "Sign in");
-console.log("Passed code request, throttling, expiry, resend, reset, sign-in, pending save and dialog cancellation.");
+
+session = null;
+field("switch-auth").onclick();
+email.value = "new@example.test";
+password.value = "test-password";
+await submit({ user: { id: "new", email: email.value } });
+assert.ok(!("signedIn" in dataset));
+assert.match(status.textContent, /profile was created.*sign in/i);
+console.log("Passed account gating, code request, throttling, expiry, resend, reset, sign-in, profile-bound saves, dialog cancellation and sign-out.");

@@ -14,6 +14,7 @@ const back = byId("paper-back");
 const pageButtons = new Map();
 let selectedPage;
 let reading = false;
+let scanRevision = 0;
 
 for (const { number } of layout.pages) {
     const button = document.createElement("button");
@@ -157,6 +158,7 @@ async function importPhotos(input) {
     const files = [...input.files];
     input.value = "";
     if (!files.length || reading) return;
+    const revision = scanRevision;
     reading = true;
     update();
     const errors = [];
@@ -164,9 +166,11 @@ async function importPhotos(input) {
         status.textContent = "Reading photo " + (i+1) + " of " + files.length + "…";
         try {
             const page = await scan(file);
+            if (revision !== scanRevision) return;
             addPage(page);
             update();
         } catch (error) {
+            if (revision !== scanRevision) return;
             errors.push("Photo " + (i+1) + " — " + error.message);
         }
     }
@@ -176,12 +180,16 @@ async function importPhotos(input) {
 }
 
 function discard() {
+    scanRevision += 1;
+    reading = false;
     pages.clear();
     selectedPage = undefined;
     byId("paper-pages").replaceChildren();
     status.textContent = "";
     update();
 }
+
+window.addEventListener("shape-profile-changed", discard);
 
 for (const [button, input] of [[camera, byId("camera-file")], [upload, byId("paper-files")]]) {
     button.onclick = () => input.click();

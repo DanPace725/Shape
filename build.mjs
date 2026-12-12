@@ -35,7 +35,7 @@ if (!appEntry) throw new Error("The app entry point is missing from the build.")
 if (!profileEntry) throw new Error("The profile entry point is missing from the build.");
 let page = source
     .replace("    <!-- Gift Guide view -->", () => guide.trimEnd())
-    .replace('href="output/pdf/SHAPE-inventory.pdf"', `href="/assets/${paperFile}"`)
+    .replaceAll('href="output/pdf/SHAPE-inventory.pdf"', `href="/assets/${paperFile}"`)
     .replace("</body>", `    <script type="module" src="/assets/${basename(appEntry)}"></script>\n</body>`)
     .replace('src="pilot-results.js"', `src="/pilot-results.js?v=${pilotHash}"`)
     .replace("</body>", `    <script type="module" src="/assets/${basename(profileEntry)}"></script>\n</body>`);

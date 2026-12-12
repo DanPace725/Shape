@@ -121,6 +121,10 @@ app.use("/api/profile/*", async (c, next) => {
         if (error) return c.json({ error: "Profile sign-in is temporarily unavailable." }, 503);
         return c.json({ error: "Sign in to open your profile." }, 401);
     }
+    const expectedProfile = c.req.header("X-SHAPE-Profile");
+    if (expectedProfile && expectedProfile !== data.user.id) {
+        return c.json({ error: "Sign in to the profile that started this inventory." }, 401);
+    }
     c.set("userId", data.user.id);
     await next();
 });

@@ -8,9 +8,9 @@ Open **Menu → Upload results** or visit `/paper` for the photo scanner. It acc
 
 ## Testing the installed app
 
-Open **Menu → Install SHAPE** while online. After the service worker finishes installing, close and reopen the app in airplane mode. Check the questions, gift guide, blank PDF, scanner, scoring and result download. Reconnect to sign in or save to a profile.
+Sign in, open **Menu → Install SHAPE**, and wait for the offline status. Keep SHAPE open and turn on airplane mode. Check the questions, gift guide, blank PDF, scanner, scoring and result download. Close and reopen the app and check that it asks you to reconnect to open your profile.
 
-Keep a second tab open across a deployment. Pull down to refresh the first tab or choose **Menu → Refresh app**. Check that the updated page loads and the second tab keeps its answers. Once the new offline files are ready, check that the updated inventory also loads in airplane mode. API requests always go to the network.
+Keep a second tab open across a deployment. Pull down to refresh the first tab or choose **Menu → Refresh app**. Check that the updated page loads and the second tab keeps its answers. Once the new offline files are ready, check that the updated inventory still works if the signed-in tab loses its connection. API requests always go to the network.
 
 ## Updating the inventory
 

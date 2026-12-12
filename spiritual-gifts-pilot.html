@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-view="login">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -401,6 +401,7 @@
                 <details id="app-menu">
                     <summary>Menu</summary>
                     <div class="menu-items">
+                        <button id="instructions-open" type="button" aria-haspopup="dialog">Instructions</button>
                         <a href="/paper" data-route>Upload results</a>
                         <a class="paper-view" href="/" data-route>Digital inventory</a>
                         <a class="inventory-route" href="/gift-guide.html" data-route>Gift Guide</a>
@@ -492,6 +493,7 @@
                     <button id="resume-draft" type="button" hidden>Go to first unanswered</button>
                     <button id="remove-draft" type="button" hidden>Remove saved draft</button>
                 </div>
+                <button class="text-button" id="restore-earlier-draft" type="button" hidden>Restore an earlier draft</button>
             </div>
 
             <section aria-labelledby="questionnaire">
@@ -553,6 +555,35 @@
         </svg>
     </button>
 
+    <dialog class="profile-dialog instructions-dialog" id="instructions-dialog" aria-labelledby="instructions-title">
+        <header>
+            <h2 id="instructions-title">Instructions</h2>
+            <form method="dialog"><button class="secondary">Close</button></form>
+        </header>
+
+        <h3>Take the inventory in the app</h3>
+        <ol>
+            <li>On the inventory page, enter your name if you want it on your results. Choose one answer per question or leave it blank.</li>
+            <li>If you need to pause, choose <strong>Save and continue later</strong>. Return to the same browser and profile to pick up where you left off.</li>
+            <li>When you’re ready, choose <strong>Show my results</strong> at the bottom of the questions.</li>
+        </ol>
+        <p>To add SHAPE to your home screen, choose <strong>Menu</strong> → <strong>Install SHAPE</strong> if it appears.</p>
+
+        <h3>Print and scan the inventory</h3>
+        <ol>
+            <li><a href="output/pdf/SHAPE-inventory.pdf" download="SHAPE-inventory.pdf">Download the fillable PDF</a>. Print all 8 pages single-sided on US Letter paper and fill the answer circles with dark ink. You can also fill it in on a device, save a copy, and print the completed pages.</li>
+            <li>In SHAPE, choose <strong>Menu</strong> → <strong>Upload results</strong>. Enter your name if you want it on your results.</li>
+            <li>Lay each page flat and include all four black corner squares in the photo. Use <strong>Take a photo</strong> or <strong>Choose photos</strong> to add the pages.</li>
+            <li>Review the scanned answers, fix any unclear marks, and choose <strong>Apply and show my results</strong>.</li>
+        </ol>
+
+        <h3>Keep a copy of your results</h3>
+        <ol>
+            <li>Choose <strong>Download PDF</strong> on your results screen. Open that file to print or share it.</li>
+            <li>To keep your results in SHAPE, choose <strong>Save to profile</strong> while online. To find them later, open <strong>Profile</strong> and choose <strong>View saved results</strong>.</li>
+        </ol>
+    </dialog>
+
     <dialog class="profile-dialog" id="install-dialog" aria-labelledby="install-title">
         <h2 id="install-title">Install SHAPE</h2>
         <p>On iPhone or iPad, open SHAPE in Safari, tap Share, then choose <strong>Add to Home Screen</strong>.</p>
@@ -560,13 +591,13 @@
         <p id="offline-ready" role="status"></p>
         <form method="dialog"><button class="secondary">Close</button></form>
     </dialog>
-    <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="profile-heading">
-        <header>
-            <h2 id="profile-heading">Your profile</h2>
-            <form method="dialog"><button class="secondary">Close</button></form>
-        </header>
-        <p class="action-status" id="profile-status" role="status"></p>
-        <form id="profile-auth" hidden>
+    <main class="wrap login-view" id="login">
+        <h1 tabindex="-1">Welcome to SHAPE</h1>
+        <p>Sign in or create a profile to take the Spiritual Gifts Inventory.</p>
+        <noscript><p>Enable JavaScript to sign in to SHAPE.</p></noscript>
+        <p class="action-status" id="auth-status" role="status">Checking your session…</p>
+        <form id="profile-auth" method="post" hidden aria-labelledby="auth-heading">
+            <h2 id="auth-heading">Sign in</h2>
             <label class="profile-field" for="account-email">Email
                 <input id="account-email" name="email" type="email" autocomplete="email" maxlength="254" required>
             </label>
@@ -594,7 +625,14 @@
                 <button class="text-button" type="button" id="recover-password">Forgot password?</button>
             </div>
         </form>
-        <div id="profile-account" hidden>
+    </main>
+    <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="profile-heading">
+        <header>
+            <h2 id="profile-heading">Your profile</h2>
+            <form method="dialog"><button class="secondary">Close</button></form>
+        </header>
+        <p class="action-status" id="profile-status" role="status"></p>
+        <div>
             <p id="profile-email-label"></p>
             <p id="profile-saved-label"></p>
             <div class="profile-actions">
@@ -641,6 +679,7 @@
         const draftStatus = document.querySelector("#draft-status");
         const resumeDraft = document.querySelector("#resume-draft");
         const removeDraft = document.querySelector("#remove-draft");
+        const restoreEarlier = document.querySelector("#restore-earlier-draft");
         const results = document.querySelector("#results");
         const resultsHeading = document.querySelector("#results-heading");
         const resultTabs = [...document.querySelectorAll(".result-tabs [role='tab']")];
@@ -667,29 +706,28 @@
         let savedAt = null;
         let resultVersion = scoringVersion;
 
-        const draftKey = "shape-inventory-draft-v3";
+        const draftStorageKey = "shape-inventory-draft-v3";
         const legacyDraftKey = "shape-inventory-draft-v1";
-        const nameKey = "shape-participant-name";
-        const savedDraft = readDraft();
-        if (typeof savedDraft?.participantName === "string") {
-            nameInput.value = savedDraft.participantName;
-        } else if (!savedDraft) {
-            try {
-                nameInput.value = sessionStorage.getItem(nameKey) ?? "";
-            } catch { /* Storage is optional. */ }
-        }
+        let draftKey;
+        let nameKey;
+        let hasEarlierDraft = false;
 
-        function readDraft() {
+        function readDraft(key) {
             try {
-                const current = localStorage.getItem(draftKey);
-                const value = JSON.parse(current ?? localStorage.getItem(legacyDraftKey));
-                if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-                return current !== null ? value : Object.fromEntries(
-                    Object.entries(value).map(([key, answer]) => [key, upgradeV2Answer(answer)])
-                );
+                const value = JSON.parse(localStorage.getItem(key));
+                return value && typeof value === "object" && !Array.isArray(value) ? value : null;
             } catch {
                 return null;
             }
+        }
+
+        function earlierDraft() {
+            const current = readDraft(draftStorageKey);
+            if (current) return current;
+            const legacy = readDraft(legacyDraftKey);
+            return legacy && Object.fromEntries(
+                Object.entries(legacy).map(([key, answer]) => [key, upgradeV2Answer(answer)])
+            );
         }
 
         function showDraftStatus(message) {
@@ -713,6 +751,7 @@
         }
 
         function rememberName(name) {
+            if (!nameKey) return;
             try {
                 if (name) sessionStorage.setItem(nameKey, name);
                 else sessionStorage.removeItem(nameKey);
@@ -748,7 +787,6 @@
                 choice.querySelector("span").textContent = label;
                 input.name = "q" + item;
                 input.value = value;
-                input.checked = savedDraft?.[input.name] === value;
                 options.append(choice);
             }
             clear.hidden = !field.querySelector("input:checked");
@@ -974,6 +1012,7 @@
             const answered = Array.from(answers.keys()).length;
             progress.value = answered;
             progressLabel.textContent = answered + " of " + progress.max + " answered";
+            restoreEarlier.hidden = !hasEarlierDraft || answered > 0;
 
             if (!results.hidden && !savedAt) {
                 resultsStatus.textContent = "";
@@ -1011,10 +1050,12 @@
 
         form.addEventListener("submit", event => {
             event.preventDefault();
+            if (!draftKey) return;
             openResults(calculateCategories(new FormData(form)));
         });
 
         saveDraft.addEventListener("click", () => {
+            if (!draftKey) return;
             const answers = new FormData(form);
             if (answers.keys().next().done) {
                 showDraftStatus("Answer at least one question to save a draft.");
@@ -1025,7 +1066,7 @@
                     ...Object.fromEntries(answers), participantName: nameInput.value.trim()
                 }));
                 removeDraft.hidden = false;
-                showDraftStatus("Draft saved. Return in this browser to continue.");
+                showDraftStatus("Draft saved. Sign in to this profile in the same browser to continue.");
             } catch {
                 showDraftStatus("This browser couldn’t save your draft. You can keep answering on this page.");
             }
@@ -1041,7 +1082,6 @@
 
         removeDraft.addEventListener("click", () => {
             try {
-                localStorage.removeItem(legacyDraftKey);
                 localStorage.removeItem(draftKey);
                 rememberName("");
                 saveDraft.focus();
@@ -1053,38 +1093,77 @@
             }
         });
 
+        function setAnswer(key, value) {
+            const options = form.elements.namedItem(key);
+            for (const option of options) option.checked = option.value === value;
+            options[0].closest("fieldset").querySelector(".clear-answer").hidden = !options.value;
+        }
+
+        function fillDraft(draft) {
+            for (const item of questionOrder) setAnswer("q" + item, draft?.["q" + item]);
+            nameInput.value = typeof draft?.participantName === "string" ? draft.participantName : "";
+            refresh();
+            resumeDraft.hidden = progress.value === 0 || progress.value === progress.max;
+            removeDraft.hidden = !draft;
+            if (draft) showDraftStatus("Draft restored from this browser.");
+        }
+
+        function selectProfile(profileId) {
+            draftKey = profileId ? draftStorageKey + ":" + profileId : null;
+            nameKey = profileId ? "shape-participant-name:" + profileId : null;
+            savedAt = null;
+            setResultName("");
+            categoryResults = [];
+            results.hidden = true;
+            rankedResults.replaceChildren();
+            resultGroups.replaceChildren();
+            draftFeedback.hidden = true;
+            const draft = draftKey && readDraft(draftKey);
+            hasEarlierDraft = Boolean(draftKey && !draft && earlierDraft());
+            fillDraft(draft);
+            if (!draft && nameKey) {
+                try {
+                    nameInput.value = sessionStorage.getItem(nameKey) ?? "";
+                } catch { /* Storage is optional. */ }
+            }
+        }
+
+        restoreEarlier.addEventListener("click", () => {
+            if (!draftKey || progress.value > 0) return;
+            const draft = earlierDraft();
+            if (!draft) {
+                hasEarlierDraft = false;
+                refresh();
+                return;
+            }
+            if (!confirm("Move the earlier draft from this browser to your signed-in profile on this device?")) return;
+            try {
+                localStorage.setItem(draftKey, JSON.stringify(draft));
+                localStorage.removeItem(draftStorageKey);
+                localStorage.removeItem(legacyDraftKey);
+                hasEarlierDraft = false;
+                fillDraft(draft);
+                (resumeDraft.hidden ? saveDraft : resumeDraft).focus();
+            } catch {
+                showDraftStatus("This browser couldn’t restore the earlier draft. Please try again.");
+            }
+        });
+
         window.shapeInventory = {
+            selectProfile,
             applyPaper(rows) {
-                for (const { key, value } of rows) {
-                    const options = form.elements.namedItem(key);
-                    for (const option of options) option.checked = option.value === value;
-                    options[0].closest("fieldset").querySelector(".clear-answer").hidden = value === "";
-                }
+                for (const { key, value } of rows) setAnswer(key, value);
                 answerChanged();
                 form.requestSubmit();
             },
             answers: () => Object.fromEntries(new FormData(form)),
             visibleResult: () => ({ categories: categoryResults, updatedAt: savedAt, version: resultVersion, participantName: resultName }),
-            showSaved: result => openResults(result.categories, result.updatedAt, result.version, result.participantName),
-            hideSaved: () => {
-                if (!savedAt) return;
-                savedAt = null;
-                setResultName("");
-                categoryResults = [];
-                results.hidden = true;
-                rankedResults.replaceChildren();
-                resultGroups.replaceChildren();
-            }
+            showSaved: result => openResults(result.categories, result.updatedAt, result.version, result.participantName)
         };
 
         progress.max = questionOrder.length;
         form.hidden = false;
         refresh();
-        if (savedDraft && progress.value > 0) {
-            resumeDraft.hidden = progress.value === progress.max;
-            removeDraft.hidden = false;
-            showDraftStatus("Draft restored from this browser.");
-        }
     </script>
 </body>
 </html>
