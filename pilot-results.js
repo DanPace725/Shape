@@ -56,15 +56,16 @@
         }
     ];
 
+    const frequencyRatings = [
+        ["0", "Never"],
+        ["1", "Rarely"],
+        ["2", "Sometimes"],
+        ["3", "Often"],
+        ["4", "Very often"]
+    ];
     const choices = {
-        frequency: [
-            ["unsure", "Unsure"],
-            ["0", "Never"],
-            ["1", "Rarely"],
-            ["2", "Sometimes"],
-            ["3", "Often"],
-            ["4", "Very often"]
-        ],
+        frequency: [["unsure", "Unsure or no opportunity"], ...frequencyRatings],
+        feedback: [["unsure", "Unsure or no feedback"], ...frequencyRatings],
         interest: [
             ["unsure", "Unsure"],
             ["0", "Not at all"],
@@ -75,14 +76,24 @@
         ]
     };
     const maxRating = 4;
-    const maxScore = 2 * maxRating;
+    const scoringVersion = 2;
+    const maxScore = 100;
+    const evidencePenalties = { interestPercent: 5, feedbackPercent: 15 };
+
+    function scoreLimit(version) {
+        return version === 1 ? 2 * maxRating : maxScore;
+    }
+
+    function formatScore(score) {
+        return score === null ? "Incomplete" : String(Number(score.toFixed(2)));
+    }
 
     const itemTypes = new Map();
     for (const { families } of groups) {
         for (const family of families) {
             for (const item of family.frequency) itemTypes.set(item, "frequency");
             itemTypes.set(family.interest, "interest");
-            itemTypes.set(family.feedback, "frequency");
+            itemTypes.set(family.feedback, "feedback");
         }
     }
 
@@ -95,9 +106,7 @@
     }
 
     function numericRating(value) {
-        if (!value) return null;
-        const rating = Number(value);
-        return Number.isInteger(rating) && rating >= 0 && rating <= maxRating ? rating : null;
+        return /^[0-4]$/.test(value) ? Number(value) : null;
     }
 
     function displayRating(type, value) {
@@ -105,11 +114,25 @@
         return rating === null ? answerLabel(type, value) : rating + " / " + maxRating;
     }
 
+    function evidenceScore(first, second, interest, feedback, penalties = evidencePenalties) {
+        if ([first, second, interest, feedback].includes(null)) return null;
+        const base = maxScore * (first + second + interest + feedback) / (4 * maxRating);
+        // Express the percentage multiplier as a fraction so equal scores tie exactly.
+        const scale = 100 * maxRating;
+        const deduction = penalties.interestPercent * (maxRating - interest)
+            + penalties.feedbackPercent * (maxRating - feedback);
+        return base * (scale - deduction) / scale;
+    }
+
     function scoreFamily(family, answers) {
-        const [first, second] = family.frequency.map(item => numericRating(answers.get("q" + item)));
-        const score = first === null || second === null ? null : first + second;
-        const interest = displayRating("interest", answers.get("q" + family.interest));
-        const feedback = displayRating("frequency", answers.get("q" + family.feedback));
+        const experienceAnswers = family.frequency.map(item => answers.get("q" + item));
+        const interestAnswer = answers.get("q" + family.interest);
+        const feedbackAnswer = answers.get("q" + family.feedback);
+        const [first, second] = experienceAnswers.map(numericRating);
+        const score = evidenceScore(first, second, numericRating(interestAnswer), numericRating(feedbackAnswer));
+        const experience = experienceAnswers.map(value => displayRating("frequency", value));
+        const interest = displayRating("interest", interestAnswer);
+        const feedback = displayRating("feedback", feedbackAnswer);
         const details = family.detail ? [family.detail] : [];
         if (family.frequencyLabels) {
             for (const item of family.frequency) {
@@ -117,7 +140,7 @@
                 details.push(family.frequencyLabels[item] + " — " + answer);
             }
         }
-        return { name: family.name, score, interest, feedback, details };
+        return { name: family.name, score, experience, interest, feedback, details };
     }
 
     function calculateCategories(answers) {
@@ -142,7 +165,7 @@
         });
     }
 
-    const pilot = { choices, itemTypes, maxRating, maxScore, calculateCategories, rankResults };
+    const pilot = { groups, choices, itemTypes, maxRating, scoringVersion, scoreLimit, formatScore, evidenceScore, calculateCategories, rankResults };
     if (typeof module === "object" && module.exports) module.exports = pilot;
     else root.ShapePilot = pilot;
 })(globalThis);

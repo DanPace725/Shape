@@ -355,7 +355,7 @@
             <section aria-labelledby="questionnaire">
                 <header class="section-heading">
                     <h2 id="questionnaire">Questions</h2>
-                    <p>For questions about what you did or what others said or asked, think about the past year and the chances you had. Choose <strong>Unsure</strong> if you had too few chances to tell. For questions about interest, think about what you’d like to do now.</p>
+                    <p>Think about the past year for questions about what you did and what others said or asked. Choose the <strong>Unsure</strong> option if you had too little opportunity or feedback to tell. For interest, think about what you’d like to do now.</p>
                 </header>
                 <div id="questions"></div>
             </section>
@@ -369,10 +369,15 @@
             <h2 id="results-heading" tabindex="-1">Your results</h2>
             <p id="saved-result-date" class="results-intro" hidden></p>
             <p class="results-intro">Choose a few possibilities to explore in your group. If you share a story, talk about what happened, how it affected others, and what you’re still wondering about.</p>
-            <p class="results-intro">Each score adds your two frequency ratings for that gift, from 0 to 8. A skipped or <strong>Unsure</strong> frequency answer leaves the score incomplete. Interest and feedback are each rated from 0 to 4 and shown separately.</p>
-            <div class="profile-actions" id="result-actions" hidden>
-                <button class="secondary" id="save-results" type="button">Save to profile</button>
-                <button class="secondary" id="download-results" type="button">Download PDF</button>
+            <p class="results-intro" id="weighted-score-note">The evidence score (0–100) combines your two experience ratings, your interest, and the feedback you report. Lower ratings for interest and feedback reduce the score, with feedback having the larger effect. Each gift needs all four ratings to receive a score.</p>
+            <p class="results-intro" id="weighted-score-meaning">These scores reflect what you’ve noticed so far. Use them as a starting point for reflection and group discussion.</p>
+            <p class="results-intro" id="legacy-score-note" hidden>This saved result uses the earlier 0–8 score from the two experience ratings. Interest and feedback are shown separately.</p>
+            <div id="result-actions" hidden>
+                <div class="profile-actions">
+                    <button class="secondary" id="save-results" type="button">Save to profile</button>
+                    <button class="secondary" id="download-results" type="button">Download PDF</button>
+                </div>
+                <p class="results-intro" id="save-results-note">Saving keeps your answers and latest results in your profile.</p>
             </div>
             <p class="action-status" id="results-status" role="status"></p>
             <div class="result-tabs" role="tablist" aria-label="Result views">
@@ -551,7 +556,7 @@
             50, 70, 68, 80, 52, 54, 53, 87
         ];
 
-        const { choices, itemTypes, maxScore, calculateCategories, rankResults } = window.ShapePilot;
+        const { choices, itemTypes, scoringVersion, scoreLimit, formatScore, calculateCategories, rankResults } = window.ShapePilot;
 
         const form = document.querySelector("#inventory");
         const progress = document.querySelector("#progress");
@@ -569,9 +574,14 @@
         const questions = document.querySelector("#questions");
         const savedResultDate = document.querySelector("#saved-result-date");
         const saveResults = document.querySelector("#save-results");
+        const saveResultsNote = document.querySelector("#save-results-note");
+        const weightedScoreNote = document.querySelector("#weighted-score-note");
+        const weightedScoreMeaning = document.querySelector("#weighted-score-meaning");
+        const legacyScoreNote = document.querySelector("#legacy-score-note");
         const resultsStatus = document.querySelector("#results-status");
         let categoryResults = [];
         let savedAt = null;
+        let resultVersion = scoringVersion;
 
         for (const [index, item] of questionOrder.entries()) {
             const questionNumber = index + 1;
@@ -612,7 +622,10 @@
 
         function resultTable(families, category) {
             const ranked = !category;
+            const weighted = resultVersion !== 1;
+            const maxScore = scoreLimit(resultVersion);
             const rankHeader = ranked ? '<th class="rank-column" scope="col">Rank</th>' : "";
+            const experienceHeader = weighted ? '<th scope="col">Experience</th>' : "";
             let caption = "";
             if (category) {
                 const label = category.average === null ? "No complete scores" : "Average " + category.average.toFixed(1) + " / " + maxScore;
@@ -623,15 +636,16 @@
             const rows = families.map(family => {
                 const rank = ranked ? `<td>${family.rank ?? "—"}</td>` : "";
                 const details = family.details.map(detail => `<small>${detail}</small>`).join("");
-                const score = family.score === null ? "Incomplete" : family.score + " / " + maxScore;
+                const score = family.score === null ? "Incomplete" : formatScore(family.score) + " / " + maxScore;
+                const experience = weighted ? `<td>${family.experience.map(answer => `<div>${answer}</div>`).join("")}</td>` : "";
                 return `<tr>${rank}<th scope="row">${family.name}${details}</th><td>${score}</td>
-                    <td>${family.interest}</td><td>${family.feedback}</td></tr>`;
+                    ${experience}<td>${family.interest}</td><td>${family.feedback}</td></tr>`;
             }).join("");
 
             const label = ranked ? "Ranked gift results" : category.name + " results";
             return `<div class="result-group${ranked ? " ranked-group" : ""}" role="region" aria-label="${label}" tabindex="0"><table>${caption}
                 <thead><tr>${rankHeader}<th class="gift-column" scope="col">Gift family</th>
-                <th class="score-column" scope="col">Score</th><th scope="col">Interest</th><th scope="col">Feedback</th></tr></thead>
+                <th class="score-column" scope="col">${weighted ? "Evidence score" : "Score"}</th>${experienceHeader}<th scope="col">Interest</th><th scope="col">Feedback</th></tr></thead>
                 <tbody>${rows}</tbody></table></div>`;
         }
 
@@ -711,7 +725,9 @@
             context.font = "11px Segoe UI, system-ui, sans-serif";
             context.fillStyle = "#566458";
             context.textBaseline = "middle";
-            for (let tick = 2; tick <= maxScore; tick += 2) {
+            const maxScore = scoreLimit(resultVersion);
+            const step = maxScore / 4;
+            for (let tick = step; tick <= maxScore; tick += step) {
                 const distance = radius * tick / maxScore;
                 tracePolygon(context, axes.map(axis => pointAt(axis, distance)));
                 context.stroke();
@@ -783,11 +799,17 @@
             }
         }
 
-        function openResults(categories, timestamp = null) {
+        function openResults(categories, timestamp = null, version = scoringVersion) {
             savedAt = timestamp;
+            resultVersion = version;
+            const legacy = version === 1;
+            weightedScoreNote.hidden = legacy;
+            weightedScoreMeaning.hidden = legacy;
+            legacyScoreNote.hidden = !legacy;
             savedResultDate.hidden = !savedAt;
             savedResultDate.textContent = savedAt ? "Saved " + new Date(savedAt).toLocaleString() : "";
             saveResults.hidden = Boolean(savedAt);
+            saveResultsNote.hidden = Boolean(savedAt);
             resultsStatus.textContent = "";
             results.hidden = false;
             selectResultTab(resultTabs[0]);
@@ -803,8 +825,8 @@
 
         window.shapeInventory = {
             answers: () => Object.fromEntries(new FormData(form)),
-            visibleResult: () => ({ categories: categoryResults, updatedAt: savedAt }),
-            showSaved: result => openResults(result.categories, result.updatedAt),
+            visibleResult: () => ({ categories: categoryResults, updatedAt: savedAt, version: resultVersion }),
+            showSaved: result => openResults(result.categories, result.updatedAt, result.version),
             hideSaved: () => {
                 if (!savedAt) return;
                 savedAt = null;

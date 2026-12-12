@@ -153,12 +153,13 @@ app.post("/api/profile/results", async c => {
     const userId = c.get("userId");
     const categories = pilot.calculateCategories(answers);
     const { rows } = await withProfile(userId, connection => connection.query(
-        `INSERT INTO public.shape_results (user_id, version, categories)
-         VALUES ($1, 1, $2::jsonb)
+        `INSERT INTO public.shape_results (user_id, version, categories, answers)
+         VALUES ($1, $2, $3::jsonb, $4::jsonb)
          ON CONFLICT (user_id) DO UPDATE
-         SET version = EXCLUDED.version, categories = EXCLUDED.categories, updated_at = now()
+         SET version = EXCLUDED.version, categories = EXCLUDED.categories,
+             answers = EXCLUDED.answers, updated_at = now()
          RETURNING ${resultColumns}`,
-        [userId, JSON.stringify(categories)]
+        [userId, pilot.scoringVersion, JSON.stringify(categories), JSON.stringify(Object.fromEntries(answers))]
     ));
     return c.json({ result: rows[0] });
 });
