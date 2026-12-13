@@ -58,9 +58,9 @@
         53: "How often did you help someone new get settled and join in?",
         54: "How interested are you in spending time with people who are struggling?",
         55: "How often did you feel God might be giving you something to say to help others find hope or see what needed to change?",
-        56: "How often have you been able to interpret something spoken in another language that you do not know?",
+        56: "How often have you been able to interpret something spoken in a language you didn’t know?",
         58: "How often has someone told you they felt better or recovered after you prayed with them?",
-        59: "During prayer or worship, how often did you speak in a way that you or others understood as speaking in a different language?",
+        59: "During prayer or worship, how often did you speak in what you or others understood to be a language you hadn’t learned?",
         60: "How often did you have a dream or vision that made you wonder if it had a spiritual meaning?",
         61: "How often did you share something with others that you sensed came from God to correct and build up the church?",
         62: "How interested are you in sharing words you sense God may be prompting, so others can weigh them?",
@@ -69,7 +69,7 @@
         65: "When someone was sick or injured, how often did you pray with them for healing?",
         66: "How often did you join others in praying for someone’s healing, for example by laying on hands or anointing with oil?",
         67: "How interested are you in praying with people who are sick or injured?",
-        70: "How interested are you in speaking in a different language or interpreting languages during prayer or worship?",
+        70: "During prayer or worship, how interested are you in speaking in a language you haven’t learned or interpreting a message in a language you don’t know?",
         71: "How often has someone told you that your advice helped them find a good way forward?",
         72: "How often has someone told you that a connection or detail you pointed out helped them understand something?",
         73: "How often has someone asked you to help them weigh whether something was from God?",
@@ -90,7 +90,7 @@
         88: "How often has someone told you that you helped them feel welcome or included?",
         89: "How often have people asked you to keep praying for them or for a need?",
         90: "How often has someone told you that your trust in God helped them act with trust too?",
-        92: "How often has someone told you that a message that you spoke or interpreted in a different language helped them?"
+        92: "How often has someone told you they were helped by a message you spoke in a language you hadn’t learned or interpreted from a language you didn’t know?"
     };
 
     const questionOrder = [

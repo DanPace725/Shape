@@ -161,7 +161,7 @@ Use this copy to review and edit the pilot questions. Item IDs are stable refere
 
 ### Tongues and Interpretation
 
-- **Frequency (ID 59; printed question 66, page 6)** During prayer or worship, how often did you speak in a way that you or others understood as speaking in a different language?
-- **Frequency (ID 56; printed question 24, page 3)** How often have you been able to interpret something spoken in another language that you do not know?
-- **Interest (ID 70; printed question 83, page 8)** How interested are you in speaking in a different language or interpreting languages during prayer or worship?
-- **Feedback (ID 92; printed question 54, page 5)** How often has someone told you that a message that you spoke or interpreted in a different language helped them?
+- **Frequency (ID 59; printed question 66, page 6)** During prayer or worship, how often did you speak in what you or others understood to be a language you hadn’t learned?
+- **Frequency (ID 56; printed question 24, page 3)** How often have you been able to interpret something spoken in a language you didn’t know?
+- **Interest (ID 70; printed question 83, page 8)** During prayer or worship, how interested are you in speaking in a language you haven’t learned or interpreting a message in a language you don’t know?
+- **Feedback (ID 92; printed question 54, page 5)** How often has someone told you they were helped by a message you spoke in a language you hadn’t learned or interpreted from a language you didn’t know?
