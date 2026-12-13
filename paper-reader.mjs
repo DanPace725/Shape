@@ -99,6 +99,18 @@ function identify(pixels, width, height, layout) {
 }
 
 const ring = Array.from({ length: 36 }, (_, i) => [Math.cos(i*Math.PI/18), Math.sin(i*Math.PI/18)]);
+
+function darkCoverage(isDark, radius, step) {
+    const extent = Math.floor(radius / step) * step;
+    let dark = 0, total = 0;
+    for (let dx = -extent; dx <= extent; dx += step) for (let dy = -extent; dy <= extent; dy += step) {
+        if (dx * dx + dy * dy > radius * radius) continue;
+        if (isDark(dx, dy)) dark++;
+        total++;
+    }
+    return dark / total;
+}
+
 function measure(sample, x, y, radius) {
     // Find the printed rim near the predicted location. Check the white space
     // just outside it so a shadow alone cannot count as an answer.
@@ -113,13 +125,13 @@ function measure(sample, x, y, radius) {
         if (contrast > best.contrast) best = { contrast, white: white / ring.length, dx, dy };
     }
     if (best.white < 95 || best.contrast < 26) return null;
-    let dark = 0, total = 0;
-    for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) {
-        if (i*i + j*j > 10) continue;
-        if (sample(x+best.dx+i, y+best.dy+j) < best.white * 0.76) dark++;
-        total++;
-    }
-    return dark / total;
+
+    const isDark = (dx, dy) => sample(x + best.dx + dx, y + best.dy + dy) < best.white * 0.76;
+    // Leave a margin for the printed rim and keep the center check for compact marks.
+    return {
+        interior: darkCoverage(isDark, radius - 1.4, 0.5),
+        center: darkCoverage(isDark, Math.sqrt(10), 1)
+    };
 }
 
 export function readPage(pixels, width, height, layout) {
@@ -127,10 +139,11 @@ export function readPage(pixels, width, height, layout) {
     let unreadable = 0;
     const rows = page.rows.map(row => {
         const marks = layout.columns.map(x => measure(sample, x, row.y, layout.radius));
-        const filled = marks.findIndex(mark => mark >= 0.60);
+        const filled = marks.findIndex(mark => mark && (mark.interior > 0.50 || mark.center >= 0.60));
         const missing = marks.includes(null);
         if (missing) unreadable++;
-        const uncertain = missing || marks.some((mark, i) => i !== filled && mark > 0.07);
+        const uncertain = missing || marks.some((mark, i) => i !== filled &&
+            (mark.interior > 0.07 || mark.center > 0.07));
         const value = uncertain ? null : filled < 0 ? "" : layout.choices[row.type][filled][0];
         return { ...row, value };
     });

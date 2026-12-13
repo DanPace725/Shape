@@ -63,7 +63,7 @@ async function getResult(profileId, submission) {
         error.status = response.status;
         throw error;
     }
-    return data.result;
+    return submission ? data : data.result;
 }
 
 function setMode(next, message = "", focus = true) {
@@ -115,12 +115,14 @@ function unlockInventory(user) {
     activeUser = user;
     form.hidden = true;
     root.dataset.signedIn = "";
+    window.dispatchEvent(new CustomEvent("shape-workshop-profile", { detail: user.id }));
     window.dispatchEvent(new Event("shape-session-change"));
 }
 
 function lockInventory(message, clearInventory = false) {
     activeUser = null;
     delete root.dataset.signedIn;
+    window.dispatchEvent(new CustomEvent("shape-workshop-profile", { detail: null }));
     if (clearInventory) {
         selectInventoryProfile(null);
         pendingSave = null;
@@ -181,8 +183,12 @@ async function saveResults(submission) {
     resultsStatus.textContent = "Saving your results…";
     saveButton.disabled = true;
     try {
-        await getResult(user.id, submission);
-        if (user === activeUser) resultsStatus.textContent = "Results saved to your profile.";
+        const saved = await getResult(user.id, submission);
+        if (user === activeUser) {
+            resultsStatus.textContent = saved.workshop?.shared ? "Results saved and shared with workshop leaders."
+                : saved.workshop ? "Results saved privately." : "Results saved to your profile.";
+            if (saved.workshop) window.shapeWorkshops?.saved(saved.workshop);
+        }
     } catch (error) {
         if (user !== activeUser) return;
         if (error.status === 401) {
@@ -190,7 +196,9 @@ async function saveResults(submission) {
             pendingSave = { profileId: user.id, submission };
             lockInventory("Your session ended. Sign in again to save your results.");
         } else {
-            resultsStatus.textContent = "Your results couldn’t be saved. Please try again.";
+            resultsStatus.textContent = error.status === 400 || error.status === 404 || error.status === 409
+                ? error.message : "Your results couldn’t be saved. Please try again.";
+            if (error.status === 409 && submission.workshop) window.shapeWorkshops?.saved();
         }
     } finally {
         saveButton.disabled = !navigator.onLine;
@@ -315,7 +323,8 @@ passwordReveal.addEventListener("click", () => setPasswordVisibility(password.ty
 passwordReveal.hidden = false;
 profileButton.addEventListener("click", () => openProfile());
 saveButton.addEventListener("click", () => saveResults({
-    answers: inventory.answers(), participantName: inventory.visibleResult().participantName
+    answers: inventory.answers(), participantName: inventory.visibleResult().participantName,
+    workshop: window.shapeWorkshops?.selection()
 }));
 viewSaved.addEventListener("click", () => {
     const result = savedResult;

@@ -1,3 +1,5 @@
+import "./workshop-client.mjs";
+
 const byId = id => document.getElementById(id);
 const root = document.documentElement;
 const menu = byId("app-menu");
@@ -7,10 +9,12 @@ const headings = {
     login: document.querySelector(".login-view h1"),
     inventory: document.querySelector(".digital-view h1"),
     paper: document.querySelector(".paper-view h1"),
+    leaders: document.querySelector(".leaders-view h1"),
     guide: document.querySelector(".guide-view h1")
 };
-const titles = { login: "Welcome to SHAPE", inventory: inventoryTitle, paper: "Upload results | SHAPE", guide: "Gift Guide | SHAPE" };
-const positions = { paper: 0, inventory: 0 };
+const titles = { login: "Welcome to SHAPE", inventory: inventoryTitle, paper: "Upload results | SHAPE",
+    guide: "Gift Guide | SHAPE", leaders: "Leader dashboard | SHAPE" };
+const positions = { paper: 0, inventory: 0, leaders: 0 };
 const returnFocus = {};
 const scrollTopButton = byId("scroll-top");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -21,6 +25,7 @@ function routeView(path) {
     if (path === "/gift-guide.html") return "guide";
     if (!("signedIn" in root.dataset)) return "login";
     if (path === "/paper") return "paper";
+    if (path === "/leaders") return "leaders";
     return "inventory";
 }
 
@@ -71,6 +76,13 @@ function renderView() {
             byId("paper-status").textContent = "The scanner couldn’t load. Reconnect and try again.";
         });
     }
+    if (changed && view === "leaders") {
+        import("./leader-client.mjs").then(module => {
+            if (view === "leaders") module.openDashboard();
+        }).catch(() => {
+            byId("leader-status").textContent = "The dashboard couldn’t load. Reconnect and try again.";
+        });
+    }
     if (view === "guide") {
         renderGuide();
     } else if (changed && previous) {
@@ -84,6 +96,8 @@ function renderView() {
 
 function goTo(path) {
     const url = new URL(path, location.href);
+    const invite = new URLSearchParams(location.search).get("workshop");
+    if (invite && !url.searchParams.has("workshop")) url.searchParams.set("workshop", invite);
     const next = routeView(url.pathname);
     let state = null;
     if (view !== next) returnFocus[view] = document.activeElement;
@@ -106,6 +120,10 @@ document.addEventListener("click", event => {
 });
 window.addEventListener("popstate", () => renderView());
 window.addEventListener("shape-session-change", renderView);
+window.addEventListener("shape-workshop-result", event => {
+    if (view !== "inventory") goTo("/");
+    window.shapeInventory.showSaved(event.detail);
+});
 window.addEventListener("shape-profile-changed", () => {
     for (const page of Object.keys(positions)) {
         positions[page] = 0;

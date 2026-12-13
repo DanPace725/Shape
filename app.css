@@ -1,8 +1,9 @@
 html:not([data-view="inventory"]) .digital-view,
 html:not([data-view="paper"]) .paper-view,
 html:not([data-view="guide"]) .guide-view,
+html:not([data-view="leaders"]) .leaders-view,
 html:not([data-view="login"]) .login-view,
-html:is([data-view="guide"], [data-view="login"]) .inventory-route,
+html:is([data-view="guide"], [data-view="leaders"], [data-view="login"]) .inventory-route,
 html:not([data-signed-in]) :is(#app-menu, #open-profile, #offline) { display: none; }
 h1:focus, .page-heading:focus { outline: none; }
 .site-links { position: relative; font-size: 0.94rem; }
@@ -18,6 +19,27 @@ h1:focus, .page-heading:focus { outline: none; }
 }
 .login-view h2 { font-size: 1.6rem; }
 #restore-earlier-draft { grid-column: 1 / -1; justify-self: start; }
+.workshop-notice, .workshop-sharing, .leader-card {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+.workshop-sharing legend { font-weight: 700; }
+.workshop-sharing p { margin: 0 0 0.5rem; }
+.workshop-help-choice { margin-top: 0.6rem; }
+#result-actions:has(#save-results[hidden]) .workshop-sharing { display: none; }
+.leader-consent { display: block; margin: 0.75rem 0; }
+.leader-list { padding: 0; list-style: none; }
+.leader-list li { margin-block: 0.55rem; }
+.leader-list .secondary { max-width: 100%; white-space: normal; text-align: start; }
+#leader-workspace select { max-width: 100%; padding: 0.45rem; color: var(--ink); background: var(--field); }
+#leader-detail h2 { margin-top: 0.65rem; }
+#leader-questions .profile-field { margin-block: 0.75rem; }
+#leader-questions [data-review] { padding-inline-start: 0.6rem; border-inline-start: 3px solid var(--focus); }
+#leader-status, #leader-import-status { white-space: pre-line; }
+#workshop-profile-id, #leader-claim-value { overflow-wrap: anywhere; }
 .short-label, html[data-view="paper"] .menu-items a[href="/paper"] { display: none; }
 #open-profile {
     display: grid;

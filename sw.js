@@ -1,6 +1,6 @@
 // The build supplies CACHE_NAME and ASSETS for this release.
 const publicAssets = new Set(ASSETS.map(path => new URL(path, self.location.origin).href));
-const appRoutes = new Set(["/", "/index.html", "/spiritual-gifts-pilot.html", "/paper", "/gift-guide.html"]);
+const appRoutes = new Set(["/", "/index.html", "/spiritual-gifts-pilot.html", "/paper", "/leaders", "/gift-guide.html"]);
 
 self.addEventListener("install", event => {
     event.waitUntil((async () => {

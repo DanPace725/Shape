@@ -398,6 +398,7 @@
                 <a class="paper-view" href="/" data-route aria-label="Back to inventory">← <span class="wide-label">Inventory</span><span class="short-label">Back</span></a>
                 <a class="digital-view guide-link" href="/gift-guide.html" data-route>Gift Guide</a>
                 <a class="guide-view" href="/" data-route data-guide-back aria-label="Back to inventory">← Back<span class="wide-label"> to inventory</span></a>
+                <a class="leaders-view" href="/" data-route aria-label="Back to inventory">← <span class="wide-label">Inventory</span><span class="short-label">Back</span></a>
                 <details id="app-menu">
                     <summary>Menu</summary>
                     <div class="menu-items">
@@ -405,6 +406,7 @@
                         <a href="/paper" data-route>Upload results</a>
                         <a class="paper-view" href="/" data-route>Digital inventory</a>
                         <a class="inventory-route" href="/gift-guide.html" data-route>Gift Guide</a>
+                        <a id="leaders-link" href="/leaders" data-route hidden>Leader dashboard</a>
                         <button id="refresh-app" type="button">Refresh app</button>
                         <button id="install-open" type="button" hidden>Install SHAPE</button>
                         <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" hidden>
@@ -445,9 +447,10 @@
     </header>
     <main class="wrap inventory-route">
         <noscript><p>Enable JavaScript to complete this inventory and see your results.</p></noscript>
+        <p class="workshop-notice" id="inventory-workshop-notice" hidden></p>
 
         <div class="profile-field participant">
-            <label for="participant-name">Your name <span>(optional)</span></label>
+            <label for="participant-name">Your name <span id="participant-name-note">(optional)</span></label>
             <input id="participant-name" type="text" autocomplete="name" maxlength="80" dir="auto">
         </div>
 
@@ -515,6 +518,16 @@
             <p id="saved-result-date" class="results-intro" hidden></p>
             <p id="evidence-note" class="results-intro" hidden>Scores summarize your current self-reported evidence. Coverage counts the answers you could assess. Gifts with a skipped question stay unscored, and gifts with four unsure answers appear as Unexplored.</p>
             <div id="result-actions" hidden>
+                <fieldset class="workshop-sharing" id="workshop-sharing" hidden>
+                    <legend>Workshop sharing</legend>
+                    <p id="workshop-sharing-note"></p>
+                    <label><input id="workshop-private" type="checkbox"> Keep my results private</label>
+                    <details class="workshop-help-choice">
+                        <summary>Need help finishing your responses?</summary>
+                        <p>You can let designated workshop helpers see and correct your individual answers.</p>
+                        <label><input id="workshop-help" type="checkbox"> Allow workshop helpers to edit my answers</label>
+                    </details>
+                </fieldset>
                 <div class="profile-actions">
                     <button class="secondary" id="save-results" type="button">Save to profile</button>
                     <button class="secondary" id="download-results" type="button">Download PDF</button>
@@ -549,6 +562,75 @@
     </main>
 
     <!-- Gift Guide view -->
+    <main class="wrap leaders-view" id="leaders">
+        <h1 tabindex="-1">Leader dashboard</h1>
+        <p id="leader-status" class="action-status" role="status"></p>
+        <div id="leader-workspace" hidden>
+            <label class="profile-field" for="leader-workshop">Workshop
+                <select id="leader-workshop"></select>
+            </label>
+            <div class="profile-actions" id="leader-invite" hidden>
+                <button class="secondary" type="button" id="leader-copy-link">Copy workshop signup link</button>
+            </div>
+            <details class="leader-card" id="leader-staff" hidden>
+                <summary>Manage leader access</summary>
+                <p>Ask the leader to send their profile ID from the Profile menu.</p>
+                <form id="leader-staff-form" method="post">
+                    <label class="profile-field" for="staff-id">Profile ID<input id="staff-id" maxlength="128" required></label>
+                    <label class="profile-field" for="staff-role">Access
+                        <select id="staff-role">
+                            <option value="leader">View shared results</option>
+                            <option value="helper">View results and help with paper intake</option>
+                        </select>
+                    </label>
+                    <button class="secondary" type="submit">Grant access</button>
+                </form>
+                <ul id="leader-staff-list"></ul>
+            </details>
+            <div id="leader-roster-view" class="leader-card">
+                <h2>Participants</h2>
+                <form id="leader-add" method="post" hidden>
+                    <label class="profile-field" for="leader-name">Participant name<input id="leader-name" maxlength="80" required></label>
+                    <label class="leader-consent"><input id="leader-consent" type="checkbox" required> I checked the participant’s choice and they agreed to share their workshop results summary.</label>
+                    <button class="secondary" type="submit">Add paper participant</button>
+                </form>
+                <p id="leader-roster-empty" hidden>Shared results and participants added from paper will appear here.</p>
+                <ul class="leader-list" id="leader-roster"></ul>
+            </div>
+            <section class="leader-card" id="leader-detail" hidden aria-labelledby="leader-person">
+                <button class="text-button" type="button" id="leader-back">Back to participants</button>
+                <h2 id="leader-person" tabindex="-1"></h2>
+                <p id="leader-completion"></p>
+                <div id="leader-summary"></div>
+                <div id="leader-intake" hidden>
+                    <h3>Add or correct responses</h3>
+                    <p>Choose one person’s completed pages. Photos and PDF pages are read on this device.</p>
+                    <div class="capture-actions">
+                        <button class="secondary" type="button" id="leader-camera">Take a photo</button>
+                        <button class="secondary" type="button" id="leader-upload">Choose images or PDF</button>
+                        <input type="file" id="leader-camera-file" accept="image/*" capture="environment" hidden>
+                        <input type="file" id="leader-files" accept="image/*,application/pdf,.pdf" multiple hidden>
+                    </div>
+                    <p class="action-status" id="leader-import-status" role="status"></p>
+                    <form id="leader-answers" method="post">
+                        <details id="leader-edit-questions">
+                            <summary>Review and edit answers</summary>
+                            <div id="leader-questions"></div>
+                        </details>
+                        <div class="profile-actions">
+                            <button class="primary" type="submit">Save responses</button>
+                            <button class="secondary" type="button" id="leader-claim-code" hidden>Generate claim code</button>
+                        </div>
+                    </form>
+                    <div id="leader-claim-result" hidden>
+                        <p>Give this code directly to the participant. They can claim this submission from their SHAPE profile within 7 days.</p>
+                        <code id="leader-claim-value"></code>
+                    </div>
+                    <ul id="leader-edit-history"></ul>
+                </div>
+            </section>
+        </div>
+    </main>
     <button class="scroll-top" id="scroll-top" type="button" aria-label="Scroll to top" hidden>
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 19V5m-6 6 6-6 6 6"/>
@@ -594,6 +676,7 @@
     <main class="wrap login-view" id="login">
         <h1 tabindex="-1">Welcome to SHAPE</h1>
         <p>Sign in or create a profile to take the Spiritual Gifts Inventory.</p>
+        <p class="workshop-notice" id="login-workshop-notice" hidden></p>
         <noscript><p>Enable JavaScript to sign in to SHAPE.</p></noscript>
         <p class="action-status" id="auth-status" role="status">Checking your session…</p>
         <form id="profile-auth" method="post" hidden aria-labelledby="auth-heading">
@@ -640,6 +723,24 @@
                 <button class="secondary" id="sign-out" type="button">Sign out</button>
             </div>
         </div>
+        <section id="profile-workshops" hidden aria-labelledby="profile-workshop-heading">
+            <h3 id="profile-workshop-heading">Workshop results</h3>
+            <p id="profile-workshop-status" class="action-status" role="status"></p>
+            <ul class="leader-list" id="profile-workshop-list"></ul>
+            <details>
+                <summary>Claim a paper result</summary>
+                <form id="workshop-claim" method="post">
+                    <label class="profile-field" for="workshop-claim-input">Claim code<input id="workshop-claim-input" required maxlength="36" autocapitalize="off" spellcheck="false"></label>
+                    <label class="leader-consent"><input id="workshop-claim-private" type="checkbox"> Keep my results private</label>
+                    <button class="secondary" type="submit">Claim result</button>
+                </form>
+            </details>
+            <details>
+                <summary>Profile ID for leader access</summary>
+                <p>Give this ID to a workshop owner who is granting you access.</p>
+                <code id="workshop-profile-id"></code>
+            </details>
+        </section>
     </dialog>
 
     <template id="question-template">

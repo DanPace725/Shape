@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+import { Hono } from "hono";
+import { registerWorkshops, saveWorkshopResult } from "../workshops.mjs";
+import pilot from "../pilot-results.js";
+
+const pg = new PGlite();
+await pg.exec("CREATE ROLE shape_app");
+for (const path of ["001_profile_results", "002_weighted_evidence_answers", "003_workshops"]) {
+    await pg.exec(await readFile(new URL("../migrations/" + path + ".sql", import.meta.url), "utf8"));
+}
+const { rows: workshops } = await pg.query("INSERT INTO shape_workshops (church_name, title, owner_user_id) VALUES ('Church A','Spring','owner'),('Church B','Fall','other') RETURNING id, invite_code");
+const [workshop, outside] = workshops;
+const path = "/api/profile/workshops/" + workshop.id;
+const base = "/api/profile/workshops";
+const withProfile = (id, operation) => pg.transaction(async tx => {
+    await tx.exec("SET LOCAL ROLE shape_app");
+    await tx.query("SELECT set_config('shape.user_id', $1, true)", [id]);
+    return operation(tx);
+});
+const app = new Hono();
+app.use("/api/profile/*", async (ctx, next) => {
+    const userId = ctx.req.header("X-Test-User");
+    if (!userId) return ctx.json({ error: "Sign in" }, 401);
+    ctx.set("userId", userId);
+    await next();
+});
+registerWorkshops(app, pg, withProfile);
+async function call(userId, url, body, status = 200) {
+    const headers = {};
+    if (userId) headers["X-Test-User"] = userId;
+    if (body !== undefined) headers["content-type"] = "application/json";
+    const response = await app.request(url, { method: body === undefined ? "GET" : "POST", headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    const result = await response.json();
+    assert.equal(response.status, status, JSON.stringify({ url, result }));
+    return result;
+}
+const code = workshop.invite_code;
+const firstItem = pilot.questionOrder[0];
+const key = "q" + firstItem;
+const value = pilot.choices[pilot.itemTypes.get(firstItem)][1][0];
+const answers = new Map([[key, value]]);
+const scope = who => withProfile(who, db => saveWorkshopResult(db, who,
+    { code, shared: who === "shared", previousRevision: null }, "Example " + who, 3, pilot.calculateCategories(answers), answers));
+assert.deepEqual(Object.keys(await call(null, "/api/workshop-invite/" + code)), ["id", "churchName", "title"]);
+await call(null, path + "/roster", undefined, 401);
+await call("unassigned", path + "/roster", undefined, 403);
+await call("owner", path + "/staff", { profileId: "helper", role: "helper" });
+await call("owner", path + "/staff", { profileId: "viewer", role: "leader" });
+await call("helper", path + "/staff", { profileId: "unassigned", role: "helper" }, 403);
+await call("helper", base + "/" + outside.id + "/roster", undefined, 403);
+await scope("private");
+await scope("shared");
+const owned = await call("private", base);
+assert.equal(owned.joined.length, 1);
+assert.equal(owned.joined[0].shared, false);
+const sharedProfile = (await call("shared", base)).joined[0];
+const roster = (await call("viewer", path + "/roster")).participants;
+assert.deepEqual(roster.map(row => row.participantName), ["Example shared"]);
+const published = (await call("viewer", path + "/roster/" + sharedProfile.id)).result;
+assert.ok(published.categories.length);
+for (const family of published.categories.flatMap(category => category.families)) {
+    assert.deepEqual(Object.keys(family).sort(), ["coverage", "name", "score"]);
+}
+assert.equal(published.answers, null);
+await call("owner", path + "/roster/" + owned.joined[0].id, undefined, 404);
+await call("viewer", base + "/mine/" + sharedProfile.id, undefined, 404);
+await call("viewer", path + "/roster", { participantName: "Paper", shared: true }, 403);
+await call("helper", path + "/roster", { participantName: "Paper", shared: false }, 400);
+const paper = await call("helper", path + "/roster", { participantName: "Paper", shared: true });
+const form = await call("helper", path + "/roster/" + paper.id);
+assert.deepEqual(form.result.answers, {});
+await call("helper", path + "/roster/" + paper.id + "/answers", { answers: { [key]: value }, revision: form.result.revision });
+await call("helper", path + "/roster/" + paper.id + "/answers", { answers: {}, revision: form.result.revision }, 409);
+const view = await call("viewer", path + "/roster/" + paper.id);
+assert.equal(view.result.answers, null);
+assert.equal(view.result.answered, 1);
+await call("helper", path + "/roster/" + sharedProfile.id + "/answers", { answers: {}, revision: view.result.revision }, 404);
+const claim = await call("helper", path + "/roster/" + paper.id + "/claim-code", {});
+await call("claimant", base + "/claim", { code: claim.code, shared: false });
+await call("claimant", base + "/claim", { code: claim.code, shared: false }, 404);
+const claimed = await call("claimant", base + "/mine/" + paper.id);
+assert.equal(claimed.result.shared, false);
+assert.equal(claimed.result.answered, 1);
+await call("helper", path + "/roster/" + paper.id, undefined, 404);
+await call("shared", base + "/mine/" + sharedProfile.id + "/sharing", { shared: false, revision: sharedProfile.revision });
+await assert.rejects(withProfile("shared", db => saveWorkshopResult(db, "shared",
+    { code, shared: true, previousRevision: sharedProfile.revision }, "Example shared", 3, [], answers)), /sharing choice changed/);
+assert.deepEqual((await call("viewer", path + "/roster")).participants, []);
+const help = await withProfile("help-member", db => saveWorkshopResult(db, "help-member",
+    { code, shared: true, help: true, previousRevision: null }, "Help member", 3, [], answers));
+assert.equal((await call("viewer", path + "/roster/" + help.resultId)).result.answers, null);
+const helperDetail = (await call("helper", path + "/roster/" + help.resultId)).result;
+assert.deepEqual(helperDetail.answers, { [key]: value });
+const secondItem = pilot.questionOrder[1];
+const secondKey = "q" + secondItem;
+const secondValue = pilot.choices[pilot.itemTypes.get(secondItem)][0][0];
+await call("helper", path + "/roster/" + help.resultId + "/answers",
+    { answers: { ...helperDetail.answers, [secondKey]: secondValue }, revision: helperDetail.revision });
+const corrected = (await call("help-member", base + "/mine/" + help.resultId)).result;
+assert.equal(corrected.answered, 2);
+await call("help-member", base + "/mine/" + help.resultId + "/sharing",
+    { shared: true, stopHelp: true, revision: corrected.revision });
+assert.equal((await call("helper", path + "/roster/" + help.resultId)).result.answers, null);
+await call("helper", path + "/roster/" + help.resultId + "/answers",
+    { answers: {}, revision: corrected.revision }, 404);
+await call("owner", path + "/staff", { profileId: "viewer", role: "remove" });
+await call("viewer", path + "/roster", undefined, 403);
+await pg.close();
+console.log("Passed migrations, scoped roles, opt-out isolation, summaries, paper entry, revision checks, private claiming, member-authorized help, and revocation.");

@@ -12,13 +12,15 @@ if (!inventoryPdf.includes("/Subject (" + layout.revision + ")")) {
 // Form changes need a fresh download URL even when the scanner layout stays the same.
 const revision = data => createHash("sha256").update(data).digest("hex").slice(0, 12);
 const paperFile = "SHAPE-inventory-" + revision(inventoryPdf) + ".pdf";
+const pdfWorker = await readFile("node_modules/pdfjs-dist/build/pdf.worker.min.mjs");
+const pdfWorkerFile = "pdf-worker-" + revision(pdfWorker) + ".mjs";
 const source = (await readFile("spiritual-gifts-pilot.html", "utf8")).replace(/\r\n/g, "\n");
 const guide = (await readFile("gift-guide.html", "utf8")).replace(/\r\n/g, "\n");
 const pilotScript = (await readFile("pilot-results.js", "utf8")).replace(/\r\n/g, "\n");
 const pilotHash = revision(pilotScript);
 const { metafile } = await build({
     entryPoints: ["profile-client.mjs", "app-client.mjs"],
-    define: { PAPER_LAYOUT: JSON.stringify(layout) },
+    define: { PAPER_LAYOUT: JSON.stringify(layout), PDF_WORKER_URL: JSON.stringify("/assets/" + pdfWorkerFile) },
     entryNames: "[name]-[hash]",
     metafile: true,
     outdir: "dist/assets",
@@ -51,6 +53,7 @@ staticFiles.forEach((file, index) => {
 const icons = ["shape-180.png", "shape-192.png", "shape-512.png"];
 await Promise.all([
     writeFile("dist/assets/" + paperFile, inventoryPdf),
+    writeFile("dist/assets/" + pdfWorkerFile, pdfWorker),
     writeFile("dist/index.html", page),
     writeFile("dist/spiritual-gifts-pilot.html", page),
     writeFile("dist/gift-guide.html", page),

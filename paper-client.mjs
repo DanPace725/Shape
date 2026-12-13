@@ -1,4 +1,4 @@
-import { readPage } from "./paper-reader.mjs";
+import { scanImage, scanPreview } from "./paper-image.mjs";
 
 const layout = PAPER_LAYOUT;
 const byId = id => document.getElementById(id);
@@ -29,48 +29,6 @@ for (const { number } of layout.pages) {
     };
     pageButtons.set(number, button);
     byId("paper-index").append(button);
-}
-
-async function scan(file) {
-    let image;
-    try {
-        image = await createImageBitmap(file);
-    } catch {
-        throw new Error("Couldn’t open that photo. Try a JPEG or PNG file.");
-    }
-    const scale = Math.min(1, 2000 / Math.max(image.width, image.height));
-    const canvas = document.createElement("canvas");
-    const w = canvas.width = Math.round(image.width * scale);
-    const h = canvas.height = Math.round(image.height * scale);
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(image, 0, 0, w, h);
-    image.close();
-    const { data } = ctx.getImageData(0, 0, w, h);
-    const gray = new Uint8Array(w * h);
-    for (let i = 0; i < gray.length; i++) {
-        gray[i] = (data[i*4] + 2*data[i*4+1] + data[i*4+2]) / 4;
-    }
-    return readPage(gray, w, h, layout);
-}
-
-// Only retain small corrected strips in the review. Each shows the actual
-// circles and labels, even when detection was confident.
-function preview(sample, row, start, end) {
-    const canvas = document.createElement("canvas");
-    const w = canvas.width = (end - start) * 2;
-    const h = canvas.height = 40;
-    const ctx = canvas.getContext("2d");
-    const image = ctx.createImageData(w, h);
-    for (let i = 0; i < w*h; i++) {
-        const gray = sample(start + (i % w)/2, row.y - 10 + Math.floor(i/w)/2);
-        image.data[i*4] = image.data[i*4+1] = image.data[i*4+2] = gray;
-        image.data[i*4+3] = 255;
-    }
-    ctx.putImageData(image, 0, 0);
-    canvas.setAttribute("aria-label", "Question " + row.number + (start < layout.columns[0] ? ", first three options" : ", last three options"));
-    return canvas;
 }
 
 function update() {
@@ -133,7 +91,7 @@ function addPage({ number, rows, sample }) {
         const marks = document.createElement("div");
         marks.className = "paper-marks";
         const split = layout.columns[3] - 8;
-        marks.append(preview(sample, row, layout.columns[0]-10, split), preview(sample, row, split, layout.width-4));
+        marks.append(scanPreview(sample, row, layout.columns[0]-10, split), scanPreview(sample, row, split, layout.width-4));
         container.append(label, select, marks);
         section.append(container);
     }
@@ -165,7 +123,7 @@ async function importPhotos(input) {
     for (const [i, file] of files.entries()) {
         status.textContent = "Reading photo " + (i+1) + " of " + files.length + "…";
         try {
-            const page = await scan(file);
+            const page = await scanImage(file, layout);
             if (revision !== scanRevision) return;
             addPage(page);
             update();

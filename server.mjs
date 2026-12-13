@@ -11,6 +11,7 @@ import { bodyLimit } from "hono/body-limit";
 import { contextStorage, getContext } from "hono/context-storage";
 import pg from "pg";
 import pilot from "./pilot-results.js";
+import { registerWorkshops, saveWorkshopResult, WorkshopError } from "./workshops.mjs";
 
 const { DATABASE_URL, NEON_AUTH_BASE_URL, NEON_AUTH_COOKIE_SECRET, PORT = "3000" } = process.env;
 const sites = (process.env.APP_ORIGINS || "http://localhost:" + PORT).split(",").map(site => new URL(site.trim()).origin);
@@ -55,7 +56,7 @@ const staticPage = await readFile("dist/index.html", "utf8");
 const inline = staticPage.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 if (!inline) throw new Error("Build the pilot before starting the server.");
 const scriptHash = createHash("sha256").update(inline).digest("base64");
-const revalidate = new Set(["/", "/paper", "/index.html", "/spiritual-gifts-pilot.html", "/gift-guide.html",
+const revalidate = new Set(["/", "/paper", "/leaders", "/index.html", "/spiritual-gifts-pilot.html", "/gift-guide.html",
     "/pilot-results.js", "/theme.css", "/theme.js", "/app.css", "/sw.js", "/manifest.webmanifest"]);
 
 app.use(async (c, next) => {
@@ -129,6 +130,8 @@ app.use("/api/profile/*", async (c, next) => {
     await next();
 });
 
+registerWorkshops(app, pool, withProfile);
+
 // The saved response holds the optional name alongside the q-fields. Older rows have no name.
 const resultColumns = `version, categories, updated_at AS "updatedAt",
     COALESCE(answers->>'participantName', '') AS "participantName"`;
@@ -151,7 +154,7 @@ async function saveProfileResult(c, version, choices) {
     } catch {
         return c.json({ error: "The results could not be read." }, 400);
     }
-    const { answers: values, participantName = "" } = submission ?? {};
+    const { answers: values, participantName = "", workshop } = submission ?? {};
     if (typeof participantName !== "string" || participantName.length > 80 || /[\u0000-\u001f]/.test(participantName)) {
         return c.json({ error: "Enter a name of up to 80 characters." }, 400);
     }
@@ -169,7 +172,9 @@ async function saveProfileResult(c, version, choices) {
 
     const userId = c.get("userId");
     const categories = pilot.calculateCategories(answers, version);
-    const { rows } = await withProfile(userId, connection => connection.query(
+    try {
+        const saved = await withProfile(userId, async connection => {
+            const { rows } = await connection.query(
         `INSERT INTO public.shape_results (user_id, version, categories, answers)
          VALUES ($1, $2, $3::jsonb, $4::jsonb)
          ON CONFLICT (user_id) DO UPDATE
@@ -178,12 +183,17 @@ async function saveProfileResult(c, version, choices) {
          WHERE shape_results.version <= EXCLUDED.version
          RETURNING ${resultColumns}`,
         [userId, version, JSON.stringify(categories),
-            JSON.stringify({ ...Object.fromEntries(answers), participantName: participantName.trim() })]
-    ));
-    if (!rows.length) {
-        return c.json({ error: "Close and reopen the inventory to save with the latest scoring." }, 409);
+            JSON.stringify({ ...Object.fromEntries(answers), participantName: participantName.trim() })]);
+            if (!rows.length) throw new WorkshopError(409, "Close and reopen the inventory to save with the latest scoring.");
+            const shared = workshop === undefined ? undefined : await saveWorkshopResult(connection, userId, workshop,
+                participantName.trim(), version, categories, answers);
+            return { result: rows[0], workshop: shared };
+        });
+        return c.json(saved);
+    } catch (error) {
+        if (error instanceof WorkshopError) return c.json({ error: error.message }, error.status);
+        throw error;
     }
-    return c.json({ result: rows[0] });
 }
 
 // Cached tabs can still submit old codes. Give the new scale its own write route.
@@ -193,6 +203,7 @@ app.post("/api/profile/results/v3", c => saveProfileResult(c, pilot.scoringVersi
 app.get("/healthz", c => c.text("ok"));
 app.get("/", serveStatic({ path: "./dist/index.html" }));
 app.get("/paper", serveStatic({ path: "./dist/index.html" }));
+app.get("/leaders", serveStatic({ path: "./dist/index.html" }));
 app.get("/sw.js", serveStatic({ path: "./dist/sw.js" }));
 app.get("/app.css", serveStatic({ path: "./dist/app.css" }));
 app.get("/manifest.webmanifest", serveStatic({ path: "./dist/manifest.webmanifest" }));

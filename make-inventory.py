@@ -126,7 +126,13 @@ for page in layout["pages"]:
             assert x + 10 + c.stringWidth(option, sans, 9.5) < (columns+[590])[i+1]-8
             label(x+10, y+3.2, option, 9.5, sans, muted)
         rule(y+14)
-    label(52, 762, "For scanning, lay each page flat and include all four black squares in the photo.", 9.5, sans, muted)
+    if page["number"] == 1:
+        label(52, 747, "Workshop copies share a results summary with designated leaders. For private results, upload your pages in SHAPE.", 8.5, sans, muted)
+        c.rect(52, h-758, 7, 7, stroke=1, fill=0)
+        label(64, 758, "Keep my workshop results private", 8.5, bold, ink)
+        label(52, 772, "For scanning, lay each page flat and include all four black squares in the photo.", 8.5, sans, muted)
+    else:
+        label(52, 762, "For scanning, lay each page flat and include all four black squares in the photo.", 9.5, sans, muted)
     label(560, 762, "shape.didactech.app", 9.5, bold, green, True)
     c.showPage()
 c.save()

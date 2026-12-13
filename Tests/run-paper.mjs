@@ -15,10 +15,10 @@ function render(n, input) {
     assert.match(bytes.toString("ascii", 0, 20), /^P5\s+1224\s+1584\s+255\s/);
     return bytes.subarray(-w*h);
 }
-function mark(image, row, index, radius = 9) {
+function mark(image, row, index, radius = 9, covers = () => true) {
     const x = 2 * layout.columns[index], y = Math.round(row.y * 2);
     for (let i = -radius; i <= radius; i++) for (let j = -radius; j <= radius; j++) {
-        if (i*i + j*j <= radius*radius) image[(y+j)*w + x+i] = 38;
+        if (i*i + j*j <= radius*radius && covers(i, j)) image[(y+j)*w + x+i] = 38;
     }
 }
 
@@ -82,6 +82,20 @@ for (const page of layout.pages) {
 assert.equal(scanned.size, 88);
 assert.deepEqual(scanned, manual);
 assert.deepEqual(pilot.calculateCategories(scanned), pilot.calculateCategories(manual));
+
+const uneven = render(1);
+const [mostlyFilled, justUnderHalf, competing, justOverHalf, compact] = layout.pages[0].rows;
+mark(uneven, mostlyFilled, 1, 10, x => Math.abs(x) > 2);
+mark(uneven, justUnderHalf, 3, 10, x => Math.abs(x) > 3);
+mark(uneven, competing, 0, 10, x => Math.abs(x) > 2);
+mark(uneven, competing, 2, 3);
+mark(uneven, justOverHalf, 2, 10, x => x <= 0);
+mark(uneven, compact, 0, 6, x => Math.abs(x) <= 4);
+const expectedFill = [layout.choices[mostlyFilled.type][1][0], null, null,
+    layout.choices[justOverHalf.type][2][0], layout.choices[compact.type][0][0], ""];
+assert.deepEqual(readPage(uneven, w, h, layout).rows.slice(0, expectedFill.length).map(row => row.value), expectedFill);
+assert.deepEqual(photo(uneven, 1).rows.slice(0, expectedFill.length).map(row => row.value), expectedFill);
+
 const first = render(1);
 const [a, b] = layout.pages[0].rows;
 mark(first, a, 0);
@@ -93,4 +107,4 @@ for (let y = 48; y < 84; y++) noCode.fill(255, y*w+720, y*w+1130);
 assert.throws(() => readPage(noCode, w, h, layout), /Page code/);
 first.fill(255, 0, 90*w);
 assert.throws(() => readPage(first, w, h, layout), /corners/);
-console.log(`Passed all ${layout.pages.length} blank and filled pages, ${scanned.size} saved answers, scoring, ambiguous marks, missing code and cropped corners.`);
+console.log(`Passed all ${layout.pages.length} blank and filled pages, ${scanned.size} saved answers, scoring, uneven fills, ambiguous marks, missing code and cropped corners.`);

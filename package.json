@@ -14,9 +14,11 @@
         "@neon/auth": "0.8.2",
         "hono": "5.0.1",
         "pdf-lib": "1.17.1",
+        "pdfjs-dist": "6.5.438",
         "pg": "8.23.1"
     },
     "devDependencies": {
+        "@electric-sql/pglite": "0.6.3",
         "esbuild": "0.28.2"
     }
 }
