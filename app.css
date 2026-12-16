@@ -45,8 +45,6 @@ h1:focus, .page-heading:focus { outline: none; }
     cursor: pointer;
 }
 .workshop-private-choice input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--green); flex: none; }
-.workshop-help-choice { font-size: 0.9rem; }
-.workshop-help-choice summary { cursor: pointer; }
 #save-results { width: 100%; min-height: 3.25rem; margin-top: 0.85rem; font-size: 1.05rem; }
 #download-results { min-height: 2.75rem; }
 #evidence-note { margin-bottom: 0.85rem; }

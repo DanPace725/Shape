@@ -1,7 +1,6 @@
 const byId = id => document.getElementById(id);
 const initialInvite = new URLSearchParams(location.search).get("workshop");
 const privateChoice = byId("workshop-private");
-const helpChoice = byId("workshop-help");
 const sharing = byId("workshop-sharing");
 const save = byId("save-results");
 const saveNote = byId("save-results-note");
@@ -31,8 +30,6 @@ async function request(path, data) {
 function updateSave() {
     sharing.hidden = !invitation || !userId || !membershipLoaded;
     byId("participant-name-note").textContent = sharing.hidden ? "(optional)" : "(for workshop results)";
-    helpChoice.disabled = privateChoice.checked;
-    if (privateChoice.checked) helpChoice.checked = false;
     save.textContent = sharing.hidden ? "Save to profile" : privateChoice.checked ? "Save privately" : "Save and share results";
     saveNote.textContent = sharing.hidden || privateChoice.checked ? privateNote
         : "Save your results to your profile and share a summary with your workshop leaders.";
@@ -42,7 +39,6 @@ function updateChoice() {
     const saved = memberships.joined.find(row => row.workshopId === invitation?.id);
     if (!choiceChanged) {
         privateChoice.checked = saved ? !saved.shared : false;
-        helpChoice.checked = Boolean(saved?.help);
     }
     updateSave();
 }
@@ -60,6 +56,7 @@ async function loadInvite() {
         invitation = await response.json();
         const disclosure = `When you save, designated ${invitation.churchName} leaders for ${invitation.title} can see your results summary. You can keep your results private and share them later.`;
         for (const notice of notices) notice.textContent = disclosure;
+        byId("workshop-paper-help").hidden = false;
         updateChoice();
     } catch {
         for (const notice of notices) notice.textContent = "This workshop link is unavailable. You can use SHAPE and save your results privately.";
@@ -171,13 +168,12 @@ privateChoice.addEventListener("change", () => {
     choiceChanged = true;
     updateSave();
 });
-helpChoice.addEventListener("change", () => { choiceChanged = true; });
 
 window.shapeWorkshops = {
     selection() {
         if (invitation && userId && membershipLoaded) {
             const saved = memberships.joined.find(row => row.workshopId === invitation.id);
-            return { code: initialInvite, shared: !privateChoice.checked, help: helpChoice.checked,
+            return { code: initialInvite, shared: !privateChoice.checked,
                 previousRevision: saved?.revision ?? null };
         }
     },
