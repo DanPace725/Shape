@@ -516,25 +516,24 @@
         <section class="results" id="results" aria-labelledby="results-heading" hidden>
             <h2 id="results-heading" tabindex="-1">Your results</h2>
             <p id="saved-result-date" class="results-intro" hidden></p>
-            <p id="evidence-note" class="results-intro" hidden>Scores summarize your current self-reported evidence. Coverage counts the answers you could assess. Gifts with a skipped question stay unscored, and gifts with four unsure answers appear as Unexplored.</p>
             <div id="result-actions" hidden>
-                <fieldset class="workshop-sharing" id="workshop-sharing" hidden>
-                    <legend>Workshop sharing</legend>
-                    <p id="workshop-sharing-note"></p>
-                    <label><input id="workshop-private" type="checkbox"> Keep my results private</label>
-                    <details class="workshop-help-choice">
-                        <summary>Need help finishing your responses?</summary>
-                        <p>You can let designated workshop helpers see and correct your individual answers.</p>
-                        <label><input id="workshop-help" type="checkbox"> Allow workshop helpers to edit my answers</label>
-                    </details>
-                </fieldset>
-                <div class="profile-actions">
-                    <button class="secondary" id="save-results" type="button">Save to profile</button>
-                    <button class="secondary" id="download-results" type="button">Download PDF</button>
+                <div class="result-save" id="result-save">
+                    <h3>Finish your inventory</h3>
+                    <p id="save-results-note">Save your results to your profile so you can find them later.</p>
+                    <div id="workshop-sharing" hidden>
+                        <label class="workshop-private-choice"><input id="workshop-private" type="checkbox"> Keep my results private</label>
+                        <details class="workshop-help-choice">
+                            <summary>Need help finishing your responses?</summary>
+                            <p>You can let designated workshop helpers see and correct your individual answers.</p>
+                            <label><input id="workshop-help" type="checkbox"> Allow workshop helpers to edit my answers</label>
+                        </details>
+                    </div>
+                    <button class="primary" id="save-results" type="button" aria-describedby="save-results-note">Save to profile</button>
                 </div>
-                <p class="results-intro" id="save-results-note">Saving keeps your name, answers and latest results in your profile.</p>
+                <p class="action-status" id="results-status" role="status"></p>
+                <button class="text-button" id="download-results" type="button">Download PDF</button>
             </div>
-            <p class="action-status" id="results-status" role="status"></p>
+            <p id="evidence-note" class="results-intro" hidden>Scores summarize your current self-reported evidence. Coverage counts the answers you could assess. Gifts with a skipped question stay unscored, and gifts with four unsure answers appear as Unexplored.</p>
             <div class="result-tabs" role="tablist" aria-label="Result views">
                 <button id="ranked-tab" type="button" role="tab" aria-selected="true" aria-controls="ranked-results">Ranked gifts</button>
                 <button id="category-tab" type="button" role="tab" aria-selected="false" aria-controls="category-results" tabindex="-1">Gifts by category</button>
@@ -662,7 +661,7 @@
         <h3>Keep a copy of your results</h3>
         <ol>
             <li>Choose <strong>Download PDF</strong> on your results screen. Open that file to print or share it.</li>
-            <li>To keep your results in SHAPE, choose <strong>Save to profile</strong> while online. To find them later, open <strong>Profile</strong> and choose <strong>View saved results</strong>.</li>
+            <li>Under <strong>Finish your inventory</strong>, choose <strong>Save and share results</strong> to send your workshop leaders a summary, or check <strong>Keep my results private</strong> before saving. If you opened SHAPE without a workshop link, choose <strong>Save to profile</strong>. To find your results later, open <strong>Profile</strong> and choose <strong>View saved results</strong>.</li>
         </ol>
     </dialog>
 
@@ -794,8 +793,7 @@
         const choiceTemplate = document.querySelector("#choice-template");
         const questions = document.querySelector("#questions");
         const savedResultDate = document.querySelector("#saved-result-date");
-        const saveResults = document.querySelector("#save-results");
-        const saveResultsNote = document.querySelector("#save-results-note");
+        const resultSave = document.querySelector("#result-save");
         const showScoreBreakdown = document.querySelector("#show-score-breakdown");
         const evidenceNote = document.querySelector("#evidence-note");
         const reservedZeroScoreNote = document.querySelector("#reserved-zero-score-note");
@@ -1139,8 +1137,7 @@
                 : "A category appears on the chart once it has a gift score above zero.";
             savedResultDate.hidden = !savedAt;
             savedResultDate.textContent = savedAt ? "Saved " + new Date(savedAt).toLocaleString() : "";
-            saveResults.hidden = Boolean(savedAt);
-            saveResultsNote.hidden = Boolean(savedAt);
+            resultSave.hidden = Boolean(savedAt);
             resultsStatus.textContent = "";
             results.hidden = false;
             selectResultTab(resultTabs[0]);

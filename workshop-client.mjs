@@ -4,7 +4,8 @@ const privateChoice = byId("workshop-private");
 const helpChoice = byId("workshop-help");
 const sharing = byId("workshop-sharing");
 const save = byId("save-results");
-const personalNote = byId("save-results-note");
+const saveNote = byId("save-results-note");
+const privateNote = saveNote.textContent;
 const profileStatus = byId("profile-workshop-status");
 let invitation;
 let userId;
@@ -33,8 +34,8 @@ function updateSave() {
     helpChoice.disabled = privateChoice.checked;
     if (privateChoice.checked) helpChoice.checked = false;
     save.textContent = sharing.hidden ? "Save to profile" : privateChoice.checked ? "Save privately" : "Save and share results";
-    personalNote.textContent = sharing.hidden ? "Saving keeps your name, answers and latest results in your profile."
-        : "Either choice saves your results in your profile. You can change sharing from your profile later.";
+    saveNote.textContent = sharing.hidden || privateChoice.checked ? privateNote
+        : "Save your results to your profile and share a summary with your workshop leaders.";
 }
 
 function updateChoice() {
@@ -58,7 +59,6 @@ async function loadInvite() {
         if (!response.ok) throw new Error();
         invitation = await response.json();
         const disclosure = `When you save, designated ${invitation.churchName} leaders for ${invitation.title} can see your results summary. You can keep your results private and share them later.`;
-        byId("workshop-sharing-note").textContent = disclosure;
         for (const notice of notices) notice.textContent = disclosure;
         updateChoice();
     } catch {

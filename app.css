@@ -19,17 +19,37 @@ h1:focus, .page-heading:focus { outline: none; }
 }
 .login-view h2 { font-size: 1.6rem; }
 #restore-earlier-draft { grid-column: 1 / -1; justify-self: start; }
-.workshop-notice, .workshop-sharing, .leader-card {
+.workshop-notice, .leader-card {
     margin: 1rem 0;
     padding: 1rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
 }
-.workshop-sharing legend { font-weight: 700; }
-.workshop-sharing p { margin: 0 0 0.5rem; }
-.workshop-help-choice { margin-top: 0.6rem; }
-#result-actions:has(#save-results[hidden]) .workshop-sharing { display: none; }
+.result-save {
+    max-width: 34rem;
+    margin-block-start: 0.85rem;
+    padding: clamp(1rem, 4vw, 1.4rem);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+    background: var(--selection);
+}
+.result-save h3 { margin: 0; color: var(--forest); font-size: 1.2rem; }
+.result-save p { margin: 0.35rem 0 0; }
+.workshop-private-choice {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    margin-top: 0.35rem;
+    cursor: pointer;
+}
+.workshop-private-choice input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--green); flex: none; }
+.workshop-help-choice { font-size: 0.9rem; }
+.workshop-help-choice summary { cursor: pointer; }
+#save-results { width: 100%; min-height: 3.25rem; margin-top: 0.85rem; font-size: 1.05rem; }
+#download-results { min-height: 2.75rem; }
+#evidence-note { margin-bottom: 0.85rem; }
 .leader-consent { display: block; margin: 0.75rem 0; }
 .leader-list { padding: 0; list-style: none; }
 .leader-list li { margin-block: 0.55rem; }
