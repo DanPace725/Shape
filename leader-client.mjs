@@ -9,6 +9,8 @@ const status = byId("leader-status");
 const importStatus = byId("leader-import-status");
 const roster = byId("leader-roster-view");
 const search = byId("leader-search");
+const linkSaved = byId("leader-link-saved");
+const linkForm = byId("leader-link-saved-form");
 const detail = byId("leader-detail");
 const workspace = byId("leader-workspace");
 const answersForm = byId("leader-answers");
@@ -79,6 +81,7 @@ async function loadRoster() {
     const list = byId("leader-roster");
     list.replaceChildren();
     byId("leader-add").hidden = role !== "owner" && role !== "helper";
+    linkSaved.hidden = role !== "owner";
     byId("leader-roster-empty").hidden = Boolean(participants.length);
     byId("leader-search-field").hidden = !participants.length;
     for (const member of participants) {
@@ -267,6 +270,9 @@ async function chooseWorkshop(id) {
     byId("leader-staff-list").replaceChildren();
     byId("leader-add").reset();
     byId("leader-staff-form").reset();
+    linkForm.reset();
+    linkSaved.hidden = true;
+    linkSaved.open = false;
     byId("leader-add").hidden = true;
     byId("leader-invite").hidden = !selectedWorkshop?.accepting;
     byId("leader-staff").hidden = selectedWorkshop?.role !== "owner";
@@ -340,6 +346,32 @@ byId("leader-staff-form").addEventListener("submit", event => {
         byId("leader-staff-form").reset();
         await loadStaff();
     });
+});
+
+linkForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const submit = linkForm.querySelector('button[type="submit"]');
+    if (submit.disabled || linkSaved.hidden || !selectedWorkshop) return;
+    submit.disabled = true;
+    const revision = viewRevision;
+    const workshopPath = path();
+    status.textContent = "Looking up the saved result…";
+    try {
+        const { id, alreadyLinked } = await request(workshopPath + "/link-saved", {
+            email: byId("leader-link-email").value.trim(),
+            participantName: byId("leader-link-name").value.trim()
+        });
+        if (revision !== viewRevision) return;
+        linkForm.reset();
+        linkSaved.open = false;
+        search.value = "";
+        status.textContent = alreadyLinked ? "This result is already on the roster." : "Saved result linked to this workshop.";
+        await act(() => openParticipant(id));
+    } catch (error) {
+        if (revision === viewRevision) status.textContent = error.message;
+    } finally {
+        submit.disabled = false;
+    }
 });
 
 byId("leader-add").addEventListener("submit", event => {

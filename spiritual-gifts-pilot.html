@@ -587,6 +587,18 @@
             </details>
             <div id="leader-roster-view" class="leader-card">
                 <h2>Participants</h2>
+                <details id="leader-link-saved" hidden>
+                    <summary>Link saved result</summary>
+                    <form id="leader-link-saved-form" method="post">
+                        <label class="profile-field" for="leader-link-email">Member’s SHAPE sign-in email
+                            <input id="leader-link-email" type="email" maxlength="254" autocomplete="off" required>
+                        </label>
+                        <label class="profile-field" for="leader-link-name">Roster name (if missing from the saved result)
+                            <input id="leader-link-name" maxlength="80" autocomplete="off">
+                        </label>
+                        <button class="secondary" type="submit">Link to this workshop</button>
+                    </form>
+                </details>
                 <form id="leader-add" method="post" hidden>
                     <label class="profile-field" for="leader-name">Participant name<input id="leader-name" maxlength="80" required></label>
                     <label class="leader-consent"><input id="leader-consent" type="checkbox" required> I checked the participant’s choice and they agreed to share their workshop results summary.</label>

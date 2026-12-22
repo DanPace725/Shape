@@ -196,6 +196,25 @@ export function registerWorkshops(app, pool, withProfile) {
         return { role, participants: rows };
     }));
 
+    app.post("/api/profile/workshops/:workshopId/link-saved", member(async (db, _userId, { workshopId }, { email, participantName }) => {
+        await staffRole(db, workshopId, ["owner"]);
+        const accountEmail = typeof email === "string" && email.trim();
+        requireValue(accountEmail && accountEmail.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(accountEmail),
+            400, "Enter the email the member used to sign in.");
+        const name = participantName === undefined || participantName === "" ? null : validParticipantName(participantName);
+        const { rows: [{ outcome, participant_id: id }] } = await db.query(
+            "SELECT outcome, participant_id FROM public.shape_link_saved_result($1, $2, $3)", [workshopId, accountEmail, name]);
+        const errors = {
+            "no-account": [404, "No SHAPE account matches that email."],
+            "ambiguous-account": [409, "More than one account matches that email. Verify which account belongs to the member."],
+            "no-result": [404, "This account has no saved assessment."],
+            "need-name": [400, "Enter the member’s name for the workshop roster."],
+            unavailable: [409, "This account has a workshop record with a sharing setting that can’t be changed here."]
+        };
+        if (errors[outcome]) throw new WorkshopError(...errors[outcome]);
+        return { id, alreadyLinked: outcome === "already-linked" };
+    }));
+
     app.get("/api/profile/workshops/:workshopId/roster/:id", member(async (db, _userId, { workshopId, id }) => {
         const role = await staffRole(db, workshopId, staff);
         requireValue(uuid.test(id), 404, "Participant unavailable.");

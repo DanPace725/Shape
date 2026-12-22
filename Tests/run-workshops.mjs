@@ -7,7 +7,9 @@ import pilot from "../pilot-results.js";
 
 const pg = new PGlite();
 await pg.exec("CREATE ROLE shape_app");
-for (const path of ["001_profile_results", "002_weighted_evidence_answers", "003_workshops"]) {
+await pg.exec(`CREATE SCHEMA neon_auth;
+    CREATE TABLE neon_auth."user" (id text PRIMARY KEY, email text UNIQUE NOT NULL)`);
+for (const path of ["001_profile_results", "002_weighted_evidence_answers", "003_workshops", "004_link_saved_results"]) {
     await pg.exec(await readFile(new URL("../migrations/" + path + ".sql", import.meta.url), "utf8"));
 }
 const { rows: workshops } = await pg.query("INSERT INTO shape_workshops (church_name, title, owner_user_id) VALUES ('Church A','Spring','owner'),('Church B','Fall','other') RETURNING id, invite_code");
@@ -149,5 +151,44 @@ await call("helper", path + "/roster/" + recentShared.resultId + "/answers", { a
 await call("recent-saved", base + "/mine/" + recentShared.resultId + "/sharing", { shared: false, revision: recentShared.revision });
 await call("owner", path + "/roster/" + recentShared.resultId, undefined, 404);
 assert.equal((await pg.query("SELECT count(*)::int AS count FROM shape_results")).rows[0].count, 3);
+
+await pg.exec(`INSERT INTO neon_auth."user" (id, email) VALUES
+    ('legacy-saved', 'legacy@example.test'), ('recent-saved', 'recent@example.test'),
+    ('private', 'private@example.test'), ('empty', 'empty@example.test'),
+    ('first-match', 'dupe@example.test'), ('second-match', 'Dupe@example.test')`);
+const linkPath = path + "/link-saved";
+const outsidePath = base + "/" + outside.id + "/link-saved";
+const link = { email: "  ReCent@EXAMPLE.test  " };
+await call(null, linkPath, link, 401);
+await call("helper", linkPath, link, 403);
+await call("owner", path + "/staff", { profileId: "viewer", role: "leader" });
+await call("viewer", linkPath, link, 403);
+await call("owner", outsidePath, link, 403);
+await assert.rejects(withProfile("helper", tx => tx.query(
+    "SELECT * FROM shape_link_saved_result($1, $2, NULL)", [workshop.id, "recent@example.test"])), { code: "42501" });
+await assert.rejects(withProfile("owner", tx => tx.query('SELECT email FROM neon_auth."user"')), { code: "42501" });
+await call("owner", linkPath, { email: "typo@example.test" }, 404);
+await call("owner", linkPath, { email: "empty@example.test" }, 404);
+await call("owner", linkPath, { email: "dupe@example.test" }, 409);
+await call("owner", linkPath, link, 409);
+await call("owner", linkPath, { email: "private@example.test" }, 409);
+assert.equal((await call("private", base)).joined[0].shared, false);
+
+await pg.query("UPDATE shape_workshops SET accepting = false WHERE id = $1", [outside.id]);
+const linked = await call("other", outsidePath, link);
+assert.equal(linked.alreadyLinked, false);
+assert.deepEqual(await call("other", outsidePath, link), { id: linked.id, alreadyLinked: true });
+const linkedDetail = (await call("other", base + "/" + outside.id + "/roster/" + linked.id)).result;
+assert.equal(linkedDetail.participantName, "Private name");
+assert.equal(linkedDetail.answered, 1);
+assert.equal(linkedDetail.answers, null);
+assert.equal(linkedDetail.canClaim, false);
+assert.equal((await call("recent-saved", base)).joined.find(row => row.id === linked.id).shared, true);
+await call("owner", path + "/roster/" + linked.id, undefined, 404);
+await call("other", outsidePath, { email: "legacy@example.test" }, 400);
+const linkedLegacy = await call("other", outsidePath, { email: "legacy@example.test", participantName: "Legacy member" });
+const linkedLegacyDetail = (await call("other", base + "/" + outside.id + "/roster/" + linkedLegacy.id)).result;
+assert.equal(linkedLegacyDetail.hasScores, true);
+assert.equal(linkedLegacyDetail.version, 1);
 await pg.close();
-console.log("Passed workshop permissions, private claiming, helper access, saved-result sharing, and revocation.");
+console.log("Passed workshop permissions, private claiming, helper access, saved-result sharing, owner linking, and revocation.");
