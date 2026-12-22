@@ -9,7 +9,7 @@ INSERT INTO public.shape_workshops (church_name, title, owner_user_id)
 VALUES ('Church name', 'Workshop title', 'owner-profile-id');
 ```
 
-The owner can then open **Menu → Leader dashboard**, copy the signup link, and grant access by profile ID. A leader can view shared summaries. A helper can also upload handed-in paper inventories.
+The owner can then open **Menu → Leader dashboard**, copy the signup link, and grant access by profile ID. A leader can view shared summaries. The workshop owner can download the full PDF for a shared result. Helpers can upload handed-in paper inventories and download the full PDF when they already have access to the answers.
 
 - Send the **workshop signup link** to participants to use the workshop sharing default. A normal SHAPE link saves privately. Workshop sharing starts when the participant saves their result. They can change it in **Profile → Workshop results**.
 - To repair a missing workshop link, the owner can use **Leader dashboard → Participants → Link saved result** and enter the member’s SHAPE sign-in email. This adds the saved score summary to the roster. If the member already has a workshop record, its sharing setting stays in effect.

@@ -36,7 +36,7 @@ function updateSave() {
     byId("participant-name-note").textContent = sharing.hidden ? "(optional)" : "(for workshop results)";
     save.textContent = sharing.hidden ? "Save to profile" : privateChoice.checked ? "Save privately" : "Save and share results";
     saveNote.textContent = sharing.hidden || privateChoice.checked ? privateNote
-        : "Save your results to your profile and share a summary with your workshop leaders.";
+        : "Share your scores with workshop leaders and your detailed PDF with the workshop owner.";
 }
 
 function updateChoice() {
@@ -59,10 +59,10 @@ async function loadInvite() {
         const response = await fetch("/api/workshop-invite/" + encodeURIComponent(initialInvite));
         if (!response.ok) throw new Error();
         invitation = await response.json();
-        const disclosure = `When you save, designated ${invitation.churchName} leaders for ${invitation.title} can see your results summary. You can keep your results private and share them later.`;
+        const disclosure = `When you share, ${invitation.churchName} leaders for ${invitation.title} can see your scores. The workshop owner can also download your full results PDF, including experience, interest, and feedback ratings. You can keep your results private and share them later.`;
         for (const notice of notices) notice.textContent = disclosure;
         byId("workshop-share-saved-description").textContent =
-            `Share your saved scores with the ${invitation.churchName} leaders for ${invitation.title}. Your individual answers stay private.`;
+            `Share your saved scores with the ${invitation.churchName} leaders for ${invitation.title}. The workshop owner can download your full results PDF, including experience, interest, and feedback ratings.`;
         byId("workshop-paper-help").hidden = false;
         updateChoice();
     } catch {
@@ -87,7 +87,7 @@ function renderProfile() {
         const heading = document.createElement("strong");
         heading.textContent = `${record.title} · ${record.churchName}`;
         const access = document.createElement("p");
-        access.textContent = record.shared ? "Shared with workshop leaders" : "Private";
+        access.textContent = record.shared ? "Scores shared with workshop leaders · PDF available to the workshop owner" : "Private";
         const actions = document.createElement("div");
         actions.className = "profile-actions";
         actions.append(button("View result", () => profileAction(async () => {
@@ -96,7 +96,7 @@ function renderProfile() {
             byId("profile-dialog").close();
             window.dispatchEvent(new CustomEvent("shape-workshop-result", { detail: result }));
         })));
-        actions.append(button(record.shared ? "Keep private" : "Share with leaders", () => profileAction(async () => {
+        actions.append(button(record.shared ? "Keep private" : "Share scores and PDF", () => profileAction(async () => {
             await request("/mine/" + record.id + "/sharing", { shared: !record.shared, revision: record.revision });
             if (invitation?.id === record.workshopId) choiceChanged = false;
             await refreshMemberships();
