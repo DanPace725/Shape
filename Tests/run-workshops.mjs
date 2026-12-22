@@ -107,5 +107,47 @@ await call("helper", path + "/roster/" + help.resultId + "/answers",
     { answers: {}, revision: corrected.revision }, 404);
 await call("owner", path + "/staff", { profileId: "viewer", role: "remove" });
 await call("viewer", path + "/roster", undefined, 403);
+
+const sharePath = base + "/share-saved";
+const share = { code, participantName: "Saved member", shared: true };
+await call(null, sharePath, share, 401);
+await call("stranger", sharePath, { ...share, userId: "help-member" }, 404);
+await call("stranger", sharePath, { ...share, shared: false }, 400);
+await call("stranger", sharePath, { ...share, code: "broken" }, 404);
+
+const legacyCategories = pilot.calculateCategories(new Map(), 1);
+legacyCategories[0].families[0].score = 8;
+const latestCategories = pilot.calculateCategories(answers);
+await pg.query(`INSERT INTO shape_results (user_id, version, categories, answers, updated_at)
+    VALUES ('legacy-saved', 1, $1, NULL, '2026-12-12'),
+           ('recent-saved', 3, $2, $3, '2026-12-21'),
+           ('private', 3, $2, $3, '2026-12-21')`,
+[JSON.stringify(legacyCategories), JSON.stringify(latestCategories), JSON.stringify({ [key]: value, participantName: "Private name" })]);
+await call("private", sharePath, share, 409);
+assert.equal((await call("private", base)).joined[0].shared, false);
+
+const legacyShared = await call("legacy-saved", sharePath, { ...share, participantName: "Legacy member" });
+const legacyResult = (await call("owner", path + "/roster/" + legacyShared.resultId)).result;
+assert.equal(legacyResult.version, 1);
+assert.equal(legacyResult.answered, 0);
+assert.equal(legacyResult.hasScores, true);
+assert.equal(legacyResult.categories.flatMap(category => category.families).find(family => family.score === 8)?.score, 8);
+assert.equal(legacyResult.updatedAt, "2026-12-12T00:00:00.000Z");
+await call("legacy-saved", sharePath, share, 409);
+
+const recentShared = await call("recent-saved", sharePath, share);
+const recentResult = (await call("helper", path + "/roster/" + recentShared.resultId)).result;
+assert.equal(recentResult.participantName, share.participantName);
+assert.equal(recentResult.answered, 1);
+assert.equal(recentResult.answers, null);
+assert.equal(recentResult.canClaim, false);
+for (const family of recentResult.categories.flatMap(category => category.families)) {
+    assert.deepEqual(Object.keys(family).sort(), ["coverage", "name", "score"]);
+}
+await call("other", base + "/" + outside.id + "/roster/" + recentShared.resultId, undefined, 404);
+await call("helper", path + "/roster/" + recentShared.resultId + "/answers", { answers: {}, revision: recentResult.revision }, 404);
+await call("recent-saved", base + "/mine/" + recentShared.resultId + "/sharing", { shared: false, revision: recentShared.revision });
+await call("owner", path + "/roster/" + recentShared.resultId, undefined, 404);
+assert.equal((await pg.query("SELECT count(*)::int AS count FROM shape_results")).rows[0].count, 3);
 await pg.close();
-console.log("Passed migrations, scoped roles, opt-out isolation, summaries, paper entry, revision checks, private claiming, member-authorized help, and revocation.");
+console.log("Passed workshop permissions, private claiming, helper access, saved-result sharing, and revocation.");

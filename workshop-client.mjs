@@ -6,8 +6,12 @@ const save = byId("save-results");
 const saveNote = byId("save-results-note");
 const privateNote = saveNote.textContent;
 const profileStatus = byId("profile-workshop-status");
+const shareSaved = byId("workshop-share-saved");
+const shareSavedForm = byId("workshop-share-saved-form");
+const shareSavedName = byId("workshop-share-saved-name");
 let invitation;
 let userId;
+let hasSavedResult = false;
 let memberships = { managed: [], joined: [] };
 let membershipRequest = 0;
 let membershipLoaded = false;
@@ -40,6 +44,7 @@ function updateChoice() {
     if (!choiceChanged) {
         privateChoice.checked = saved ? !saved.shared : false;
     }
+    shareSaved.hidden = !invitation || !membershipLoaded || !hasSavedResult || Boolean(saved);
     updateSave();
 }
 
@@ -56,6 +61,8 @@ async function loadInvite() {
         invitation = await response.json();
         const disclosure = `When you save, designated ${invitation.churchName} leaders for ${invitation.title} can see your results summary. You can keep your results private and share them later.`;
         for (const notice of notices) notice.textContent = disclosure;
+        byId("workshop-share-saved-description").textContent =
+            `Share your saved scores with the ${invitation.churchName} leaders for ${invitation.title}. Your individual answers stay private.`;
         byId("workshop-paper-help").hidden = false;
         updateChoice();
     } catch {
@@ -136,11 +143,14 @@ window.addEventListener("shape-workshop-profile", event => {
     membershipRequest += 1;
     membershipLoaded = false;
     choiceChanged = false;
+    hasSavedResult = false;
     memberships = { managed: [], joined: [] };
     byId("leaders-link").hidden = true;
     byId("profile-workshops").hidden = true;
     byId("workshop-profile-id").textContent = "";
     byId("workshop-claim").reset();
+    shareSavedForm.reset();
+    shareSaved.open = false;
     profileStatus.textContent = "";
     renderProfile();
     updateChoice();
@@ -164,12 +174,38 @@ byId("workshop-claim").addEventListener("submit", event => {
     });
 });
 
+shareSavedForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const submit = shareSavedForm.querySelector('button[type="submit"]');
+    if (submit.disabled || shareSaved.hidden) return;
+    submit.disabled = true;
+    profileAction(async () => {
+        try {
+            const shared = await request("/share-saved", {
+                code: initialInvite, participantName: shareSavedName.value, shared: true
+            });
+            window.shapeWorkshops.saved(shared);
+            shareSavedForm.reset();
+            shareSaved.open = false;
+            profileStatus.textContent = "Your saved result is now on the workshop dashboard.";
+        } finally {
+            submit.disabled = false;
+        }
+    });
+});
+
 privateChoice.addEventListener("change", () => {
     choiceChanged = true;
     updateSave();
 });
 
 window.shapeWorkshops = {
+    profileResult(result) {
+        hasSavedResult = Boolean(result);
+        shareSavedName.value = result?.participantName ?? "";
+        shareSaved.open = false;
+        updateChoice();
+    },
     selection() {
         if (invitation && userId && membershipLoaded) {
             const saved = memberships.joined.find(row => row.workshopId === invitation.id);
@@ -183,7 +219,10 @@ window.shapeWorkshops = {
             const existing = memberships.joined.find(row => row.workshopId === invitation.id);
             const updated = { shared: record.shared, help: record.help, revision: record.revision };
             if (existing) Object.assign(existing, updated);
-            else memberships.joined.push({ id: record.resultId, workshopId: record.id, ...updated });
+            else memberships.joined.push({ id: record.resultId, workshopId: record.id, title: invitation.title,
+                churchName: invitation.churchName, ...updated });
+            renderProfile();
+            updateChoice();
         }
         refreshMemberships().catch(() => {});
     }
