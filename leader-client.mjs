@@ -8,6 +8,9 @@ const selectWorkshop = byId("leader-workshop");
 const status = byId("leader-status");
 const importStatus = byId("leader-import-status");
 const roster = byId("leader-roster-view");
+const search = byId("leader-search");
+const linkSaved = byId("leader-link-saved");
+const linkForm = byId("leader-link-saved-form");
 const detail = byId("leader-detail");
 const workspace = byId("leader-workspace");
 const answersForm = byId("leader-answers");
@@ -59,8 +62,15 @@ function listItem(text) {
 }
 
 function completion(result) {
-    if (!result.answered) return "Awaiting responses";
+    if (!result.answered) return result.hasScores ? "Saved results" : "Awaiting responses";
     return result.answered < pilot.questionOrder.length ? `Partial · ${result.answered} answered` : "Results ready";
+}
+
+function filterRoster() {
+    const query = search.value.trim().toLocaleLowerCase();
+    const items = Array.from(byId("leader-roster").children);
+    for (const item of items) item.hidden = !item.dataset.participantName.includes(query);
+    byId("leader-search-empty").hidden = !items.length || items.some(item => !item.hidden);
 }
 
 async function loadRoster() {
@@ -71,12 +81,16 @@ async function loadRoster() {
     const list = byId("leader-roster");
     list.replaceChildren();
     byId("leader-add").hidden = role !== "owner" && role !== "helper";
+    linkSaved.hidden = role !== "owner";
     byId("leader-roster-empty").hidden = Boolean(participants.length);
+    byId("leader-search-field").hidden = !participants.length;
     for (const member of participants) {
         const item = listItem("");
+        item.dataset.participantName = member.participantName.toLocaleLowerCase();
         item.append(button(`${member.participantName} · ${completion(member)}`, () => act(() => openParticipant(member.id))));
         list.append(item);
     }
+    filterRoster();
 }
 
 async function loadStaff() {
@@ -97,15 +111,30 @@ async function loadStaff() {
 function showSummary(result) {
     const summary = byId("leader-summary");
     const ranked = pilot.rankResults(result.categories, result.version).filter(gift => gift.rank != null);
+    const limit = pilot.scoreLimit(result.version);
+    if (result.categories.length) {
+        const heading = document.createElement("h3");
+        heading.textContent = "Category averages";
+        const list = document.createElement("ul");
+        for (const category of result.categories) {
+            const score = category.average == null ? "No average yet" : `${pilot.formatScore(category.average)} / ${limit}`;
+            list.append(listItem(`${category.name} · ${score}`));
+        }
+        summary.append(heading, list);
+    }
     if (!ranked.length) {
-        summary.textContent = "Results appear as answers are completed for each gift family.";
+        const message = document.createElement("p");
+        message.textContent = "No ranked gifts yet.";
+        summary.append(message);
         return;
     }
     const heading = document.createElement("h3");
-    heading.textContent = "Gift results";
+    heading.textContent = "Ranked gifts";
     const list = document.createElement("ul");
-    for (const gift of ranked) list.append(listItem(`${gift.name} · ${pilot.formatFamilyScore(gift, result.version)}`));
-    summary.replaceChildren(heading, list);
+    for (const gift of ranked) {
+        list.append(listItem(`${gift.rank}. ${gift.name} · ${pilot.formatFamilyScore(gift, result.version)} / ${limit}`));
+    }
+    summary.append(heading, list);
 }
 
 function renderQuestions(answers) {
@@ -142,7 +171,7 @@ async function openParticipant(id) {
     if (revision !== viewRevision) return;
     current = result;
     byId("leader-person").textContent = result.participantName;
-    byId("leader-completion").textContent = completion(result);
+    byId("leader-completion").textContent = `${completion(result)} · ${new Date(result.updatedAt).toLocaleDateString()}`;
     byId("leader-intake").hidden = !result.answers;
     if (result.answers) {
         renderQuestions(result.answers);
@@ -235,9 +264,15 @@ async function chooseWorkshop(id) {
     selectedWorkshop = managedWorkshops().find(workshop => workshop.id === id);
     workspace.hidden = !selectedWorkshop;
     byId("leader-roster").replaceChildren();
+    search.value = "";
+    byId("leader-search-field").hidden = true;
+    byId("leader-search-empty").hidden = true;
     byId("leader-staff-list").replaceChildren();
     byId("leader-add").reset();
     byId("leader-staff-form").reset();
+    linkForm.reset();
+    linkSaved.hidden = true;
+    linkSaved.open = false;
     byId("leader-add").hidden = true;
     byId("leader-invite").hidden = !selectedWorkshop?.accepting;
     byId("leader-staff").hidden = selectedWorkshop?.role !== "owner";
@@ -284,6 +319,8 @@ window.addEventListener("shape-workshop-profile", () => {
     resetDetail();
 });
 
+search.addEventListener("input", filterRoster);
+
 selectWorkshop.addEventListener("change", () => {
     if (!canLeave()) selectWorkshop.value = selectedWorkshop.id;
     else act(() => chooseWorkshop(selectWorkshop.value));
@@ -309,6 +346,32 @@ byId("leader-staff-form").addEventListener("submit", event => {
         byId("leader-staff-form").reset();
         await loadStaff();
     });
+});
+
+linkForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const submit = linkForm.querySelector('button[type="submit"]');
+    if (submit.disabled || linkSaved.hidden || !selectedWorkshop) return;
+    submit.disabled = true;
+    const revision = viewRevision;
+    const workshopPath = path();
+    status.textContent = "Looking up the saved result…";
+    try {
+        const { id, alreadyLinked } = await request(workshopPath + "/link-saved", {
+            email: byId("leader-link-email").value.trim(),
+            participantName: byId("leader-link-name").value.trim()
+        });
+        if (revision !== viewRevision) return;
+        linkForm.reset();
+        linkSaved.open = false;
+        search.value = "";
+        status.textContent = alreadyLinked ? "This result is already on the roster." : "Saved result linked to this workshop.";
+        await act(() => openParticipant(id));
+    } catch (error) {
+        if (revision === viewRevision) status.textContent = error.message;
+    } finally {
+        submit.disabled = false;
+    }
 });
 
 byId("leader-add").addEventListener("submit", event => {

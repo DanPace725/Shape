@@ -159,6 +159,7 @@ async function openProfile() {
     if (!user) return;
     const currentVisit = ++visit;
     savedResult = null;
+    window.shapeWorkshops?.profileResult(null);
     byId("profile-email-label").textContent = user.email;
     savedLabel.textContent = "Checking for saved results…";
     viewSaved.hidden = true;
@@ -168,6 +169,7 @@ async function openProfile() {
         const result = await getResult(user.id);
         if (currentVisit !== visit) return;
         savedResult = result;
+        window.shapeWorkshops?.profileResult(result);
         savedLabel.textContent = result ? "Results saved " + new Date(result.updatedAt).toLocaleString() : "You haven’t saved any results yet.";
         viewSaved.hidden = !result;
     } catch (error) {

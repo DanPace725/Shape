@@ -7,7 +7,9 @@ import pilot from "../pilot-results.js";
 
 const pg = new PGlite();
 await pg.exec("CREATE ROLE shape_app");
-for (const path of ["001_profile_results", "002_weighted_evidence_answers", "003_workshops"]) {
+await pg.exec(`CREATE SCHEMA neon_auth;
+    CREATE TABLE neon_auth."user" (id text PRIMARY KEY, email text UNIQUE NOT NULL)`);
+for (const path of ["001_profile_results", "002_weighted_evidence_answers", "003_workshops", "004_link_saved_results"]) {
     await pg.exec(await readFile(new URL("../migrations/" + path + ".sql", import.meta.url), "utf8"));
 }
 const { rows: workshops } = await pg.query("INSERT INTO shape_workshops (church_name, title, owner_user_id) VALUES ('Church A','Spring','owner'),('Church B','Fall','other') RETURNING id, invite_code");
@@ -107,5 +109,86 @@ await call("helper", path + "/roster/" + help.resultId + "/answers",
     { answers: {}, revision: corrected.revision }, 404);
 await call("owner", path + "/staff", { profileId: "viewer", role: "remove" });
 await call("viewer", path + "/roster", undefined, 403);
+
+const sharePath = base + "/share-saved";
+const share = { code, participantName: "Saved member", shared: true };
+await call(null, sharePath, share, 401);
+await call("stranger", sharePath, { ...share, userId: "help-member" }, 404);
+await call("stranger", sharePath, { ...share, shared: false }, 400);
+await call("stranger", sharePath, { ...share, code: "broken" }, 404);
+
+const legacyCategories = pilot.calculateCategories(new Map(), 1);
+legacyCategories[0].families[0].score = 8;
+const latestCategories = pilot.calculateCategories(answers);
+await pg.query(`INSERT INTO shape_results (user_id, version, categories, answers, updated_at)
+    VALUES ('legacy-saved', 1, $1, NULL, '2026-12-12'),
+           ('recent-saved', 3, $2, $3, '2026-12-21'),
+           ('private', 3, $2, $3, '2026-12-21')`,
+[JSON.stringify(legacyCategories), JSON.stringify(latestCategories), JSON.stringify({ [key]: value, participantName: "Private name" })]);
+await call("private", sharePath, share, 409);
+assert.equal((await call("private", base)).joined[0].shared, false);
+
+const legacyShared = await call("legacy-saved", sharePath, { ...share, participantName: "Legacy member" });
+const legacyResult = (await call("owner", path + "/roster/" + legacyShared.resultId)).result;
+assert.equal(legacyResult.version, 1);
+assert.equal(legacyResult.answered, 0);
+assert.equal(legacyResult.hasScores, true);
+assert.equal(legacyResult.categories.flatMap(category => category.families).find(family => family.score === 8)?.score, 8);
+assert.equal(legacyResult.updatedAt, "2026-12-12T00:00:00.000Z");
+await call("legacy-saved", sharePath, share, 409);
+
+const recentShared = await call("recent-saved", sharePath, share);
+const recentResult = (await call("helper", path + "/roster/" + recentShared.resultId)).result;
+assert.equal(recentResult.participantName, share.participantName);
+assert.equal(recentResult.answered, 1);
+assert.equal(recentResult.answers, null);
+assert.equal(recentResult.canClaim, false);
+for (const family of recentResult.categories.flatMap(category => category.families)) {
+    assert.deepEqual(Object.keys(family).sort(), ["coverage", "name", "score"]);
+}
+await call("other", base + "/" + outside.id + "/roster/" + recentShared.resultId, undefined, 404);
+await call("helper", path + "/roster/" + recentShared.resultId + "/answers", { answers: {}, revision: recentResult.revision }, 404);
+await call("recent-saved", base + "/mine/" + recentShared.resultId + "/sharing", { shared: false, revision: recentShared.revision });
+await call("owner", path + "/roster/" + recentShared.resultId, undefined, 404);
+assert.equal((await pg.query("SELECT count(*)::int AS count FROM shape_results")).rows[0].count, 3);
+
+await pg.exec(`INSERT INTO neon_auth."user" (id, email) VALUES
+    ('legacy-saved', 'legacy@example.test'), ('recent-saved', 'recent@example.test'),
+    ('private', 'private@example.test'), ('empty', 'empty@example.test'),
+    ('first-match', 'dupe@example.test'), ('second-match', 'Dupe@example.test')`);
+const linkPath = path + "/link-saved";
+const outsidePath = base + "/" + outside.id + "/link-saved";
+const link = { email: "  ReCent@EXAMPLE.test  " };
+await call(null, linkPath, link, 401);
+await call("helper", linkPath, link, 403);
+await call("owner", path + "/staff", { profileId: "viewer", role: "leader" });
+await call("viewer", linkPath, link, 403);
+await call("owner", outsidePath, link, 403);
+await assert.rejects(withProfile("helper", tx => tx.query(
+    "SELECT * FROM shape_link_saved_result($1, $2, NULL)", [workshop.id, "recent@example.test"])), { code: "42501" });
+await assert.rejects(withProfile("owner", tx => tx.query('SELECT email FROM neon_auth."user"')), { code: "42501" });
+await call("owner", linkPath, { email: "typo@example.test" }, 404);
+await call("owner", linkPath, { email: "empty@example.test" }, 404);
+await call("owner", linkPath, { email: "dupe@example.test" }, 409);
+await call("owner", linkPath, link, 409);
+await call("owner", linkPath, { email: "private@example.test" }, 409);
+assert.equal((await call("private", base)).joined[0].shared, false);
+
+await pg.query("UPDATE shape_workshops SET accepting = false WHERE id = $1", [outside.id]);
+const linked = await call("other", outsidePath, link);
+assert.equal(linked.alreadyLinked, false);
+assert.deepEqual(await call("other", outsidePath, link), { id: linked.id, alreadyLinked: true });
+const linkedDetail = (await call("other", base + "/" + outside.id + "/roster/" + linked.id)).result;
+assert.equal(linkedDetail.participantName, "Private name");
+assert.equal(linkedDetail.answered, 1);
+assert.equal(linkedDetail.answers, null);
+assert.equal(linkedDetail.canClaim, false);
+assert.equal((await call("recent-saved", base)).joined.find(row => row.id === linked.id).shared, true);
+await call("owner", path + "/roster/" + linked.id, undefined, 404);
+await call("other", outsidePath, { email: "legacy@example.test" }, 400);
+const linkedLegacy = await call("other", outsidePath, { email: "legacy@example.test", participantName: "Legacy member" });
+const linkedLegacyDetail = (await call("other", base + "/" + outside.id + "/roster/" + linkedLegacy.id)).result;
+assert.equal(linkedLegacyDetail.hasScores, true);
+assert.equal(linkedLegacyDetail.version, 1);
 await pg.close();
-console.log("Passed migrations, scoped roles, opt-out isolation, summaries, paper entry, revision checks, private claiming, member-authorized help, and revocation.");
+console.log("Passed workshop permissions, private claiming, helper access, saved-result sharing, owner linking, and revocation.");

@@ -587,12 +587,28 @@
             </details>
             <div id="leader-roster-view" class="leader-card">
                 <h2>Participants</h2>
+                <details id="leader-link-saved" hidden>
+                    <summary>Link saved result</summary>
+                    <form id="leader-link-saved-form" method="post">
+                        <label class="profile-field" for="leader-link-email">Member’s SHAPE sign-in email
+                            <input id="leader-link-email" type="email" maxlength="254" autocomplete="off" required>
+                        </label>
+                        <label class="profile-field" for="leader-link-name">Roster name (if missing from the saved result)
+                            <input id="leader-link-name" maxlength="80" autocomplete="off">
+                        </label>
+                        <button class="secondary" type="submit">Link to this workshop</button>
+                    </form>
+                </details>
                 <form id="leader-add" method="post" hidden>
                     <label class="profile-field" for="leader-name">Participant name<input id="leader-name" maxlength="80" required></label>
                     <label class="leader-consent"><input id="leader-consent" type="checkbox" required> I checked the participant’s choice and they agreed to share their workshop results summary.</label>
                     <button class="secondary" type="submit">Add paper participant</button>
                 </form>
-                <p id="leader-roster-empty" hidden>Shared results and participants added from paper will appear here.</p>
+                <p id="leader-roster-empty" hidden>No participants have shared results yet. Send the workshop link so members can share a result they already saved.</p>
+                <label class="profile-field" for="leader-search" id="leader-search-field" hidden>Find a participant
+                    <input id="leader-search" type="search" autocomplete="off">
+                </label>
+                <p id="leader-search-empty" role="status" hidden>No participants match that name.</p>
                 <ul class="leader-list" id="leader-roster"></ul>
             </div>
             <section class="leader-card" id="leader-detail" hidden aria-labelledby="leader-person">
@@ -725,6 +741,16 @@
         <section id="profile-workshops" hidden aria-labelledby="profile-workshop-heading">
             <h3 id="profile-workshop-heading">Workshop results</h3>
             <p id="profile-workshop-status" class="action-status" role="status"></p>
+            <details id="workshop-share-saved" hidden>
+                <summary>Share a saved result</summary>
+                <form id="workshop-share-saved-form" method="post">
+                    <p id="workshop-share-saved-description"></p>
+                    <label class="profile-field" for="workshop-share-saved-name">Name for the workshop roster
+                        <input id="workshop-share-saved-name" maxlength="80" required>
+                    </label>
+                    <button class="secondary" type="submit">Share saved results</button>
+                </form>
+            </details>
             <ul class="leader-list" id="profile-workshop-list"></ul>
             <details>
                 <summary>Claim a paper result</summary>

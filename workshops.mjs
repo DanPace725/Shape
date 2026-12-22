@@ -6,6 +6,8 @@ const idPattern = /^[A-Za-z0-9_-]{1,128}$/;
 const hash = code => createHash("sha256").update(code).digest("hex");
 const summaryFields = `p.id, p.participant_name AS "participantName", p.answered,
     p.revision, p.source, p.version, p.updated_at AS "updatedAt"`;
+const rosterFields = `${summaryFields},
+    jsonb_path_exists(p.categories, '$[*].families[*].score ? (@.type() == "number")') AS "hasScores"`;
 
 export class WorkshopError extends Error {
     constructor(status, message) {
@@ -16,6 +18,13 @@ export class WorkshopError extends Error {
 
 function requireValue(condition, status, message) {
     if (!condition) throw new WorkshopError(status, message);
+}
+
+function validParticipantName(name) {
+    const trimmed = typeof name === "string" && name.trim();
+    requireValue(trimmed && trimmed.length <= 80 && !/[\u0000-\u001f]/.test(trimmed),
+        400, "Enter a participant name of up to 80 characters.");
+    return trimmed;
 }
 
 function publicWorkshop({ id, churchName, title }) {
@@ -127,6 +136,25 @@ export function registerWorkshops(app, pool, withProfile) {
         return { result: rows[0] };
     }));
 
+    app.post("/api/profile/workshops/share-saved", member(async (db, userId, _params, { code, participantName, shared }) => {
+        requireValue(shared === true, 400, "Confirm that you want to share your saved results summary.");
+        const name = validParticipantName(participantName);
+        const { id } = await findInvite(db, code);
+        const { rows: [saved] } = await db.query(`SELECT version, categories, updated_at,
+                (SELECT count(*)::int FROM jsonb_object_keys(answers) AS question(key)
+                    WHERE question.key ~ '^q[1-9][0-9]*$') AS answered
+            FROM public.shape_results WHERE user_id = $1`, [userId]);
+        requireValue(saved, 404, "Save results to your profile before sharing them.");
+        const categories = pilot.regroupSavedCategories(saved.categories, saved.version);
+        const { rows } = await db.query(`INSERT INTO public.shape_workshop_participants
+                (workshop_id, user_id, participant_name, shared, source, categories, version, answered, updated_at)
+            VALUES ($1, $2, $3, true, 'member', $4, $5, $6, $7)
+            ON CONFLICT (workshop_id, user_id) DO NOTHING
+            RETURNING id, revision`, [id, userId, name, JSON.stringify(categories), saved.version, saved.answered, saved.updated_at]);
+        requireValue(rows.length, 409, "You already have a result for this workshop. Open Workshop results in your profile to manage its sharing.");
+        return { id, resultId: rows[0].id, revision: rows[0].revision, shared: true, help: false };
+    }));
+
     app.post("/api/profile/workshops/mine/:id/sharing", member(async (db, userId, { id }, { shared, stopHelp, revision }) => {
         requireValue(uuid.test(id) && typeof shared === "boolean" && typeof revision === "string" && uuid.test(revision),
             400, "Choose a sharing setting from your current profile.");
@@ -161,18 +189,37 @@ export function registerWorkshops(app, pool, withProfile) {
 
     app.get("/api/profile/workshops/:workshopId/roster", member(async (db, _userId, { workshopId }) => {
         const role = await staffRole(db, workshopId, staff);
-        const { rows } = await db.query(`SELECT ${summaryFields},
+        const { rows } = await db.query(`SELECT ${rosterFields},
                 p.source = 'assisted' AND p.user_id IS NULL AS "paperIntake", p.help_requested AS help
             FROM public.shape_workshop_participants p WHERE p.workshop_id = $1 AND p.shared
             ORDER BY p.participant_name, p.id`, [workshopId]);
         return { role, participants: rows };
     }));
 
+    app.post("/api/profile/workshops/:workshopId/link-saved", member(async (db, _userId, { workshopId }, { email, participantName }) => {
+        await staffRole(db, workshopId, ["owner"]);
+        const accountEmail = typeof email === "string" && email.trim();
+        requireValue(accountEmail && accountEmail.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(accountEmail),
+            400, "Enter the email the member used to sign in.");
+        const name = participantName === undefined || participantName === "" ? null : validParticipantName(participantName);
+        const { rows: [{ outcome, participant_id: id }] } = await db.query(
+            "SELECT outcome, participant_id FROM public.shape_link_saved_result($1, $2, $3)", [workshopId, accountEmail, name]);
+        const errors = {
+            "no-account": [404, "No SHAPE account matches that email."],
+            "ambiguous-account": [409, "More than one account matches that email. Verify which account belongs to the member."],
+            "no-result": [404, "This account has no saved assessment."],
+            "need-name": [400, "Enter the member’s name for the workshop roster."],
+            unavailable: [409, "This account has a workshop record with a sharing setting that can’t be changed here."]
+        };
+        if (errors[outcome]) throw new WorkshopError(...errors[outcome]);
+        return { id, alreadyLinked: outcome === "already-linked" };
+    }));
+
     app.get("/api/profile/workshops/:workshopId/roster/:id", member(async (db, _userId, { workshopId, id }) => {
         const role = await staffRole(db, workshopId, staff);
         requireValue(uuid.test(id), 404, "Participant unavailable.");
         const canHelp = helpers.includes(role);
-        const { rows } = await db.query(`SELECT ${summaryFields}, p.categories,
+        const { rows } = await db.query(`SELECT ${rosterFields}, p.categories,
                 CASE WHEN $3 AND (p.user_id IS NULL OR p.help_requested) THEN p.answers END AS answers,
                 p.source = 'assisted' AND p.user_id IS NULL AS "canClaim"
             FROM public.shape_workshop_participants p WHERE p.workshop_id = $1 AND p.id = $2 AND p.shared`,
@@ -190,8 +237,7 @@ export function registerWorkshops(app, pool, withProfile) {
 
     app.post("/api/profile/workshops/:workshopId/roster", member(async (db, _userId, { workshopId }, data) => {
         await staffRole(db, workshopId, helpers);
-        const name = typeof data.participantName === "string" && data.participantName.trim();
-        requireValue(name && name.length <= 80 && !/[\u0000-\u001f]/.test(name), 400, "Enter a participant name of up to 80 characters.");
+        const name = validParticipantName(data.participantName);
         requireValue(data.shared === true, 400, "Confirm that the participant agreed to share the results summary.");
         const { rows } = await db.query(`INSERT INTO public.shape_workshop_participants
             (workshop_id, participant_name, shared, source, answers, version)
