@@ -483,7 +483,7 @@
             </section>
             <div class="workshop-notice" id="workshop-paper-help" hidden>
                 <strong>Need help uploading?</strong>
-                <p>If you agree to share your results summary with workshop leaders, give your completed pages to a leader. They can upload your answers and give you a code to claim your results in SHAPE. To keep your results private, scan your pages here.</p>
+                <p>If you agree to share your results with workshop leaders, give your completed pages to a leader. They can upload your answers and give you a code to claim your results in SHAPE. The workshop owner can download the full results PDF. To keep your results private, scan your pages here.</p>
             </div>
         </div>
 
@@ -601,7 +601,7 @@
                 </details>
                 <form id="leader-add" method="post" hidden>
                     <label class="profile-field" for="leader-name">Participant name<input id="leader-name" maxlength="80" required></label>
-                    <label class="leader-consent"><input id="leader-consent" type="checkbox" required> I checked the participant’s choice and they agreed to share their workshop results summary.</label>
+                    <label class="leader-consent"><input id="leader-consent" type="checkbox" required> The participant agreed to share their scores with leaders and their detailed results PDF with the workshop owner.</label>
                     <button class="secondary" type="submit">Add paper participant</button>
                 </form>
                 <p id="leader-roster-empty" hidden>No participants have shared results yet. Send the workshop link so members can share a result they already saved.</p>
@@ -615,6 +615,7 @@
                 <button class="text-button" type="button" id="leader-back">Back to participants</button>
                 <h2 id="leader-person" tabindex="-1"></h2>
                 <p id="leader-completion"></p>
+                <button class="secondary" type="button" id="leader-download-pdf" hidden>Download PDF</button>
                 <div id="leader-summary"></div>
                 <div id="leader-intake" hidden>
                     <h3>Add or correct responses</h3>
@@ -672,12 +673,12 @@
             <li>Lay each page flat and include all four black corner squares in the photo. Use <strong>Take a photo</strong> or <strong>Choose photos</strong> to add the pages.</li>
             <li>Review the scanned answers, fix any unclear marks, and choose <strong>Apply and show my results</strong>.</li>
         </ol>
-        <p>At a workshop, you can give your completed pages to a leader if you agree to share your results summary. Ask for a code to use under <strong>Profile</strong> → <strong>Claim a paper result</strong>.</p>
+        <p>At a workshop, you can give your completed pages to a leader if you agree to share your scores and let the workshop owner download your full results PDF. Ask for a code to use under <strong>Profile</strong> → <strong>Claim a paper result</strong>.</p>
 
         <h3>Keep a copy of your results</h3>
         <ol>
             <li>Choose <strong>Download PDF</strong> on your results screen. Open that file to print or share it.</li>
-            <li>Under <strong>Finish your inventory</strong>, choose <strong>Save and share results</strong> to send your workshop leaders a summary, or check <strong>Keep my results private</strong> before saving. If you opened SHAPE without a workshop link, choose <strong>Save to profile</strong>. To find your results later, open <strong>Profile</strong> and choose <strong>View saved results</strong>.</li>
+            <li>Under <strong>Finish your inventory</strong>, choose <strong>Save and share results</strong> to share your scores with leaders and your detailed results PDF with the workshop owner. To save privately, check <strong>Keep my results private</strong>. If you opened SHAPE without a workshop link, choose <strong>Save to profile</strong>. To find your results later, open <strong>Profile</strong> and choose <strong>View saved results</strong>.</li>
         </ol>
     </dialog>
 

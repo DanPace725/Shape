@@ -8,6 +8,8 @@ const summaryFields = `p.id, p.participant_name AS "participantName", p.answered
     p.revision, p.source, p.version, p.updated_at AS "updatedAt"`;
 const rosterFields = `${summaryFields},
     jsonb_path_exists(p.categories, '$[*].families[*].score ? (@.type() == "number")') AS "hasScores"`;
+const rosterPdfAccess = `jsonb_array_length(p.categories) > 0
+    AND ($4 OR ($3 AND (p.user_id IS NULL OR p.help_requested)))`;
 
 export class WorkshopError extends Error {
     constructor(status, message) {
@@ -137,7 +139,7 @@ export function registerWorkshops(app, pool, withProfile) {
     }));
 
     app.post("/api/profile/workshops/share-saved", member(async (db, userId, _params, { code, participantName, shared }) => {
-        requireValue(shared === true, 400, "Confirm that you want to share your saved results summary.");
+        requireValue(shared === true, 400, "Confirm that you want to share your saved results.");
         const name = validParticipantName(participantName);
         const { id } = await findInvite(db, code);
         const { rows: [saved] } = await db.query(`SELECT version, categories, updated_at,
@@ -221,9 +223,10 @@ export function registerWorkshops(app, pool, withProfile) {
         const canHelp = helpers.includes(role);
         const { rows } = await db.query(`SELECT ${rosterFields}, p.categories,
                 CASE WHEN $3 AND (p.user_id IS NULL OR p.help_requested) THEN p.answers END AS answers,
+                (${rosterPdfAccess}) AS "canExportPdf",
                 p.source = 'assisted' AND p.user_id IS NULL AS "canClaim"
             FROM public.shape_workshop_participants p WHERE p.workshop_id = $1 AND p.id = $2 AND p.shared`,
-        [workshopId, id, canHelp]);
+        [workshopId, id, canHelp, role === "owner"]);
         requireValue(rows.length, 404, "Participant unavailable.");
         const result = rows[0];
         result.categories = leaderSummary(result.categories);
@@ -235,10 +238,21 @@ export function registerWorkshops(app, pool, withProfile) {
         return { result };
     }));
 
+    app.get("/api/profile/workshops/:workshopId/roster/:id/pdf", member(async (db, _userId, { workshopId, id }) => {
+        const role = await staffRole(db, workshopId, staff);
+        requireValue(uuid.test(id), 404, "Participant unavailable.");
+        const { rows: [result] } = await db.query(`SELECT p.participant_name AS "participantName", p.version, p.categories
+            FROM public.shape_workshop_participants p
+            WHERE p.workshop_id = $1 AND p.id = $2 AND p.shared
+                AND ${rosterPdfAccess}`, [workshopId, id, helpers.includes(role), role === "owner"]);
+        requireValue(result, 404, "The full results PDF is unavailable for this participant.");
+        return { result: { ...result, categories: pilot.regroupSavedCategories(result.categories, result.version) } };
+    }));
+
     app.post("/api/profile/workshops/:workshopId/roster", member(async (db, _userId, { workshopId }, data) => {
         await staffRole(db, workshopId, helpers);
         const name = validParticipantName(data.participantName);
-        requireValue(data.shared === true, 400, "Confirm that the participant agreed to share the results summary.");
+        requireValue(data.shared === true, 400, "Confirm that the participant agreed to share the results.");
         const { rows } = await db.query(`INSERT INTO public.shape_workshop_participants
             (workshop_id, participant_name, shared, source, answers, version)
             VALUES ($1, $2, true, 'assisted', '{}', $3) RETURNING id`, [workshopId, name, pilot.scoringVersion]);

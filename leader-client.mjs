@@ -12,6 +12,7 @@ const search = byId("leader-search");
 const linkSaved = byId("leader-link-saved");
 const linkForm = byId("leader-link-saved-form");
 const detail = byId("leader-detail");
+const downloadPdf = byId("leader-download-pdf");
 const workspace = byId("leader-workspace");
 const answersForm = byId("leader-answers");
 const questions = new Map();
@@ -35,6 +36,8 @@ function resetDetail() {
     viewRevision += 1;
     current = null;
     detail.hidden = true;
+    downloadPdf.hidden = true;
+    downloadPdf.disabled = false;
     roster.hidden = false;
     byId("leader-person").textContent = "";
     byId("leader-summary").replaceChildren();
@@ -172,6 +175,7 @@ async function openParticipant(id) {
     current = result;
     byId("leader-person").textContent = result.participantName;
     byId("leader-completion").textContent = `${completion(result)} · ${new Date(result.updatedAt).toLocaleDateString()}`;
+    downloadPdf.hidden = !result.canExportPdf;
     byId("leader-intake").hidden = !result.answers;
     if (result.answers) {
         renderQuestions(result.answers);
@@ -330,6 +334,24 @@ byId("leader-back").addEventListener("click", () => {
     if (!canLeave()) return;
     resetDetail();
     act(loadRoster);
+});
+
+downloadPdf.addEventListener("click", async () => {
+    if (!current?.canExportPdf || downloadPdf.disabled) return;
+    const revision = viewRevision;
+    const url = personPath() + "/pdf";
+    downloadPdf.disabled = true;
+    status.textContent = "";
+    try {
+        const [{ downloadResultsPdf }, { result }] = await Promise.all([
+            import("./results-pdf.mjs"), request(url)
+        ]);
+        if (revision === viewRevision) await downloadResultsPdf(result);
+    } catch (error) {
+        if (revision === viewRevision) status.textContent = error.message || "The PDF couldn’t be prepared. Please try again.";
+    } finally {
+        if (revision === viewRevision) downloadPdf.disabled = false;
+    }
 });
 
 byId("leader-copy-link").addEventListener("click", () => act(async () => {

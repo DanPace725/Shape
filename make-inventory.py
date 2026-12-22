@@ -127,7 +127,7 @@ for page in layout["pages"]:
             label(x+10, y+3.2, option, 9.5, sans, muted)
         rule(y+14)
     if page["number"] == 1:
-        label(52, 747, "Workshop copies share a results summary with designated leaders. For private results, upload your pages in SHAPE.", 8.5, sans, muted)
+        label(52, 747, "Giving these pages to a leader shares your scores. The workshop owner can download your detailed results PDF.", 8.5, sans, muted)
         c.rect(52, h-758, 7, 7, stroke=1, fill=0)
         label(64, 758, "Keep my workshop results private", 8.5, bold, ink)
         label(52, 772, "For scanning, lay each page flat and include all four black squares in the photo.", 8.5, sans, muted)

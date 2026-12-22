@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { Hono } from "hono";
+import { PDFDocument } from "pdf-lib";
 import { registerWorkshops, saveWorkshopResult } from "../workshops.mjs";
 import pilot from "../pilot-results.js";
+import { generateResultsPdf } from "../results-pdf.mjs";
 
 const pg = new PGlite();
 await pg.exec("CREATE ROLE shape_app");
@@ -66,6 +68,21 @@ for (const family of published.categories.flatMap(category => category.families)
     assert.deepEqual(Object.keys(family).sort(), ["coverage", "name", "score"]);
 }
 assert.equal(published.answers, null);
+assert.equal(published.canExportPdf, false);
+const sharedPdfPath = path + "/roster/" + sharedProfile.id + "/pdf";
+await call(null, sharedPdfPath, undefined, 401);
+await call("viewer", sharedPdfPath, undefined, 404);
+await call("helper", sharedPdfPath, undefined, 404);
+await call("owner", path + "/roster/" + owned.joined[0].id + "/pdf", undefined, 404);
+const ownerView = (await call("owner", path + "/roster/" + sharedProfile.id)).result;
+assert.equal(ownerView.canExportPdf, true);
+assert.equal(ownerView.answers, null);
+const memberResult = (await call("shared", base + "/mine/" + sharedProfile.id)).result;
+const ownerPdf = (await call("owner", sharedPdfPath)).result;
+assert.deepEqual(ownerPdf, { categories: memberResult.categories, version: memberResult.version, participantName: memberResult.participantName });
+const pdf = await PDFDocument.load(await generateResultsPdf(ownerPdf));
+assert.equal(pdf.getTitle(), "SHAPE Spiritual Gifts Inventory Results");
+assert.equal(pdf.getPageCount(), 2);
 await call("owner", path + "/roster/" + owned.joined[0].id, undefined, 404);
 await call("viewer", base + "/mine/" + sharedProfile.id, undefined, 404);
 await call("viewer", path + "/roster", { participantName: "Paper", shared: true }, 403);
@@ -73,7 +90,9 @@ await call("helper", path + "/roster", { participantName: "Paper", shared: false
 const paper = await call("helper", path + "/roster", { participantName: "Paper", shared: true });
 const form = await call("helper", path + "/roster/" + paper.id);
 assert.deepEqual(form.result.answers, {});
+await call("helper", path + "/roster/" + paper.id + "/pdf", undefined, 404);
 await call("helper", path + "/roster/" + paper.id + "/answers", { answers: { [key]: value }, revision: form.result.revision });
+await call("helper", path + "/roster/" + paper.id + "/pdf");
 await call("helper", path + "/roster/" + paper.id + "/answers", { answers: {}, revision: form.result.revision }, 409);
 const view = await call("viewer", path + "/roster/" + paper.id);
 assert.equal(view.result.answers, null);
@@ -87,6 +106,7 @@ assert.equal(claimed.result.shared, false);
 assert.equal(claimed.result.answered, 1);
 await call("helper", path + "/roster/" + paper.id, undefined, 404);
 await call("shared", base + "/mine/" + sharedProfile.id + "/sharing", { shared: false, revision: sharedProfile.revision });
+await call("owner", sharedPdfPath, undefined, 404);
 await assert.rejects(withProfile("shared", db => saveWorkshopResult(db, "shared",
     { code, shared: true, previousRevision: sharedProfile.revision }, "Example shared", 3, [], answers)), /sharing choice changed/);
 assert.deepEqual((await call("viewer", path + "/roster")).participants, []);
@@ -190,5 +210,10 @@ const linkedLegacy = await call("other", outsidePath, { email: "legacy@example.t
 const linkedLegacyDetail = (await call("other", base + "/" + outside.id + "/roster/" + linkedLegacy.id)).result;
 assert.equal(linkedLegacyDetail.hasScores, true);
 assert.equal(linkedLegacyDetail.version, 1);
+const legacyPdfPath = base + "/" + outside.id + "/roster/" + linkedLegacy.id + "/pdf";
+const legacyExport = (await call("other", legacyPdfPath)).result;
+assert.equal(legacyExport.version, 1);
+assert.equal((await PDFDocument.load(await generateResultsPdf(legacyExport))).getPageCount(), 2);
+await call("owner", legacyPdfPath, undefined, 403);
 await pg.close();
-console.log("Passed workshop permissions, private claiming, helper access, saved-result sharing, owner linking, and revocation.");
+console.log("Passed workshop permissions, owner links, PDF exports, and sharing revocation.");
